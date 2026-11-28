@@ -99,34 +99,6 @@
     </div>
   </div>
 
-  <!-- Admin Passcode Unlock Modal -->
-  <div id="admin-unlock-modal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
-    <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-sm w-full p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center">
-            <i class="fa-solid fa-shield-halved"></i>
-          </span>
-          <div>
-            <h3 class="text-base font-bold text-white">Creator Admin Access</h3>
-            <p class="text-[11px] text-gray-400">Unlock Form Builder & Responses Server</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeAdminModal()" class="text-gray-400 hover:text-white p-1.5 rounded-lg"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <form onsubmit="handleAdminUnlock(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-gray-300 mb-1.5">Enter Admin Passcode</label>
-          <input id="admin-passcode-input" type="password" required placeholder="Default: roblox2026" class="w-full px-3.5 py-2.5 text-sm studio-input font-mono" />
-        </div>
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeAdminModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">Unlock Studio</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Share Links Modal -->
   <div id="share-modal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
     <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl">
@@ -230,10 +202,6 @@
               <h1 id="nav-form-title" class="font-bold text-white text-sm sm:text-base leading-tight truncate max-w-[210px] sm:max-w-md">
                 Roblox Blender Story — Crew & Cast Audition
               </h1>
-              <span id="sync-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                <span id="sync-text">Local Session</span>
-              </span>
             </div>
             <p class="text-[11px] text-gray-400 hidden sm:block">Cloud-Synced Auto-Graded Casting & Role Routing System</p>
           </div>
@@ -270,19 +238,6 @@
     </div>
   </header>
 
-  <!-- Applicant Mode Banner -->
-  <div id="applicant-mode-banner" class="hidden bg-indigo-950/90 border-b border-indigo-800/60 text-indigo-200 text-xs py-2 px-4 shrink-0">
-    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
-      <span class="flex items-center gap-2 truncate">
-        <i class="fa-solid fa-shield-check text-sky-400"></i>
-        <span id="applicant-banner-label" class="truncate">Official Audition Portal</span>
-      </span>
-      <button type="button" onclick="openAdminModal()" class="shrink-0 bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded text-[11px] text-white font-semibold transition flex items-center gap-1.5">
-        <i class="fa-solid fa-lock text-[10px]"></i> Admin Login
-      </button>
-    </div>
-  </div>
-
   <!-- SCROLLABLE WORKSPACE -->
   <main id="workspace-scroll" class="flex-1 overflow-y-auto px-4 py-6">
     <div class="max-w-3xl mx-auto pb-12">
@@ -306,11 +261,6 @@
                   <input id="passing-threshold-input" type="number" min="0" max="100" value="75" onchange="updatePassingThreshold(this.value)" class="w-14 font-bold text-sky-400 text-sm bg-transparent border-b border-studio-border focus:outline-none focus:border-sky-400" />
                   <span class="text-xs font-bold text-gray-500">%</span>
                 </div>
-              </div>
-
-              <div class="bg-studio-bg border border-studio-border rounded-xl px-3 py-2">
-                <label for="builder-passcode-input" class="block text-[10px] font-bold text-gray-400 uppercase">Admin Passcode</label>
-                <input id="builder-passcode-input" type="text" value="roblox2026" onchange="updateAdminPasscode(this.value)" class="w-24 font-mono text-xs text-amber-300 bg-transparent border-b border-studio-border mt-1 focus:outline-none focus:border-amber-400" />
               </div>
 
               <button type="button" onclick="resetToDefaultTemplate()" class="px-3 py-2.5 rounded-xl bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-semibold text-gray-300 transition" title="Reset template">
@@ -743,13 +693,11 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const requestedFormParam = (urlParams.get("form") || "").toLowerCase();
-    const isAdminQuery = urlParams.get("mode") === "admin";
 
     let state = {
       title: "Roblox Blender Story — Crew & Cast Audition",
       description: "Complete Stage 1 screening to unlock your role's Stage 2 audition form. Submitted links stay at 0 points until watched and manually graded.",
       passingThreshold: 75,
-      adminPasscode: "roblox2026",
       questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
       roleRouting: buildDefaultRoleRouting(),
       submissions: [],
@@ -764,7 +712,6 @@
     let supabaseConfig = loadSavedSupabaseConfig();
     let supabaseClient = null;
     let supabaseConnected = false;
-    let isApplicantOnlyMode = Boolean(requestedFormParam && !isAdminQuery);
     let routingCountdownTimer = null;
     let isUserTyping = false;
     let typingReleaseTimer = null;
@@ -804,7 +751,6 @@
           if (parsed.config.title) state.title = parsed.config.title;
           if (parsed.config.description !== undefined) state.description = parsed.config.description;
           if (typeof parsed.config.passingThreshold === "number") state.passingThreshold = parsed.config.passingThreshold;
-          if (parsed.config.adminPasscode) state.adminPasscode = parsed.config.adminPasscode;
           if (Array.isArray(parsed.config.questions) && parsed.config.questions.length > 0) state.questions = parsed.config.questions;
           if (parsed.config.roleRouting && Object.keys(parsed.config.roleRouting).length > 0) {
             state.roleRouting = parsed.config.roleRouting;
@@ -1232,8 +1178,6 @@
       if (descInput && document.activeElement !== descInput) descInput.value = state.description;
       const threshInput = document.getElementById("passing-threshold-input");
       if (threshInput && document.activeElement !== threshInput) threshInput.value = state.passingThreshold;
-      const passInput = document.getElementById("builder-passcode-input");
-      if (passInput && document.activeElement !== passInput) passInput.value = state.adminPasscode;
 
       document.getElementById("nav-form-title").textContent = state.title;
       updateTotalPointsBadge();
@@ -2020,7 +1964,6 @@ create policy "Public config access" on public.casting_config for all to anon, a
           title: state.title,
           description: state.description,
           passingThreshold: state.passingThreshold,
-          adminPasscode: state.adminPasscode,
           questions: state.questions,
           roleRouting: state.roleRouting
         }
@@ -2061,7 +2004,6 @@ create policy "Public config access" on public.casting_config for all to anon, a
           if (c.title) state.title = c.title;
           if (c.description !== undefined) state.description = c.description;
           if (typeof c.passingThreshold === "number") state.passingThreshold = c.passingThreshold;
-          if (c.adminPasscode) state.adminPasscode = c.adminPasscode;
           if (Array.isArray(c.questions) && c.questions.length > 0) state.questions = c.questions;
           if (c.roleRouting && Object.keys(c.roleRouting).length > 0) state.roleRouting = c.roleRouting;
           saveLocalFallback();
@@ -2073,8 +2015,9 @@ create policy "Public config access" on public.casting_config for all to anon, a
         if (Array.isArray(subRows)) {
           state.submissions = subRows.map((r) => ({ id: r.id, ...(r.payload || {}) }));
           saveLocalFallback();
-          renderResults();
-        }
+    function updateSyncBadge(_label, _mode) {
+      // Status badge removed
+    }
       } catch (err) {
         console.warn("Supabase sync error:", err);
       }
@@ -2140,10 +2083,6 @@ create policy "Public config access" on public.casting_config for all to anon, a
     // NAVIGATION, SHARE LINKS, EXPORTS & UTILITIES
     // =========================================================================
     window.switchTab = function(tabName) {
-      if (isApplicantOnlyMode && tabName !== "form") {
-        openAdminModal();
-        return;
-      }
       state.activeTab = tabName;
       ["builder", "form", "results"].forEach((t) => {
         const el = document.getElementById(`view-${t}`);
@@ -2176,12 +2115,6 @@ create policy "Public config access" on public.casting_config for all to anon, a
       renderResults();
     };
 
-    window.updateAdminPasscode = function(val) {
-      state.adminPasscode = (val || "").trim() || "roblox2026";
-      persistConfigToServer();
-      showToast("Updated admin passcode.", "success");
-    };
-
     window.resetToDefaultTemplate = function() {
       showConfirmModal("Reset Template?", "Restore default roles and questions?", () => {
         state.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
@@ -2200,7 +2133,6 @@ create policy "Public config access" on public.casting_config for all to anon, a
       const url = new URL(window.location.href);
       url.search = "";
       url.hash = "";
-      if (slug === "admin") return `${url.toString()}?mode=admin`;
       return `${url.toString()}?form=${encodeURIComponent(slug)}`;
     }
 
@@ -2216,8 +2148,7 @@ create policy "Public config access" on public.casting_config for all to anon, a
       });
       const allLinks = [
         { slug: "stage1", label: "Stage 1 — Main Screening Form", url: buildFormUrl("stage1") },
-        ...roleLinks,
-        { slug: "admin", label: "Creator Admin Mode", url: buildFormUrl("admin") }
+        ...roleLinks
       ];
 
       container.innerHTML = allLinks.map((item) => `
@@ -2364,8 +2295,7 @@ create policy "Public config access" on public.casting_config for all to anon, a
     }
 
     loadLocalFallback();
-    applyChromeVisibility();
-    switchTab(isApplicantOnlyMode ? "form" : "builder");
+    switchTab("builder");
     renderBuilder();
     renderLiveApplicantForm();
     renderResults();
