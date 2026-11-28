@@ -329,19 +329,100 @@
               </div>
 
               <!-- Admin Passcode -->
-              <div class="bg-studio-bg border border-studio-border rounded-xl px-3 py-2">
-                <label for="builder-passcode-input" class="block text-[10px] font-bold text-gray-400 uppercase">Admin Passcode</label>
-                <input id="builder-passcode-input" type="text" value="roblox2026" onchange="updateAdminPasscode(this.value)" class="w-24 font-mono text-xs text-amber-300 bg-transparent border-b border-studio-border mt-1 focus:outline-none focus:border-amber-400" title="Passcode required when opening from an applicant link" />
-              </div>
+      <div class="bg-studio-bg border border-studio-border rounded-xl px-3 py-2">
+        <label for="builder-passcode-input" class="block text-[10px] font-bold text-gray-400 uppercase">Admin Passcode</label>
+        <input id="builder-passcode-input" type="text" value="roblox2026" onchange="updateAdminPasscode(this.value)" class="w-24 font-mono text-xs text-amber-300 bg-transparent border-b border-studio-border mt-1 focus:outline-none focus:border-amber-400" title="Passcode required when opening from an applicant link" />
+      </div>
 
-              <button onclick="resetToDefaultTemplate()" class="px-3 py-2.5 rounded-xl bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-semibold text-gray-300 transition" title="Reset template">
-                <i class="fa-solid fa-rotate-left"></i>
-              </button>
-            </div>
-          </div>
+      <!-- Supabase Settings Button -->
+      <button type="button" onclick="openSupabaseModal()" class="px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5" title="Configure Supabase server connection">
+        <i class="fa-solid fa-database"></i>
+        <span>Supabase</span>
+      </button>
+
+      <button onclick="resetToDefaultTemplate()" class="px-3 py-2.5 rounded-xl bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-semibold text-gray-300 transition" title="Reset template">
+        <i class="fa-solid fa-rotate-left"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Supabase Connection & SQL Setup Modal -->
+<div id="supabase-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+  <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-studio-border shrink-0">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
+          <i class="fa-solid fa-bolt"></i>
+        </span>
+        <div>
+          <h3 class="text-base font-bold text-white">Supabase Server Connection</h3>
+          <p class="text-xs text-gray-400">Connect your Supabase project to store submissions & form config in the cloud</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeSupabaseModal()" class="text-gray-400 hover:text-white p-2 rounded-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="p-6 overflow-y-auto space-y-5 flex-1">
+      <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-studio-bg border border-studio-border">
+        <div class="flex items-center gap-2 text-xs">
+          <span id="sb-modal-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span id="sb-modal-status-text" class="font-semibold text-gray-200">Disconnected (Using Local/Fallback Storage)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="testSupabaseConnection()" id="sb-test-btn" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plug"></i> Test Connection
+          </button>
+          <button type="button" onclick="disconnectSupabase()" class="px-3 py-1.5 rounded-lg bg-studio-card hover:bg-rose-500/20 border border-studio-border hover:border-rose-500/40 text-gray-300 hover:text-rose-300 text-xs font-semibold transition">
+            Clear / Local Only
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="sb-url-input" class="block text-xs font-bold uppercase text-gray-400 mb-1">Supabase Project URL</label>
+          <input id="sb-url-input" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full px-3.5 py-2 text-xs font-mono studio-input" />
         </div>
 
-        <!-- Stage 1 Title & Description -->
+        <div>
+          <label for="sb-key-input" class="block text-xs font-bold uppercase text-gray-400 mb-1">Supabase Anon / Public API Key</label>
+          <input id="sb-key-input" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2 text-xs font-mono studio-input" />
+        </div>
+
+        <div>
+          <label for="sb-table-input" class="block text-xs font-bold uppercase text-gray-400 mb-1">Submissions Table Name</label>
+          <input id="sb-table-input" type="text" value="casting_submissions" placeholder="casting_submissions" class="w-full px-3.5 py-2 text-xs font-mono studio-input" />
+          <p class="text-[11px] text-gray-500 mt-1">Form configuration is stored in <code class="text-emerald-400">casting_config</code> (or synced alongside your submissions).</p>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-studio-border space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-xs font-bold uppercase text-emerald-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-code"></i> SQL Setup (Table + Row Level Security Policies)
+          </label>
+          <button type="button" onclick="copySupabaseSql()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold transition flex items-center gap-1">
+            <i class="fa-regular fa-copy"></i> Copy SQL
+          </button>
+        </div>
+        <p class="text-[11px] text-gray-400">Paste and run this in your Supabase Dashboard → <strong>SQL Editor</strong> to create the required tables and policies:</p>
+        <pre id="sb-sql-snippet" class="p-3.5 rounded-xl bg-studio-bg border border-studio-border text-[11px] font-mono text-gray-200 overflow-x-auto leading-relaxed select-all"></pre>
+      </div>
+    </div>
+
+    <div class="px-6 py-3.5 border-t border-studio-border bg-studio-bg/60 rounded-b-2xl flex items-center justify-end gap-2 shrink-0">
+      <button type="button" onclick="closeSupabaseModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white">Cancel</button>
+      <button type="button" onclick="saveSupabaseSettings()" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+        <i class="fa-solid fa-floppy-disk"></i> Save & Connect
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Stage 1 Title & Description -->
         <div class="studio-header-card p-6">
           <div class="flex items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-400">
@@ -740,6 +821,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, updateDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
     // =========================================================================
     // 1. ROLE MAPPINGS & DEFAULT TEMPLATES
@@ -998,10 +1080,476 @@
       activeStage2Context: null
     };
 
+    const SUPABASE_STORAGE_KEY = "bloxstudio_supabase_config_v1";
+    const LOCAL_FALLBACK_KEY = "bloxstudio_local_fallback_v1";
+
+    let supabaseConfig = loadSavedSupabaseConfig();
+    let supabaseClient = null;
+    let supabasePollTimer = null;
+    let supabaseConnected = false;
+
+    function loadSavedSupabaseConfig() {
+      try {
+        const raw = localStorage.getItem(SUPABASE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            url: (parsed.url || "").trim(),
+            anonKey: (parsed.anonKey || "").trim(),
+            tableName: (parsed.tableName || "casting_submissions").trim() || "casting_submissions"
+          };
+        }
+      } catch (e) {
+        console.warn("Could not read saved Supabase config:", e);
+      }
+      return {
+        url: "",
+        anonKey: "",
+        tableName: "casting_submissions"
+      };
+    }
+
+    function saveLocalFallback() {
+      try {
+        localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify({
+          config: {
+            title: state.title,
+            description: state.description,
+            passingThreshold: state.passingThreshold,
+            adminPasscode: state.adminPasscode,
+            questions: state.questions,
+            roleRouting: state.roleRouting
+          },
+          submissions: state.submissions
+        }));
+      } catch (e) {
+        console.warn("Local fallback save failed:", e);
+      }
+    }
+
+    function loadLocalFallback() {
+      try {
+        const raw = localStorage.getItem(LOCAL_FALLBACK_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.config) {
+          if (parsed.config.title) state.title = parsed.config.title;
+          if (parsed.config.description !== undefined) state.description = parsed.config.description;
+          if (typeof parsed.config.passingThreshold === "number") {
+            state.passingThreshold = parsed.config.passingThreshold;
+            state.minScoreFilter = parsed.config.passingThreshold;
+          }
+          if (parsed.config.adminPasscode) state.adminPasscode = parsed.config.adminPasscode;
+          if (Array.isArray(parsed.config.questions) && parsed.config.questions.length > 0) {
+            state.questions = parsed.config.questions;
+          }
+          if (parsed.config.roleRouting) {
+            state.roleRouting = { ...JSON.parse(JSON.stringify(DEFAULT_ROLE_ROUTING)), ...parsed.config.roleRouting };
+          }
+        }
+        if (Array.isArray(parsed.submissions)) {
+          state.submissions = parsed.submissions;
+        }
+      } catch (e) {
+        console.warn("Local fallback load failed:", e);
+      }
+    }
+
+    function getSupabaseSqlText() {
+      const tbl = (supabaseConfig.tableName || "casting_submissions").replace(/[^a-zA-Z0-9_]/g, "_") || "casting_submissions";
+      return `-- 1. Create submissions table
+create table if not exists public.${tbl} (
+  id text primary key,
+  discord text not null,
+  roblox text default '',
+  role text not null,
+  entry_type text default 'stage1',
+  earned_points integer default 0,
+  total_points integer default 0,
+  score_percent integer default 0,
+  passed boolean default false,
+  portfolio_url text default '',
+  stage1_answers jsonb default '[]'::jsonb,
+  stage2_answers jsonb default '[]'::jsonb,
+  stage2_completed boolean default false,
+  submitted_at bigint not null,
+  payload jsonb not null
+);
+
+-- 2. Create form configuration table
+create table if not exists public.casting_config (
+  id text primary key,
+  config jsonb not null,
+  updated_at bigint not null
+);
+
+-- 3. Enable Row Level Security (RLS)
+alter table public.${tbl} enable row level security;
+alter table public.casting_config enable row level security;
+
+-- 4. Allow public/anon applicants & studio to insert/read/update as needed
+create policy "Allow anon insert submissions"
+  on public.${tbl} for insert
+  to anon, authenticated
+  with check (true);
+
+create policy "Allow anon select submissions"
+  on public.${tbl} for select
+  to anon, authenticated
+  using (true);
+
+create policy "Allow anon update submissions"
+  on public.${tbl} for update
+  to anon, authenticated
+  using (true)
+  with check (true);
+
+create policy "Allow anon delete submissions"
+  on public.${tbl} for delete
+  to anon, authenticated
+  using (true);
+
+create policy "Allow anon read config"
+  on public.casting_config for select
+  to anon, authenticated
+  using (true);
+
+create policy "Allow anon upsert config"
+  on public.casting_config for insert
+  to anon, authenticated
+  with check (true);
+
+create policy "Allow anon update config"
+  on public.casting_config for update
+  to anon, authenticated
+  using (true)
+  with check (true);`;
+    }
+
+    function updateSyncStatusUI(text, mode) {
+      const syncText = document.getElementById("sync-text");
+      const syncDot = document.getElementById("sync-dot");
+      if (syncText) syncText.textContent = text;
+      if (syncDot) {
+        if (mode === "supabase") {
+          syncDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        } else if (mode === "firebase") {
+          syncDot.className = "w-1.5 h-1.5 rounded-full bg-sky-400";
+        } else {
+          syncDot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+        }
+      }
+
+      const modalDot = document.getElementById("sb-modal-status-dot");
+      const modalText = document.getElementById("sb-modal-status-text");
+      if (modalDot && modalText) {
+        if (supabaseConnected) {
+          modalDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+          modalText.textContent = `Connected to Supabase (${supabaseConfig.tableName})`;
+        } else {
+          modalDot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+          modalText.textContent = "Disconnected (Using Local / Fallback Storage)";
+        }
+      }
+    }
+
+    window.openSupabaseModal = function() {
+      document.getElementById("sb-url-input").value = supabaseConfig.url || "";
+      document.getElementById("sb-key-input").value = supabaseConfig.anonKey || "";
+      document.getElementById("sb-table-input").value = supabaseConfig.tableName || "casting_submissions";
+      document.getElementById("sb-sql-snippet").textContent = getSupabaseSqlText();
+      updateSyncStatusUI(document.getElementById("sync-text")?.textContent || "Local Session", supabaseConnected ? "supabase" : "local");
+
+      const modal = document.getElementById("supabase-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeSupabaseModal = function() {
+      const modal = document.getElementById("supabase-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.copySupabaseSql = function() {
+      const tblInput = document.getElementById("sb-table-input");
+      if (tblInput && tblInput.value.trim()) {
+        supabaseConfig.tableName = tblInput.value.trim();
+        document.getElementById("sb-sql-snippet").textContent = getSupabaseSqlText();
+      }
+      copyTextToClipboard(getSupabaseSqlText(), "Copied Supabase SQL setup script!");
+    };
+
+    async function performSupabaseProbe(url, anonKey, tableName) {
+      if (!url || !anonKey) {
+        return { ok: false, message: "Please enter both Supabase Project URL and Anon Key." };
+      }
+      try {
+        const client = createClient(url, anonKey);
+        const tbl = (tableName || "casting_submissions").trim();
+        const { error } = await client.from(tbl).select("id").limit(1);
+        if (error) {
+          return { ok: false, message: `Supabase error: ${error.message}` };
+        }
+        return { ok: true, client, message: `Connected to '${tbl}' successfully!` };
+      } catch (err) {
+        return { ok: false, message: `Connection failed: ${err.message}` };
+      }
+    }
+
+    window.testSupabaseConnection = async function() {
+      const url = document.getElementById("sb-url-input").value.trim();
+      const anonKey = document.getElementById("sb-key-input").value.trim();
+      const tableName = (document.getElementById("sb-table-input").value || "casting_submissions").trim();
+      document.getElementById("sb-sql-snippet").textContent = getSupabaseSqlText();
+
+      const btn = document.getElementById("sb-test-btn");
+      if (btn) btn.disabled = true;
+      showToast("Testing Supabase connection...", "info");
+
+      const res = await performSupabaseProbe(url, anonKey, tableName);
+      if (btn) btn.disabled = false;
+
+      if (res.ok) {
+        showToast(res.message, "success");
+      } else {
+        showToast(res.message, "error");
+      }
+    };
+
+    window.saveSupabaseSettings = async function() {
+      const url = document.getElementById("sb-url-input").value.trim();
+      const anonKey = document.getElementById("sb-key-input").value.trim();
+      const tableName = (document.getElementById("sb-table-input").value || "casting_submissions").trim() || "casting_submissions";
+
+      supabaseConfig = { url, anonKey, tableName };
+      try {
+        localStorage.setItem(SUPABASE_STORAGE_KEY, JSON.stringify(supabaseConfig));
+      } catch (e) {
+        console.warn("Failed to store Supabase config locally:", e);
+      }
+
+      if (!url || !anonKey) {
+        supabaseClient = null;
+        supabaseConnected = false;
+        stopSupabasePolling();
+        updateSyncStatusUI("Local Session", "local");
+        closeSupabaseModal();
+        showToast("Cleared Supabase credentials; using local storage.", "info");
+        return;
+      }
+
+      const res = await performSupabaseProbe(url, anonKey, tableName);
+      if (!res.ok) {
+        supabaseConnected = false;
+        updateSyncStatusUI("Supabase Error", "local");
+        showToast(`${res.message} Saved settings anyway.`, "error");
+        return;
+      }
+
+      supabaseClient = res.client;
+      supabaseConnected = true;
+      updateSyncStatusUI(`Supabase: ${tableName}`, "supabase");
+      await syncFromSupabase();
+      startSupabasePolling();
+      closeSupabaseModal();
+      showToast("Supabase connected and synced!", "success");
+    };
+
+    window.disconnectSupabase = function() {
+      supabaseConfig = { url: "", anonKey: "", tableName: "casting_submissions" };
+      supabaseClient = null;
+      supabaseConnected = false;
+      stopSupabasePolling();
+      try {
+        localStorage.removeItem(SUPABASE_STORAGE_KEY);
+      } catch (e) {}
+      document.getElementById("sb-url-input").value = "";
+      document.getElementById("sb-key-input").value = "";
+      document.getElementById("sb-table-input").value = "casting_submissions";
+      document.getElementById("sb-sql-snippet").textContent = getSupabaseSqlText();
+      updateSyncStatusUI("Local Session", "local");
+      showToast("Disconnected from Supabase.", "info");
+    };
+
+    function stopSupabasePolling() {
+      if (supabasePollTimer) {
+        clearInterval(supabasePollTimer);
+        supabasePollTimer = null;
+      }
+    }
+
+    function startSupabasePolling() {
+      stopSupabasePolling();
+      if (!supabaseClient || !supabaseConnected) return;
+      supabasePollTimer = setInterval(() => {
+        syncFromSupabase();
+      }, 6000);
+    }
+
+    async function syncFromSupabase() {
+      if (!supabaseClient) return;
+      const tbl = supabaseConfig.tableName || "casting_submissions";
+      try {
+        const { data: cfgRows, error: cfgErr } = await supabaseClient
+          .from("casting_config")
+          .select("config")
+          .eq("id", "main")
+          .limit(1);
+
+        if (!cfgErr && Array.isArray(cfgRows) && cfgRows.length > 0 && cfgRows[0].config) {
+          const c = cfgRows[0].config;
+          if (c.title) state.title = c.title;
+          if (c.description !== undefined) state.description = c.description;
+          if (typeof c.passingThreshold === "number") {
+            state.passingThreshold = c.passingThreshold;
+            state.minScoreFilter = c.passingThreshold;
+          }
+          if (c.adminPasscode) state.adminPasscode = c.adminPasscode;
+          if (Array.isArray(c.questions) && c.questions.length > 0) state.questions = c.questions;
+          if (c.roleRouting) {
+            state.roleRouting = { ...JSON.parse(JSON.stringify(DEFAULT_ROLE_ROUTING)), ...c.roleRouting };
+          }
+          renderBuilder();
+          if (state.activeTab === "form") renderActiveLiveForm();
+        }
+
+        const { data: subRows, error: subErr } = await supabaseClient
+          .from(tbl)
+          .select("id, payload, submitted_at, discord, roblox, role, entry_type, earned_points, total_points, score_percent, passed, portfolio_url, stage1_answers, stage2_answers, stage2_completed")
+          .order("submitted_at", { ascending: false });
+
+        if (!subErr && Array.isArray(subRows)) {
+          state.submissions = subRows.map(row => {
+            if (row.payload && typeof row.payload === "object") {
+              return { id: row.id, ...row.payload };
+            }
+            return {
+              id: row.id,
+              discord: row.discord || "",
+              roblox: row.roblox || "",
+              role: row.role || "Voice Actor (VA)",
+              entryType: row.entry_type || "stage1",
+              earnedPoints: row.earned_points || 0,
+              totalPoints: row.total_points || 0,
+              scorePercent: row.score_percent || 0,
+              passed: Boolean(row.passed),
+              portfolioUrl: row.portfolio_url || "",
+              stage1Answers: row.stage1_answers || [],
+              stage2Answers: row.stage2_answers || [],
+              stage2Completed: Boolean(row.stage2_completed),
+              submittedAt: row.submitted_at || Date.now()
+            };
+          });
+          saveLocalFallback();
+          renderResults();
+        }
+      } catch (err) {
+        console.warn("Supabase sync error:", err);
+      }
+    }
+
+    async function pushConfigToSupabase() {
+      if (!supabaseClient || !supabaseConnected) return;
+      try {
+        const configObj = {
+          title: state.title,
+          description: state.description,
+          passingThreshold: state.passingThreshold,
+          adminPasscode: state.adminPasscode,
+          questions: state.questions,
+          roleRouting: state.roleRouting
+        };
+        await supabaseClient
+          .from("casting_config")
+          .upsert({ id: "main", config: configObj, updated_at: Date.now() }, { onConflict: "id" });
+      } catch (err) {
+        console.warn("Failed pushing config to Supabase:", err);
+      }
+    }
+
+    async function insertSubmissionToSupabase(docId, payload) {
+      if (!supabaseClient || !supabaseConnected) return false;
+      const tbl = supabaseConfig.tableName || "casting_submissions";
+      try {
+        const row = {
+          id: docId,
+          discord: payload.discord,
+          roblox: payload.roblox || "",
+          role: payload.role,
+          entry_type: payload.entryType || "stage1",
+          earned_points: payload.earnedPoints || 0,
+          total_points: payload.totalPoints || 0,
+          score_percent: payload.scorePercent || 0,
+          passed: Boolean(payload.passed),
+          portfolio_url: payload.portfolioUrl || "",
+          stage1_answers: payload.stage1Answers || [],
+          stage2_answers: payload.stage2Answers || [],
+          stage2_completed: Boolean(payload.stage2Completed),
+          submitted_at: payload.submittedAt || Date.now(),
+          payload: { id: docId, ...payload }
+        };
+        const { error } = await supabaseClient.from(tbl).upsert(row, { onConflict: "id" });
+        if (error) {
+          console.warn("Supabase insert error:", error.message);
+          return false;
+        }
+        return true;
+      } catch (err) {
+        console.warn("Supabase insert exception:", err);
+        return false;
+      }
+    }
+
+    async function updateSubmissionInSupabase(docId, updates) {
+      if (!supabaseClient || !supabaseConnected) return false;
+      const tbl = supabaseConfig.tableName || "casting_submissions";
+      try {
+        const existing = state.submissions.find(s => s.id === docId) || {};
+        const merged = { ...existing, ...updates };
+        const row = {
+          stage2_answers: merged.stage2Answers || [],
+          stage2_completed: Boolean(merged.stage2Completed),
+          payload: merged
+        };
+        const { error } = await supabaseClient.from(tbl).update(row).eq("id", docId);
+        if (error) {
+          console.warn("Supabase update error:", error.message);
+          return false;
+        }
+        return true;
+      } catch (err) {
+        console.warn("Supabase update exception:", err);
+        return false;
+      }
+    }
+
+    async function deleteSubmissionFromSupabase(docId) {
+      if (!supabaseClient || !supabaseConnected) return false;
+      const tbl = supabaseConfig.tableName || "casting_submissions";
+      try {
+        const { error } = await supabaseClient.from(tbl).delete().eq("id", docId);
+        return !error;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    async function clearAllSubmissionsInSupabase() {
+      if (!supabaseClient || !supabaseConnected) return false;
+      const tbl = supabaseConfig.tableName || "casting_submissions";
+      try {
+        const { error } = await supabaseClient.from(tbl).delete().neq("id", "");
+        return !error;
+      } catch (err) {
+        return false;
+      }
+    }
+
     let routingCountdownTimer = null;
 
     // =========================================================================
-    // 3. FIREBASE CLOUD SERVER INITIALIZATION
+    // 3. CLOUD SERVER INITIALIZATION (SUPABASE + FIREBASE + LOCAL FALLBACK)
     // =========================================================================
     let db = null;
     let auth = null;
@@ -1013,9 +1561,25 @@
     const appId = typeof __app_id !== "undefined" ? __app_id : "roblox-blender-casting-v2";
 
     async function initCloudServer() {
-      const syncText = document.getElementById("sync-text");
-      const syncDot = document.getElementById("sync-dot");
+      loadLocalFallback();
+      renderAll();
 
+      // 1. Attempt Supabase connection if credentials are saved
+      if (supabaseConfig.url && supabaseConfig.anonKey) {
+        const probe = await performSupabaseProbe(supabaseConfig.url, supabaseConfig.anonKey, supabaseConfig.tableName);
+        if (probe.ok) {
+          supabaseClient = probe.client;
+          supabaseConnected = true;
+          updateSyncStatusUI(`Supabase: ${supabaseConfig.tableName}`, "supabase");
+          await syncFromSupabase();
+          startSupabasePolling();
+          return;
+        } else {
+          updateSyncStatusUI("Supabase Retry / Local", "local");
+        }
+      }
+
+      // 2. Fallback to Firebase if environment config exists, otherwise local storage
       try {
         if (typeof __firebase_config === "undefined") {
           throw new Error("Offline preview mode");
@@ -1037,10 +1601,8 @@
         configDocRef = doc(db, "artifacts", appId, "public", "data", "casting_config", "main");
         submissionsColRef = collection(db, "artifacts", appId, "public", "data", "casting_submissions");
 
-        syncText.textContent = "Server Online";
-        syncDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        updateSyncStatusUI("Server Online", "firebase");
 
-        // Listen to Form Configuration (Stage 1 + Stage 2 + Threshold + Passcode)
         onSnapshot(configDocRef, (snap) => {
           if (snap.exists()) {
             const data = snap.data();
@@ -1057,25 +1619,24 @@
             if (data.roleRouting) {
               state.roleRouting = { ...JSON.parse(JSON.stringify(DEFAULT_ROLE_ROUTING)), ...data.roleRouting };
             }
+            saveLocalFallback();
             renderAll();
           } else {
-            // Seed initial server config on first run
             persistConfigToServer();
           }
         }, (err) => {
           console.error("Config snapshot error:", err);
-          syncText.textContent = "Sync Warning";
+          updateSyncStatusUI("Sync Warning", "local");
         });
 
-        // Listen to All Submissions in Real Time
         onSnapshot(submissionsColRef, (snapshot) => {
           const list = [];
           snapshot.forEach((docSnap) => {
             list.push({ id: docSnap.id, ...docSnap.data() });
           });
-          // Sort newest first in memory
           list.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
           state.submissions = list;
+          saveLocalFallback();
           renderResults();
         }, (err) => {
           console.error("Submissions snapshot error:", err);
@@ -1083,29 +1644,33 @@
 
       } catch (e) {
         console.warn("Running in local fallback mode:", e.message);
-        syncText.textContent = "Local Session";
-        syncDot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+        updateSyncStatusUI("Local Session", "local");
         renderAll();
       }
     }
 
     function persistConfigToServer() {
-      if (!db || !currentUser || !configDocRef) return;
+      saveLocalFallback();
       clearTimeout(saveConfigDebounce);
       saveConfigDebounce = setTimeout(async () => {
-        try {
-          await setDoc(configDocRef, {
-            title: state.title,
-            description: state.description,
-            passingThreshold: state.passingThreshold,
-            adminPasscode: state.adminPasscode,
-            questions: state.questions,
-            roleRouting: state.roleRouting,
-            updatedAt: Date.now()
-          }, { merge: true });
-        } catch (err) {
-          console.error("Failed to save config to server:", err);
-          showToast("Could not sync settings to server.", "error");
+        if (supabaseConnected && supabaseClient) {
+          await pushConfigToSupabase();
+        }
+        if (db && currentUser && configDocRef) {
+          try {
+            await setDoc(configDocRef, {
+              title: state.title,
+              description: state.description,
+              passingThreshold: state.passingThreshold,
+              adminPasscode: state.adminPasscode,
+              questions: state.questions,
+              roleRouting: state.roleRouting,
+              updatedAt: Date.now()
+            }, { merge: true });
+          } catch (err) {
+            console.error("Failed to save config to server:", err);
+            showToast("Could not sync settings to server.", "error");
+          }
         }
       }, 350);
     }
@@ -1874,16 +2439,25 @@
       };
 
       let savedDocId = "local_" + Date.now();
+      let savedToRemote = false;
+
+      if (supabaseConnected && supabaseClient) {
+        savedToRemote = await insertSubmissionToSupabase(savedDocId, submissionPayload);
+      }
+
       if (db && currentUser && submissionsColRef) {
         try {
           const docRef = await addDoc(submissionsColRef, submissionPayload);
           savedDocId = docRef.id;
+          savedToRemote = true;
         } catch (err) {
-          console.error("Error saving submission to server:", err);
-          showToast("Warning: Saved locally (server unreachable).", "error");
+          console.error("Error saving submission to Firebase server:", err);
         }
-      } else {
+      }
+
+      if (!savedToRemote) {
         state.submissions.unshift({ id: savedDocId, ...submissionPayload });
+        saveLocalFallback();
         renderResults();
       }
 
@@ -2083,14 +2657,25 @@
           submittedAt: Date.now()
         };
 
+        const directId = "s2_" + Date.now();
+        let savedRemote = false;
+
+        if (supabaseConnected && supabaseClient) {
+          savedRemote = await insertSubmissionToSupabase(directId, payload);
+        }
+
         if (db && currentUser && submissionsColRef) {
           try {
             await addDoc(submissionsColRef, payload);
+            savedRemote = true;
           } catch (err) {
             console.error("Failed saving direct Stage 2:", err);
           }
-        } else {
-          state.submissions.unshift({ id: "local_" + Date.now(), ...payload });
+        }
+
+        if (!savedRemote) {
+          state.submissions.unshift({ id: directId, ...payload });
+          saveLocalFallback();
           renderResults();
         }
 
@@ -2106,6 +2691,14 @@
         });
       } else {
         // Update existing Stage 1 submission with Stage 2 answers on server
+        if (supabaseConnected && supabaseClient && ctx.stage1SubmissionId) {
+          await updateSubmissionInSupabase(ctx.stage1SubmissionId, {
+            stage2Answers,
+            stage2Completed: true,
+            stage2SubmittedAt: Date.now()
+          });
+        }
+
         if (db && currentUser && ctx.stage1SubmissionId && !ctx.stage1SubmissionId.startsWith("local_")) {
           try {
             const subRef = doc(db, "artifacts", appId, "public", "data", "casting_submissions", ctx.stage1SubmissionId);
@@ -2117,14 +2710,15 @@
           } catch (err) {
             console.error("Failed updating Stage 2 answers:", err);
           }
-        } else {
-          const localItem = state.submissions.find(s => s.id === ctx.stage1SubmissionId);
-          if (localItem) {
-            localItem.stage2Answers = stage2Answers;
-            localItem.stage2Completed = true;
-          }
-          renderResults();
         }
+
+        const localItem = state.submissions.find(s => s.id === ctx.stage1SubmissionId);
+        if (localItem) {
+          localItem.stage2Answers = stage2Answers;
+          localItem.stage2Completed = true;
+          saveLocalFallback();
+        }
+        renderResults();
 
         document.getElementById("stage2-role-form").classList.add("hidden");
         showFinalReceipt({
@@ -2222,6 +2816,16 @@
 
     window.deleteSingleSubmission = function(id) {
       showConfirmModal("Delete Response?", "Remove this applicant's submission from the server permanently?", async () => {
+        if (supabaseConnected && supabaseClient) {
+          const ok = await deleteSubmissionFromSupabase(id);
+          if (ok) {
+            state.submissions = state.submissions.filter(s => s.id !== id);
+            saveLocalFallback();
+            renderResults();
+            showToast("Response deleted from Supabase.", "success");
+            return;
+          }
+        }
         if (db && currentUser && !id.startsWith("local_")) {
           try {
             await deleteDoc(doc(db, "artifacts", appId, "public", "data", "casting_submissions", id));
@@ -2231,6 +2835,7 @@
           }
         } else {
           state.submissions = state.submissions.filter(s => s.id !== id);
+          saveLocalFallback();
           renderResults();
         }
       });
@@ -2238,6 +2843,16 @@
 
     window.confirmClearSubmissions = function() {
       showConfirmModal("Clear All Server Responses?", "This will permanently delete all applicant responses from the database.", async () => {
+        if (supabaseConnected && supabaseClient) {
+          const ok = await clearAllSubmissionsInSupabase();
+          if (ok) {
+            state.submissions = [];
+            saveLocalFallback();
+            renderResults();
+            showToast("All Supabase responses cleared.", "success");
+            return;
+          }
+        }
         if (db && currentUser && submissionsColRef) {
           try {
             const snap = await getDocs(submissionsColRef);
@@ -2250,6 +2865,7 @@
           }
         } else {
           state.submissions = [];
+          saveLocalFallback();
           renderResults();
         }
       });
