@@ -1281,12 +1281,15 @@
     // LIVE FORM, MANUAL LINK POINT HOLDING & STAGE 1 -> STAGE 2 ROUTING
     // =========================================================================
     function renderLiveApplicantForm() {
-      document.getElementById("routing-transition-screen").classList.add("hidden");
-      document.getElementById("applicant-success-screen").classList.add("hidden");
+      const routingScreen = document.getElementById("routing-transition-screen");
+      const successScreen = document.getElementById("applicant-success-screen");
+      if (routingScreen) routingScreen.classList.add("hidden");
+      if (successScreen) successScreen.classList.add("hidden");
 
       const directRole = findRoleBySlug(requestedFormParam);
       if (directRole && requestedFormParam !== "stage1") {
-        document.getElementById("live-applicant-form").classList.add("hidden");
+        const liveForm = document.getElementById("live-applicant-form");
+        if (liveForm) liveForm.classList.add("hidden");
         openStage2Form({
           role: directRole,
           isDirectEntry: true,
@@ -1298,498 +1301,40 @@
         return;
       }
 
-      document.getElementById("stage2-role-form").classList.add("hidden");
-      document.getElementById("live-applicant-form").classList.remove("hidden");
-      document.getElementById("live-form-title").textContent = state.title;
-      document.getElementById("live-form-desc").textContent = state.description;
+      const stage2Form = document.getElementById("stage2-role-form");
+      const liveForm = document.getElementById("live-applicant-form");
+      const liveTitle = document.getElementById("live-form-title");
+      const liveDesc = document.getElementById("live-form-desc");
+      if (stage2Form) stage2Form.classList.add("hidden");
+      if (liveForm) liveForm.classList.remove("hidden");
+      if (liveTitle) liveTitle.textContent = state.title;
+      if (liveDesc) liveDesc.textContent = state.description;
 
       const totalPts = state.questions.reduce((acc, q) => acc + (Number(q.points) || 0), 0);
-      document.getElementById("live-form-points-info").textContent = `${totalPts} Total Points (Link points held until reviewed)`;
+      const ptsInfo = document.getElementById("live-form-points-info");
+      if (ptsInfo) ptsInfo.textContent = `${totalPts} Total Points (Link points held until reviewed)`;
 
       const roles = getRoleNames();
       const radiosContainer = document.getElementById("live-role-radios");
-      radiosContainer.innerHTML = roles.map((role, idx) => `
-        <label class="cursor-pointer">
-          <input type="radio" name="applicantRole" value="${escapeAttr(role)}" ${idx === 0 ? "checked" : ""} required class="peer sr-only" />
-          <div class="p-3.5 rounded-xl border-2 border-studio-border bg-studio-bg peer-checked:border-purple-500 peer-checked:bg-purple-500/10 hover:border-gray-600 transition flex items-center gap-3">
-            <span class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center text-sm shrink-0">
-              <i class="fa-solid fa-star"></i>
-            </span>
-            <span class="text-sm font-bold text-white">${escapeHtml(role)}</span>
-          </div>
-        </label>
-      `).join("");
+      if (radiosContainer) {
+        radiosContainer.innerHTML = roles.map((role, idx) => `
+          <label class="cursor-pointer">
+            <input type="radio" name="applicantRole" value="${escapeAttr(role)}" ${idx === 0 ? "checked" : ""} required class="peer sr-only" />
+            <div class="p-3.5 rounded-xl border-2 border-studio-border bg-studio-bg peer-checked:border-purple-500 peer-checked:bg-purple-500/10 hover:border-gray-600 transition flex items-center gap-3">
+              <span class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-star"></i>
+              </span>
+              <span class="text-sm font-bold text-white">${escapeHtml(role)}</span>
+            </div>
+          </label>
+        `).join("");
+      }
 
       const qContainer = document.getElementById("live-questions-container");
-      qContainer.innerHTML = state.questions.map((q, idx) => renderApplicantQuestionCard(q, idx, "s1")).join("");
+      if (qContainer) {
+        qContainer.innerHTML = state.questions.map((q, idx) => renderApplicantQuestionCard(q, idx, "s1")).join("");
+      }
     }
-
-    function renderApplicantQuestionCard(q, idx, prefix) {
-      const isLinkReview = q.type === "link_review";
-      const ptsBadge = isLinkReview
-        ? `${Number(q.points) || 0} pts (0 until link reviewed)`
-        : `${Number(q.points) || 0} pts`;
-
-      let inputHtml = "";
-      if (q.type === "multiple_choice") {
-        inputHtml = `<div class="space-y-2">` + (q.options || []).map((opt, oIdx) => `
-          <label class="flex items-center gap-3 p-3 rounded-xl bg-studio-bg border border-studio-border hover:border-sky-500/50 cursor-pointer transition">
-            <input type="radio" name="${prefix}_q_${escapeAttr(q.id)}" value="${oIdx}" ${q.required && oIdx === 0 ? "required" : ""} class="accent-sky-500 w-4 h-4" />
-            <span class="text-sm text-gray-200">${escapeHtml(opt)}</span>
-          </label>
-        `).join("") + `</div>`;
-      } else if (q.type === "checkbox") {
-        inputHtml = `<div class="space-y-2">` + (q.options || []).map((opt, oIdx) => `
-          <label class="flex items-center gap-3 p-3 rounded-xl bg-studio-bg border border-studio-border hover:border-sky-500/50 cursor-pointer transition">
-            <input type="checkbox" name="${prefix}_q_${escapeAttr(q.id)}" value="${oIdx}" class="accent-sky-500 w-4 h-4 rounded" />
-            <span class="text-sm text-gray-200">${escapeHtml(opt)}</span>
-          </label>
-        `).join("") + `</div>`;
-      } else if (isLinkReview) {
-        inputHtml = `
-          <div class="space-y-1.5">
-            <input type="url" name="${prefix}_q_${escapeAttr(q.id)}" ${q.required ? "required" : ""} placeholder="https://..." class="w-full px-3.5 py-2.5 text-sm studio-input" />
-            <p class="text-[11px] text-amber-300/80">Your points for this link stay at 0 until someone watches it and assigns points.</p>
-          </div>
-        `;
-      } else {
-        inputHtml = `
-          <input type="text" name="${prefix}_q_${escapeAttr(q.id)}" ${q.required ? "required" : ""} placeholder="Type your answer..." class="w-full px-3.5 py-2.5 text-sm studio-input" />
-        `;
-      }
-
-      return `
-        <div class="studio-card p-6 space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <label class="text-sm sm:text-base font-bold text-white leading-snug">
-              <span class="text-sky-400 mr-1">${idx + 1}.</span> ${escapeHtml(q.prompt)}
-              ${q.required ? `<span class="text-rose-400 ml-1">*</span>` : ""}
-            </label>
-            <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded bg-studio-bg border border-studio-border text-gray-400">${escapeHtml(ptsBadge)}</span>
-          </div>
-          ${inputHtml}
-        </div>
-      `;
-    }
-
-    function gradeQuestionList(questionsList, formEl, prefix) {
-      let earnedPoints = 0;
-      let totalPoints = 0;
-      const answers = [];
-
-      for (const q of questionsList) {
-        const pts = Number(q.points) || 0;
-        const isLinkReview = q.type === "link_review";
-
-        if (isLinkReview) {
-          const inp = formEl.querySelector(`[name="${prefix}_q_${CSS.escape(q.id)}"]`);
-          const val = inp ? (inp.value || "").trim() : "";
-          // Link points are NOT auto-credited; stay 0 and pendingReview = true until manually graded
-          answers.push({
-            questionId: q.id,
-            prompt: q.prompt,
-            type: "link_review",
-            answer: val || "(No link provided)",
-            maxPoints: pts,
-            awardedPoints: 0,
-            pendingReview: Boolean(val) && pts > 0,
-            correct: false
-          });
-          continue;
-        }
-
-        totalPoints += pts;
-        let isCorrect = false;
-        let answerDisplay = "";
-
-        if (q.type === "multiple_choice") {
-          const checked = formEl.querySelector(`input[name="${prefix}_q_${CSS.escape(q.id)}"]:checked`);
-          const chosenIdx = checked ? Number(checked.value) : -1;
-          answerDisplay = chosenIdx >= 0 ? (q.options[chosenIdx] || "") : "(No selection)";
-          isCorrect = (q.correctOptionIndices || []).includes(chosenIdx);
-          if (isCorrect) earnedPoints += pts;
-        } else if (q.type === "checkbox") {
-          const checkedBoxes = Array.from(formEl.querySelectorAll(`input[name="${prefix}_q_${CSS.escape(q.id)}"]:checked`)).map((el) => Number(el.value));
-          answerDisplay = checkedBoxes.map((i) => q.options[i]).filter(Boolean).join(", ") || "(None)";
-          const expected = [...(q.correctOptionIndices || [])].sort().join(",");
-          const actual = [...checkedBoxes].sort().join(",");
-          isCorrect = expected === actual && expected.length > 0;
-          if (isCorrect) earnedPoints += pts;
-        } else {
-          const inp = formEl.querySelector(`[name="${prefix}_q_${CSS.escape(q.id)}"]`);
-          const val = inp ? (inp.value || "").trim() : "";
-          answerDisplay = val;
-          const lower = val.toLowerCase();
-          isCorrect = (q.keywords || []).some((kw) => lower.includes(String(kw).toLowerCase()));
-          if (isCorrect) earnedPoints += pts;
-        }
-
-        answers.push({
-          questionId: q.id,
-          prompt: q.prompt,
-          type: q.type,
-          answer: answerDisplay,
-          maxPoints: pts,
-          awardedPoints: isCorrect ? pts : 0,
-          pendingReview: false,
-          correct: isCorrect
-        });
-      }
-
-      const scorePercent = totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 100;
-      return { earnedPoints, totalPoints, scorePercent, answers };
-    }
-
-    window.handleApplicantSubmit = async function(e) {
-      e.preventDefault();
-      const formEl = e.currentTarget;
-      const discord = document.getElementById("app-discord").value.trim();
-      const roblox = document.getElementById("app-roblox").value.trim();
-      const roleRadio = formEl.querySelector('input[name="applicantRole"]:checked');
-      const role = roleRadio ? roleRadio.value : (getRoleNames()[0] || "Voice Actor (VA)");
-
-      const graded = gradeQuestionList(state.questions, formEl, "s1");
-      const passed = graded.scorePercent >= state.passingThreshold;
-      const firstLink = graded.answers.find((a) => a.type === "link_review" && /^https?:\/\//i.test(a.answer));
-
-      const subId = `sub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      const nowMs = Date.now();
-
-      const submission = {
-        id: subId,
-        discord,
-        roblox,
-        role,
-        entryType: "stage1",
-        earnedPoints: graded.earnedPoints,
-        totalPoints: graded.totalPoints,
-        manualPoints: 0,
-        scorePercent: graded.scorePercent,
-        passed,
-        portfolioUrl: firstLink ? firstLink.answer : "",
-        stage1Answers: graded.answers,
-        stage2Answers: [],
-        stage2Completed: false,
-        submittedAt: nowMs
-      };
-
-      state.submissions.unshift(submission);
-      saveLocalFallback();
-      renderResults();
-
-      if (supabaseConnected && supabaseClient) {
-        await insertSubmissionToSupabase(subId, submission);
-      }
-
-      document.getElementById("live-applicant-form").classList.add("hidden");
-
-      if (passed) {
-        triggerPostPassRoleRouting({
-          submissionId: subId,
-          discord,
-          roblox,
-          role,
-          scorePercent: graded.scorePercent,
-          earnedPoints: graded.earnedPoints,
-          totalPoints: graded.totalPoints
-        });
-      } else {
-        showFinalReceipt({
-          passed: false,
-          discord,
-          roblox,
-          role,
-          scorePercent: graded.scorePercent,
-          earnedPoints: graded.earnedPoints,
-          totalPoints: graded.totalPoints,
-          stage2Completed: false,
-          answers: graded.answers
-        });
-      }
-    };
-
-    function triggerPostPassRoleRouting(ctx) {
-      const routeCfg = state.roleRouting[ctx.role] || Object.values(state.roleRouting)[0];
-      state.pendingTransition = { ...ctx, routeCfg };
-
-      const screen = document.getElementById("routing-transition-screen");
-      screen.classList.remove("hidden");
-      document.getElementById("routing-score-pill").textContent = `Passed Stage 1 (${ctx.scorePercent}%)`;
-      document.getElementById("routing-headline").textContent = `Routing you to ${ctx.role} Stage 2...`;
-
-      let secondsLeft = 2;
-      document.getElementById("routing-countdown").textContent = secondsLeft;
-      clearInterval(routingCountdownTimer);
-      routingCountdownTimer = setInterval(() => {
-        secondsLeft -= 1;
-        if (secondsLeft <= 0) {
-          clearInterval(routingCountdownTimer);
-          executeImmediateRoute();
-        } else {
-          document.getElementById("routing-countdown").textContent = secondsLeft;
-        }
-      }, 1000);
-    }
-
-    window.executeImmediateRoute = function() {
-      clearInterval(routingCountdownTimer);
-      const pending = state.pendingTransition;
-      if (!pending) return;
-      document.getElementById("routing-transition-screen").classList.add("hidden");
-
-      if (pending.routeCfg?.actionType === "external" && pending.routeCfg.externalUrl) {
-        window.open(pending.routeCfg.externalUrl, "_blank", "noopener,noreferrer");
-        showFinalReceipt({
-          passed: true,
-          discord: pending.discord,
-          roblox: pending.roblox,
-          role: pending.role,
-          scorePercent: pending.scorePercent,
-          stage2Completed: false
-        });
-        return;
-      }
-
-      openStage2Form({
-        role: pending.role,
-        isDirectEntry: false,
-        discord: pending.discord,
-        roblox: pending.roblox,
-        stage1SubmissionId: pending.submissionId,
-        stage1ScorePercent: pending.scorePercent
-      });
-    };
-
-    function openStage2Form(ctx) {
-      state.activeStage2Context = ctx;
-      const cfg = state.roleRouting[ctx.role] || Object.values(state.roleRouting)[0];
-      const s2 = cfg?.stage2Form || { title: `${ctx.role} Stage 2`, instructions: "", questions: [] };
-
-      const formEl = document.getElementById("stage2-role-form");
-      formEl.classList.remove("hidden");
-      document.getElementById("stage2-role-badge").innerHTML = `<i class="fa-solid fa-star"></i> ${escapeHtml(ctx.role)}`;
-      document.getElementById("stage2-form-title").textContent = s2.title;
-      document.getElementById("stage2-form-instructions").textContent = s2.instructions || "";
-
-      const badge = document.getElementById("stage2-applicant-badge");
-      const directCard = document.getElementById("stage2-direct-identity-card");
-      const skipBtn = document.getElementById("stage2-skip-btn");
-
-      if (ctx.isDirectEntry) {
-        badge.textContent = "Direct Role Link";
-        directCard.classList.remove("hidden");
-        document.getElementById("s2-direct-discord").required = true;
-        document.getElementById("s2-direct-roblox").required = true;
-        skipBtn.classList.add("hidden");
-      } else {
-        badge.textContent = `Stage 1 Passed (${ctx.stage1ScorePercent}%)`;
-        directCard.classList.add("hidden");
-        document.getElementById("s2-direct-discord").required = false;
-        document.getElementById("s2-direct-roblox").required = false;
-        skipBtn.classList.remove("hidden");
-      }
-
-      const container = document.getElementById("stage2-questions-container");
-      container.innerHTML = (s2.questions || []).map((q, idx) => renderApplicantQuestionCard(q, idx, "s2")).join("");
-      document.getElementById("workspace-scroll").scrollTop = 0;
-    }
-
-    window.handleStage2Submit = async function(e) {
-      e.preventDefault();
-      const ctx = state.activeStage2Context;
-      if (!ctx) return;
-
-      const s2Form = e.currentTarget;
-      const cfg = state.roleRouting[ctx.role] || Object.values(state.roleRouting)[0];
-      const s2Questions = cfg?.stage2Form?.questions || [];
-      const gradedS2 = gradeQuestionList(s2Questions, s2Form, "s2");
-      const firstS2Link = gradedS2.answers.find((a) => a.type === "link_review" && /^https?:\/\//i.test(a.answer));
-
-      if (ctx.isDirectEntry) {
-        const discord = document.getElementById("s2-direct-discord").value.trim();
-        const roblox = document.getElementById("s2-direct-roblox").value.trim();
-        const directId = `s2_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        const payload = {
-          id: directId,
-          discord,
-          roblox,
-          role: ctx.role,
-          entryType: "direct_stage2",
-          earnedPoints: 0,
-          totalPoints: 0,
-          manualPoints: 0,
-          scorePercent: 100,
-          passed: true,
-          portfolioUrl: firstS2Link ? firstS2Link.answer : "",
-          stage1Answers: [],
-          stage2Answers: gradedS2.answers,
-          stage2Completed: true,
-          submittedAt: Date.now()
-        };
-
-        state.submissions.unshift(payload);
-        saveLocalFallback();
-        renderResults();
-
-        if (supabaseConnected && supabaseClient) {
-          await insertSubmissionToSupabase(directId, payload);
-        }
-
-        document.getElementById("stage2-role-form").classList.add("hidden");
-        showFinalReceipt({
-          passed: true,
-          discord,
-          roblox,
-          role: ctx.role,
-          scorePercent: null,
-          stage2Completed: true,
-          answers: gradedS2.answers
-        });
-      } else {
-        const sub = state.submissions.find((s) => s.id === ctx.stage1SubmissionId);
-        if (sub) {
-          sub.stage2Answers = gradedS2.answers;
-          sub.stage2Completed = true;
-          if (!sub.portfolioUrl && firstS2Link) sub.portfolioUrl = firstS2Link.answer;
-          sub.submittedAt = Date.now();
-          saveLocalFallback();
-          renderResults();
-
-          if (supabaseConnected && supabaseClient) {
-            await updateSubmissionInSupabase(sub.id, sub);
-          }
-        }
-
-        document.getElementById("stage2-role-form").classList.add("hidden");
-        showFinalReceipt({
-          passed: true,
-          discord: ctx.discord,
-          roblox: ctx.roblox,
-          role: ctx.role,
-          scorePercent: ctx.stage1ScorePercent,
-          stage2Completed: true,
-          answers: gradedS2.answers
-        });
-      }
-    };
-
-    window.skipStage2ToReceipt = function() {
-      const ctx = state.activeStage2Context;
-      document.getElementById("stage2-role-form").classList.add("hidden");
-      showFinalReceipt({
-        passed: true,
-        discord: ctx?.discord || "Applicant",
-        roblox: ctx?.roblox || "",
-        role: ctx?.role || "Crew",
-        scorePercent: ctx?.stage1ScorePercent ?? 100,
-        stage2Completed: false
-      });
-    };
-
-    function showFinalReceipt(info) {
-      const screen = document.getElementById("applicant-success-screen");
-      screen.classList.remove("hidden");
-
-      const pendingLinks = (info.answers || []).filter((a) => a.pendingReview);
-      document.getElementById("receipt-title").textContent = info.stage2Completed
-        ? "Stage 1 & Stage 2 Recorded!"
-        : info.passed
-          ? "Stage 1 Passed!"
-          : "Stage 1 Submitted";
-
-      document.getElementById("receipt-subtitle").textContent =
-        `${info.discord} • Role: ${info.role}` +
-        (pendingLinks.length > 0 ? ` • ${pendingLinks.length} link submission(s) held at 0 pts pending manual review` : "");
-
-      const rowsHtml = [
-        `<div class="flex justify-between"><span class="text-gray-400">Discord:</span><strong class="text-white font-mono">${escapeHtml(info.discord)}</strong></div>`,
-        `<div class="flex justify-between"><span class="text-gray-400">Role:</span><strong class="text-sky-400">${escapeHtml(info.role)}</strong></div>`,
-        ...(info.scorePercent !== null && info.scorePercent !== undefined
-          ? [`<div class="flex justify-between"><span class="text-gray-400">Auto Score:</span><strong class="text-emerald-400">${info.scorePercent}%</strong></div>`]
-          : []),
-        ...pendingLinks.map((lnk) => `
-          <div class="pt-2 border-t border-studio-border flex items-center justify-between gap-2">
-            <span class="text-amber-300 truncate">${escapeHtml(lnk.prompt)}</span>
-            <span class="shrink-0 font-bold text-amber-300">0 / ${lnk.maxPoints} pts (Pending)</span>
-          </div>
-        `)
-      ];
-
-      document.getElementById("applicant-score-receipt").innerHTML = `<div class="space-y-2 text-xs">${rowsHtml.join("")}</div>`;
-    }
-
-    window.resetApplicantForm = function() {
-      document.getElementById("live-applicant-form").reset();
-      document.getElementById("stage2-role-form").reset();
-      state.activeStage2Context = null;
-      state.pendingTransition = null;
-      renderLiveApplicantForm();
-    };
-
-    // =========================================================================
-    // SERVER RESPONSES & MANUAL LINK GRADING
-    // =========================================================================
-    window.setRoleFilter = function(role) {
-      state.roleFilter = role;
-      renderResults();
-    };
-
-    window.toggleFailedAccordion = function() {
-      state.failedAccordionOpen = !state.failedAccordionOpen;
-      document.getElementById("failed-applicants-panel").classList.toggle("hidden", !state.failedAccordionOpen);
-      document.getElementById("failed-accordion-icon").style.transform = state.failedAccordionOpen ? "rotate(90deg)" : "rotate(0deg)";
-    };
-
-    window.assignManualLinkPoints = async function(subId, stageKey, ansIdx) {
-      const sub = state.submissions.find((s) => s.id === subId);
-      if (!sub || !Array.isArray(sub[stageKey]) || !sub[stageKey][ansIdx]) return;
-
-      const inp = document.getElementById(`manual-pts-${subId}-${stageKey}-${ansIdx}`);
-      const pts = Math.max(0, Number(inp ? inp.value : 0) || 0);
-
-      sub[stageKey][ansIdx].awardedPoints = pts;
-      sub[stageKey][ansIdx].pendingReview = false;
-      sub[stageKey][ansIdx].correct = pts > 0;
-
-      const allAns = [...(sub.stage1Answers || []), ...(sub.stage2Answers || [])];
-      sub.manualPoints = allAns
-        .filter((a) => a.type === "link_review")
-        .reduce((sum, a) => sum + (Number(a.awardedPoints) || 0), 0);
-      sub.submittedAt = Date.now();
-
-      saveLocalFallback();
-      renderResults();
-      showToast(`Awarded ${pts} pts after reviewing link.`, "success");
-
-      if (supabaseConnected && supabaseClient) {
-        await updateSubmissionInSupabase(subId, sub);
-      }
-    };
-
-    window.deleteSingleSubmission = function(id) {
-      showConfirmModal("Delete Submission?", "Remove this applicant response?", async () => {
-        state.submissions = state.submissions.filter((s) => s.id !== id);
-        saveLocalFallback();
-        renderResults();
-        if (supabaseConnected && supabaseClient) {
-          await deleteSubmissionFromSupabase(id);
-        }
-        showToast("Deleted submission.", "success");
-      });
-    };
-
-    window.confirmClearSubmissions = function() {
-      showConfirmModal("Clear All Submissions?", "Delete all saved submissions?", async () => {
-        state.submissions = [];
-        saveLocalFallback();
-        renderResults();
-        if (supabaseConnected && supabaseClient) {
-          await clearAllSubmissionsInSupabase();
-        }
-        showToast("Cleared all submissions.", "info");
-      });
-    };
-
     function renderResults() {
       const roles = getRoleNames();
       const pillsEl = document.getElementById("role-filter-pills");
@@ -1806,11 +1351,19 @@
       const passedList = roleFiltered.filter((s) => s.entryType === "direct_stage2" || s.scorePercent >= state.passingThreshold);
       const failedList = roleFiltered.filter((s) => s.entryType !== "direct_stage2" && s.scorePercent < state.passingThreshold);
 
-      document.getElementById("stat-total").textContent = all.length;
-      document.getElementById("stat-passed").textContent = all.filter((s) => s.entryType === "direct_stage2" || s.scorePercent >= state.passingThreshold).length;
-      document.getElementById("stat-failed").textContent = all.filter((s) => s.entryType !== "direct_stage2" && s.scorePercent < state.passingThreshold).length;
-      document.getElementById("stat-threshold").textContent = `${state.passingThreshold}%`;
-      document.getElementById("qualified-count-badge").textContent = passedList.length;
+      const statTotal = document.getElementById("stat-total");
+      const statPassed = document.getElementById("stat-passed");
+      const statFailed = document.getElementById("stat-failed");
+      const statThreshold = document.getElementById("stat-threshold");
+      const qualBadge = document.getElementById("qualified-count-badge");
+      const failedCountEl = document.getElementById("failed-list-count");
+
+      if (statTotal) statTotal.textContent = all.length;
+      if (statPassed) statPassed.textContent = all.filter((s) => s.entryType === "direct_stage2" || s.scorePercent >= state.passingThreshold).length;
+      if (statFailed) statFailed.textContent = all.filter((s) => s.entryType !== "direct_stage2" && s.scorePercent < state.passingThreshold).length;
+      if (statThreshold) statThreshold.textContent = `${state.passingThreshold}%`;
+      if (qualBadge) qualBadge.textContent = passedList.length;
+      if (failedCountEl) failedCountEl.textContent = failedList.length;
 
       let pendingCount = 0;
       for (const s of all) {
@@ -1825,179 +1378,17 @@
       }
 
       const passedContainer = document.getElementById("passed-applicants-list");
-      passedContainer.innerHTML = passedList.length === 0
-        ? `<div class="studio-card p-8 text-center text-gray-400 text-sm">No submissions yet.</div>`
-        : passedList.map((s) => renderSubmissionCard(s, true)).join("");
+      if (passedContainer) {
+        passedContainer.innerHTML = passedList.length === 0
+          ? `<div class="studio-card p-8 text-center text-gray-400 text-sm">No submissions yet.</div>`
+          : passedList.map((s) => renderSubmissionCard(s, true)).join("");
+      }
 
       const failedContainer = document.getElementById("failed-applicants-panel");
-      document.getElementById("failed-list-count").textContent = failedList.length;
-      failedContainer.innerHTML = failedList.length === 0
-        ? `<p class="text-xs text-gray-500 text-center py-2">No filtered-out submissions.</p>`
-        : failedList.map((s) => renderSubmissionCard(s, false)).join("");
-    }
-
-    function renderSubmissionCard(s, isQualified) {
-      const grouped = [
-        ...(s.stage1Answers || []).map((a, idx) => ({ ...a, stageKey: "stage1Answers", idx })),
-        ...(s.stage2Answers || []).map((a, idx) => ({ ...a, stageKey: "stage2Answers", idx }))
-      ];
-
-      const answersHtml = grouped.map((a) => {
-        if (a.type === "link_review") {
-          const safeUrl = /^https?:\/\//i.test(a.answer || "") ? a.answer : "";
-          const linkHtml = safeUrl
-            ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline break-all">${escapeHtml(a.answer)}</a>`
-            : `<span class="text-gray-300 break-all">${escapeHtml(a.answer)}</span>`;
-
-          const statusTag = a.pendingReview
-            ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">0 pts — Pending Link Review</span>`
-            : `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">${Number(a.awardedPoints) || 0} / ${Number(a.maxPoints) || 0} pts Saved</span>`;
-
-          return `
-            <div class="p-3 rounded-xl bg-studio-bg border border-studio-border space-y-2 text-xs">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-semibold text-gray-200">${escapeHtml(a.prompt)}</span>
-                ${statusTag}
-              </div>
-              <div>${linkHtml}</div>
-              <div class="flex flex-wrap items-center gap-2 pt-1">
-                <label class="text-[11px] text-gray-400">Points after watching (max ${Number(a.maxPoints) || 0}):</label>
-                <input id="manual-pts-${escapeAttr(s.id)}-${escapeAttr(a.stageKey)}-${a.idx}" type="number" min="0" max="500" value="${Number(a.awardedPoints) || 0}" class="w-16 px-2 py-1 text-xs font-bold text-emerald-300 studio-input text-center" />
-                <button type="button" onclick="assignManualLinkPoints('${escapeJs(s.id)}', '${escapeJs(a.stageKey)}', ${a.idx})" class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold transition">
-                  Save Points
-                </button>
-              </div>
-            </div>
-          `;
-        }
-
-        return `
-          <div class="p-2.5 rounded-lg bg-studio-bg/80 border border-studio-border text-xs flex items-start justify-between gap-2">
-            <div>
-              <span class="text-gray-400">${escapeHtml(a.prompt)}</span>
-              <div class="text-gray-200 font-medium mt-0.5">${escapeHtml(a.answer)}</div>
-            </div>
-            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded bg-studio-panel text-gray-300 border border-studio-border">
-              ${Number(a.awardedPoints) || 0}/${Number(a.maxPoints) || 0} pts
-            </span>
-          </div>
-        `;
-      }).join("");
-
-      const totalCredited = (Number(s.earnedPoints) || 0) + (Number(s.manualPoints) || 0);
-
-      return `
-        <div class="studio-card p-5 space-y-3 ${isQualified ? "border-l-4 border-l-emerald-500" : "opacity-80"}">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-base font-bold text-white font-mono">${escapeHtml(s.discord)}</span>
-                <span class="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-bold">${escapeHtml(s.role)}</span>
-                <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">${totalCredited} pts credited</span>
-              </div>
-              <p class="text-xs text-gray-400 mt-1">Roblox: <strong class="text-gray-200">${escapeHtml(s.roblox || "N/A")}</strong> • Stage 1: <strong>${s.scorePercent}%</strong></p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="copyTextToClipboard('${escapeJs(s.discord)}', 'Copied Discord!')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
-                Copy Discord
-              </button>
-              <button type="button" onclick="deleteSingleSubmission('${escapeJs(s.id)}')" class="p-1.5 rounded-lg text-gray-500 hover:text-rose-400 transition">
-                <i class="fa-solid fa-trash-can text-xs"></i>
-              </button>
-            </div>
-          </div>
-          <div class="space-y-2">${answersHtml}</div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // SUPABASE SYNC (BIGINT + ISO FALLBACK)
-    // =========================================================================
-    function getSupabaseSqlText() {
-      const tbl = (supabaseConfig.tableName || "casting_submissions").replace(/[^a-zA-Z0-9_]/g, "_") || "casting_submissions";
-      return `create table if not exists public.${tbl} (
-  id text primary key,
-  submitted_at bigint not null default 0,
-  payload jsonb not null
-);
-
-create table if not exists public.casting_config (
-  id text primary key,
-  updated_at bigint not null default 0,
-  config jsonb not null
-);
-
-alter table public.${tbl} enable row level security;
-alter table public.casting_config enable row level security;
-
-create policy "Public ${tbl} access" on public.${tbl} for all to anon, authenticated using (true) with check (true);
-create policy "Public config access" on public.casting_config for all to anon, authenticated using (true) with check (true);`;
-    }
-
-    function updateSyncBadge(_label, _mode) {
-      // Status badge removed
-    }
-
-    function parseTimestampValue(val) {
-      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
-      if (typeof val === "string") {
-        const trimmed = val.trim();
-        if (/^-?\d+$/.test(trimmed)) return Number(trimmed);
-        const parsed = Date.parse(trimmed);
-        return Number.isNaN(parsed) ? 0 : parsed;
-      }
-      return 0;
-    }
-
-    async function upsertWithTimestampFallback(tableName, rowObj, tsField, epochMs) {
-      const tsNum = Number.isFinite(Number(epochMs)) ? Number(epochMs) : Date.now();
-      const attempt = async (tsValue) => {
-        const record = { ...rowObj };
-        if (tsField) record[tsField] = tsValue;
-        const { error } = await supabaseClient
-          .from(tableName)
-          .upsert(record, { onConflict: "id" });
-        if (error) throw new Error(error.message);
-      };
-
-      try {
-        await attempt(tsNum);
-      } catch (err) {
-        const msg = String(err.message || "").toLowerCase();
-        if (tsField && (msg.includes("22008") || msg.includes("timestamp") || msg.includes("date/time") || msg.includes("out of range") || msg.includes("invalid input syntax"))) {
-          await attempt(new Date(tsNum).toISOString());
-        } else {
-          throw err;
-        }
-      }
-    }
-
-    async function pushConfigToSupabase() {
-      if (!supabaseClient || !supabaseConnected) return;
-      const nowMs = Date.now();
-      const configPayload = {
-        title: state.title,
-        description: state.description,
-        passingThreshold: state.passingThreshold,
-        questions: state.questions,
-        roleRouting: state.roleRouting,
-        updatedAt: nowMs
-      };
-      await upsertWithTimestampFallback("casting_config", { id: "main", config: configPayload }, "updated_at", nowMs);
-    }
-
-    async function insertSubmissionToSupabase(docId, payload) {
-      if (!supabaseClient || !supabaseConnected) return false;
-      const tbl = supabaseConfig.tableName || "casting_submissions";
-      const subMs = parseTimestampValue(payload.submittedAt) || Date.now();
-      const fullPayload = { id: docId, ...payload, submittedAt: subMs };
-      try {
-        await upsertWithTimestampFallback(tbl, { id: docId, payload: fullPayload }, "submitted_at", subMs);
-        return true;
-      } catch (err) {
-        console.warn("Supabase insert error:", err.message);
-        return false;
+      if (failedContainer) {
+        failedContainer.innerHTML = failedList.length === 0
+          ? `<p class="text-xs text-gray-500 text-center py-2">No filtered-out submissions.</p>`
+          : failedList.map((s) => renderSubmissionCard(s, false)).join("");
       }
     }
 
