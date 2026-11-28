@@ -1088,6 +1088,40 @@
     let supabasePollTimer = null;
     let supabaseConnected = false;
 
+    // Guard against re-rendering/overwriting inputs while the user is actively typing
+    let isUserTyping = false;
+    let typingReleaseTimer = null;
+    let lastLocalEditAt = 0;
+
+    function isInputCurrentlyFocused() {
+      const active = document.activeElement;
+      if (!active) return false;
+      const tag = active.tagName ? active.tagName.toLowerCase() : "";
+      if (tag === "textarea" || tag === "select") return true;
+      if (tag === "input") {
+        const type = (active.type || "text").toLowerCase();
+        return ["text", "search", "url", "password", "email", "number"].includes(type);
+      }
+      return Boolean(active.isContentEditable);
+    }
+
+    function markUserTyping() {
+      isUserTyping = true;
+      lastLocalEditAt = Date.now();
+      clearTimeout(typingReleaseTimer);
+      typingReleaseTimer = setTimeout(() => {
+        isUserTyping = false;
+        if (supabaseConnected && supabaseClient) {
+          pushConfigToServerNow();
+        }
+      }, 900);
+    }
+
+    function shouldDeferDomSync() {
+      const recentlyEdited = (Date.now() - lastLocalEditAt) < 1600;
+      return isUserTyping || recentlyEdited || isInputCurrentlyFocused();
+    }
+
     function loadSavedSupabaseConfig() {
       try {
         const raw = localStorage.getItem(SUPABASE_STORAGE_KEY);
@@ -1383,12 +1417,14 @@ create policy "Allow anon update config"
       stopSupabasePolling();
       if (!supabaseClient || !supabaseConnected) return;
       supabasePollTimer = setInterval(() => {
+        if (shouldDeferDomSync()) return;
         syncFromSupabase();
-      }, 6000);
+      }, 7000);
     }
 
     async function syncFromSupabase() {
       if (!supabaseClient) return;
+      if (shouldDeferDomSync()) return;
       const tbl = supabaseConfig.tableName || "casting_submissions";
       try {
         const { data: cfgRows, error: cfgErr } = await supabaseClient
@@ -1397,7 +1433,7 @@ create policy "Allow anon update config"
           .eq("id", "main")
           .limit(1);
 
-        if (!cfgErr && Array.isArray(cfgRows) && cfgRows.length > 0 && cfgRows[0].config) {
+        if (!cfgErr && Array.isArray(cfgRows) && cfgRows.length > 0 && cfgRows[0].config && !shouldDeferDomSync()) {
           const c = cfgRows[0].config;
           if (c.title) state.title = c.title;
           if (c.description !== undefined) state.description = c.description;
@@ -1410,8 +1446,13 @@ create policy "Allow anon update config"
           if (c.roleRouting) {
             state.roleRouting = { ...JSON.parse(JSON.stringify(DEFAULT_ROLE_ROUTING)), ...c.roleRouting };
           }
-          renderBuilder();
-          if (state.activeTab === "form") renderActiveLiveForm();
+          saveLocalFallback();
+          if (state.activeTab === "builder" && !shouldDeferDomSync()) {
+            renderBuilder();
+          }
+          if (state.activeTab === "form" && !shouldDeferDomSync()) {
+            renderActiveLiveForm();
+          }
         }
 
         const { data: subRows, error: subErr } = await supabaseClient
@@ -1442,10 +1483,34 @@ create policy "Allow anon update config"
             };
           });
           saveLocalFallback();
-          renderResults();
+          if (!shouldDeferDomSync()) {
+            renderResults();
+          }
         }
       } catch (err) {
         console.warn("Supabase sync error:", err);
+      }
+    }
+
+    async function pushConfigToServerNow() {
+      if (supabaseConnected && supabaseClient) {
+        await pushConfigToSupabase();
+      }
+      if (db && currentUser && configDocRef) {
+        try {
+          await setDoc(configDocRef, {
+            title: state.title,
+            description: state.description,
+            passingThreshold: state.passingThreshold,
+            adminPasscode: state.adminPasscode,
+            questions: state.questions,
+            roleRouting: state.roleRouting,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          console.error("Failed to save config to server:", err);
+          showToast("Could not sync settings to server.", "error");
+        }
       }
     }
 
@@ -1605,6 +1670,7 @@ create policy "Allow anon update config"
 
         onSnapshot(configDocRef, (snap) => {
           if (snap.exists()) {
+            if (shouldDeferDomSync()) return;
             const data = snap.data();
             if (data.title) state.title = data.title;
             if (data.description !== undefined) state.description = data.description;
@@ -1620,7 +1686,13 @@ create policy "Allow anon update config"
               state.roleRouting = { ...JSON.parse(JSON.stringify(DEFAULT_ROLE_ROUTING)), ...data.roleRouting };
             }
             saveLocalFallback();
-            renderAll();
+            if (state.activeTab === "builder" && !shouldDeferDomSync()) {
+              renderBuilder();
+            } else if (state.activeTab === "form" && !shouldDeferDomSync()) {
+              renderActiveLiveForm();
+            } else if (state.activeTab === "results" && !shouldDeferDomSync()) {
+              renderResults();
+            }
           } else {
             persistConfigToServer();
           }
@@ -1653,26 +1725,8 @@ create policy "Allow anon update config"
       saveLocalFallback();
       clearTimeout(saveConfigDebounce);
       saveConfigDebounce = setTimeout(async () => {
-        if (supabaseConnected && supabaseClient) {
-          await pushConfigToSupabase();
-        }
-        if (db && currentUser && configDocRef) {
-          try {
-            await setDoc(configDocRef, {
-              title: state.title,
-              description: state.description,
-              passingThreshold: state.passingThreshold,
-              adminPasscode: state.adminPasscode,
-              questions: state.questions,
-              roleRouting: state.roleRouting,
-              updatedAt: Date.now()
-            }, { merge: true });
-          } catch (err) {
-            console.error("Failed to save config to server:", err);
-            showToast("Could not sync settings to server.", "error");
-          }
-        }
-      }, 350);
+        await pushConfigToServerNow();
+      }, 650);
     }
 
     // =========================================================================
@@ -1883,8 +1937,12 @@ create policy "Allow anon update config"
     // 6. FORM BUILDER & STAGE 2 ROLE EDITOR
     // =========================================================================
     window.updateFormMeta = function(field, value) {
+      markUserTyping();
       state[field] = value;
-      document.getElementById("nav-form-title").textContent = state.title || "Untitled Casting Form";
+      const navTitle = document.getElementById("nav-form-title");
+      if (navTitle && field === "title" && document.activeElement !== navTitle) {
+        navTitle.textContent = state.title || "Untitled Casting Form";
+      }
       persistConfigToServer();
     };
 
@@ -1914,6 +1972,7 @@ create policy "Allow anon update config"
     };
 
     window.updateRoleRoutingUrl = function(role, url) {
+      markUserTyping();
       state.roleRouting[role].externalUrl = url.trim();
       persistConfigToServer();
     };
@@ -2049,13 +2108,17 @@ create policy "Allow anon update config"
     };
 
     window.updateS2QuestionPrompt = function(idx, val) {
+      markUserTyping();
       const role = state.editingStage2Role;
       state.roleRouting[role].stage2Form.questions[idx].prompt = val;
+      persistConfigToServer();
     };
 
     window.updateS2QuestionOptions = function(idx, val) {
+      markUserTyping();
       const role = state.editingStage2Role;
       state.roleRouting[role].stage2Form.questions[idx].options = val.split("\n").map(s => s.trim()).filter(Boolean);
+      persistConfigToServer();
     };
 
     window.saveStage2Editor = function() {
@@ -2095,6 +2158,7 @@ create policy "Allow anon update config"
     };
 
     window.updateQuestionField = function(idx, field, value) {
+      markUserTyping();
       state.questions[idx][field] = value;
       persistConfigToServer();
       updateTotalPointsBadge();
@@ -2114,6 +2178,7 @@ create policy "Allow anon update config"
     };
 
     window.updateOptionText = function(qIdx, optIdx, text) {
+      markUserTyping();
       state.questions[qIdx].options[optIdx] = text;
       persistConfigToServer();
     };
@@ -2136,6 +2201,7 @@ create policy "Allow anon update config"
     };
 
     window.updateKeywords = function(qIdx, rawText) {
+      markUserTyping();
       state.questions[qIdx].keywords = rawText.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
       persistConfigToServer();
     };
@@ -2146,16 +2212,38 @@ create policy "Allow anon update config"
     }
 
     function renderBuilder() {
-      document.getElementById("builder-title-input").value = state.title;
-      document.getElementById("builder-desc-input").value = state.description;
-      document.getElementById("passing-threshold-input").value = state.passingThreshold;
-      document.getElementById("builder-passcode-input").value = state.adminPasscode;
+      const titleInput = document.getElementById("builder-title-input");
+      if (titleInput && document.activeElement !== titleInput) {
+        titleInput.value = state.title;
+      }
+      const descInput = document.getElementById("builder-desc-input");
+      if (descInput && document.activeElement !== descInput) {
+        descInput.value = state.description;
+      }
+      const threshInput = document.getElementById("passing-threshold-input");
+      if (threshInput && document.activeElement !== threshInput) {
+        threshInput.value = state.passingThreshold;
+      }
+      const passInput = document.getElementById("builder-passcode-input");
+      if (passInput && document.activeElement !== passInput) {
+        passInput.value = state.adminPasscode;
+      }
       document.getElementById("nav-form-title").textContent = state.title;
 
       updateTotalPointsBadge();
-      renderRoleRoutingPanel();
+      if (!isInputCurrentlyFocused()) {
+        renderRoleRoutingPanel();
+      }
 
       const container = document.getElementById("builder-questions-list");
+      if (!container) return;
+
+      // Preserve focus & selection across structural re-renders if needed
+      const activeEl = document.activeElement;
+      const activeId = activeEl ? activeEl.dataset.focusKey : null;
+      const selStart = activeEl && typeof activeEl.selectionStart === "number" ? activeEl.selectionStart : null;
+      const selEnd = activeEl && typeof activeEl.selectionEnd === "number" ? activeEl.selectionEnd : null;
+
       container.innerHTML = state.questions.map((q, qIdx) => {
         const isChoice = q.type === "multiple_choice" || q.type === "checkbox";
         return `
@@ -2166,13 +2254,13 @@ create policy "Allow anon update config"
                   <span class="text-xs font-bold text-sky-400">Q${qIdx + 1}</span>
                   <span class="text-[11px] uppercase font-semibold px-2 py-0.5 rounded bg-studio-bg border border-studio-border text-gray-400">${q.type.replace("_", " ")}</span>
                 </div>
-                <input type="text" value="${escapeHtml(q.prompt)}" oninput="updateQuestionField(${qIdx}, 'prompt', this.value)" class="w-full px-3 py-2 text-sm font-semibold studio-input" />
+                <input type="text" data-focus-key="q_prompt_${qIdx}" value="${escapeHtml(q.prompt)}" oninput="updateQuestionField(${qIdx}, 'prompt', this.value)" class="w-full px-3 py-2 text-sm font-semibold studio-input" />
               </div>
 
               <div class="flex items-center gap-2">
                 <div class="flex items-center gap-1.5 bg-studio-bg border border-studio-border rounded-lg px-2.5 py-1.5">
                   <span class="text-[11px] text-gray-400">Pts:</span>
-                  <input type="number" min="0" max="100" value="${q.points}" onchange="updateQuestionField(${qIdx}, 'points', Number(this.value))" class="w-12 text-xs font-bold text-emerald-400 bg-transparent focus:outline-none" />
+                  <input type="number" min="0" max="100" data-focus-key="q_pts_${qIdx}" value="${q.points}" onchange="updateQuestionField(${qIdx}, 'points', Number(this.value))" class="w-12 text-xs font-bold text-emerald-400 bg-transparent focus:outline-none" />
                 </div>
                 <button type="button" onclick="deleteQuestion(${qIdx})" class="p-2 rounded-lg text-gray-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Delete question">
                   <i class="fa-solid fa-trash-can"></i>
@@ -2190,7 +2278,7 @@ create policy "Allow anon update config"
                       <button type="button" onclick="toggleCorrectOption(${qIdx}, ${optIdx})" class="w-7 h-7 rounded-lg flex items-center justify-center border transition shrink-0 ${isCorrect ? "bg-emerald-500/20 border-emerald-500 text-emerald-400" : "bg-studio-bg border-studio-border text-gray-500 hover:text-gray-300"}" title="Toggle correct answer">
                         <i class="fa-solid fa-check text-xs"></i>
                       </button>
-                      <input type="text" value="${escapeHtml(opt)}" oninput="updateOptionText(${qIdx}, ${optIdx}, this.value)" class="flex-1 px-3 py-1.5 text-xs studio-input ${isCorrect ? "border-emerald-500/50" : ""}" />
+                      <input type="text" data-focus-key="q_${qIdx}_opt_${optIdx}" value="${escapeHtml(opt)}" oninput="updateOptionText(${qIdx}, ${optIdx}, this.value)" class="flex-1 px-3 py-1.5 text-xs studio-input ${isCorrect ? "border-emerald-500/50" : ""}" />
                       <button type="button" onclick="removeOption(${qIdx}, ${optIdx})" class="text-gray-500 hover:text-rose-400 px-1.5 text-xs">
                         <i class="fa-solid fa-xmark"></i>
                       </button>
@@ -2206,7 +2294,7 @@ create policy "Allow anon update config"
             ${q.type === "short_answer" ? `
               <div class="bg-studio-bg border border-studio-border rounded-xl p-3">
                 <label class="block text-[11px] font-bold text-emerald-400 mb-1">Auto-Grade Keywords (comma-separated — if applicant includes any keyword, they earn full points):</label>
-                <input type="text" value="${escapeHtml((q.keywords || []).join(", "))}" onchange="updateKeywords(${qIdx}, this.value)" placeholder="e.g. camera, shot, framing, angle" class="w-full px-3 py-1.5 text-xs studio-input font-mono" />
+                <input type="text" data-focus-key="q_kw_${qIdx}" value="${escapeHtml((q.keywords || []).join(", "))}" oninput="updateKeywords(${qIdx}, this.value)" onchange="updateKeywords(${qIdx}, this.value)" placeholder="e.g. camera, shot, framing, angle" class="w-full px-3 py-1.5 text-xs studio-input font-mono" />
               </div>
             ` : ""}
 
@@ -2218,6 +2306,18 @@ create policy "Allow anon update config"
           </div>
         `;
       }).join("");
+
+      if (activeId) {
+        const restored = container.querySelector(`[data-focus-key="${activeId}"]`);
+        if (restored) {
+          restored.focus({ preventScroll: true });
+          if (selStart !== null && selEnd !== null && typeof restored.setSelectionRange === "function") {
+            try {
+              restored.setSelectionRange(selStart, selEnd);
+            } catch (e) {}
+          }
+        }
+      }
     }
 
     window.resetToDefaultTemplate = function() {
@@ -3103,6 +3203,18 @@ create policy "Allow anon update config"
     }
 
     // Boot App
+    document.addEventListener("input", (ev) => {
+      if (ev.target && ev.target.matches("input, textarea")) {
+        markUserTyping();
+      }
+    }, true);
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.target && ev.target.matches("input, textarea")) {
+        markUserTyping();
+      }
+    }, true);
+
     applyChromeVisibility();
     switchTab(state.activeTab);
     initCloudServer();
