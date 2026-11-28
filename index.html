@@ -3,186 +3,1061 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Roblox & Blender Casting Portal</title>
+  <title>Roblox Casting Portal — Builder, Auditions & Manual Link Review</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            lavender: '#f0ebf8',
+            brand: {
+              DEFAULT: '#673ab7',
+              dark: '#512da8',
+              light: '#ede7f6',
+              soft: '#f6f3fc',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
   <style>
-    body {
+    html, body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #f0ebf8;
-      color: #202124;
+      color: #1f2937;
+      min-height: 100vh;
     }
-    .form-card {
-      background-color: #ffffff;
+
+    .gforms-card {
+      background: #ffffff;
       border: 1px solid #dadce0;
-      border-radius: 8px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(60, 64, 67, 0.12), 0 1px 2px rgba(60, 64, 67, 0.08);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .form-header-card {
-      background-color: #ffffff;
+
+    .gforms-card:focus-within {
+      border-color: #673ab7;
+      box-shadow: 0 2px 8px rgba(103, 58, 183, 0.14);
+    }
+
+    .gforms-header-card {
+      background: #ffffff;
       border: 1px solid #dadce0;
-      border-top: 10px solid #673ab7;
-      border-radius: 8px;
+      border-top: 8px solid #673ab7;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(60, 64, 67, 0.12);
     }
-    .g-input {
-      border-bottom: 1px solid #dadce0;
+
+    .gforms-input {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      color: #111827;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .gforms-input:focus {
+      outline: none;
+      border-color: #673ab7;
+      box-shadow: 0 0 0 3px rgba(103, 58, 183, 0.14);
+    }
+
+    .gforms-underline {
+      background: transparent;
+      border: 0;
+      border-bottom: 1.5px solid #d1d5db;
+      border-radius: 0;
+      color: #111827;
       transition: border-color 0.15s ease;
     }
-    .g-input:focus {
+
+    .gforms-underline:focus {
       outline: none;
-      border-bottom: 2px solid #673ab7;
+      border-bottom-color: #673ab7;
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#f0ebf8] text-[#202124] antialiased">
+<body class="bg-lavender text-gray-900 antialiased selection:bg-purple-200 selection:text-purple-950">
 
-  <!-- Toast Banner -->
-  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-md rounded-lg bg-[#202124] text-white px-4 py-3 text-sm font-medium shadow-xl border border-white/10"></div>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Top Sticky Navigation Bar -->
-  <header class="sticky top-0 z-40 bg-white border-b border-[#dadce0] shadow-xs">
-    <div class="max-w-3xl mx-auto px-4 pt-3">
-      <div class="flex items-center justify-between gap-3 pb-2">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-lg bg-[#673ab7] text-white flex items-center justify-center shrink-0">
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-xs">
+    <div class="max-w-3xl mx-auto px-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 py-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-[#673ab7] text-white flex items-center justify-center shrink-0 shadow-xs">
             <i data-lucide="clapperboard" class="w-5 h-5"></i>
           </div>
-          <div class="truncate">
-            <h1 id="top-bar-title" class="text-base font-semibold text-[#202124] truncate">Roblox & Blender Casting Audition</h1>
-            <p id="sync-status-label" class="text-xs text-[#5f6368] truncate">Local mode • Ready to sync</p>
+          <div class="min-w-0">
+            <h1 id="topbar-title" class="text-sm sm:text-base font-bold text-gray-900 truncate">
+              Roblox Casting Portal
+            </h1>
+            <p id="topbar-sync-status" class="text-[11px] font-medium text-gray-500 flex items-center gap-1.5">
+              <span id="topbar-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+              <span id="topbar-sync-label">Local storage ready</span>
+            </p>
           </div>
         </div>
 
-        <!-- Supabase Cloud Sync Button & Popover -->
-        <div class="relative shrink-0">
+        <!-- Supabase Cloud Sync Button + Popover -->
+        <div class="relative">
           <button
             type="button"
-            data-action="toggle-sync-popover"
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#f3e8fd] text-[#673ab7] hover:bg-[#e9d5ff] border border-[#d8b4fe] transition cursor-pointer"
+            id="supabase-sync-btn"
+            onclick="toggleSupabasePopover()"
+            class="px-3.5 py-2 rounded-lg bg-[#ede7f6] hover:bg-[#e1d7f4] text-[#673ab7] border border-[#673ab7]/25 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
           >
             <i data-lucide="cloud" class="w-4 h-4"></i>
             <span>Supabase Cloud Sync</span>
           </button>
 
+          <!-- Compact Supabase Popover -->
           <div
             id="supabase-popover"
-            class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl border border-[#dadce0] shadow-2xl p-4 z-50 space-y-3"
+            class="hidden absolute right-0 mt-2 w-[92vw] max-w-md bg-white border border-gray-200 rounded-xl shadow-2xl p-4 z-40 space-y-3"
           >
-            <div class="flex items-center justify-between border-b border-[#f1f3f4] pb-2">
-              <div class="flex items-center gap-2">
-                <i data-lucide="database" class="w-4 h-4 text-[#673ab7]"></i>
-                <span class="text-sm font-semibold text-[#202124]">Supabase Connection</span>
+            <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+              <div>
+                <h2 class="text-sm font-bold text-gray-900">Supabase Cloud Sync</h2>
+                <p class="text-[11px] text-gray-500">Sync roles, questions, links &amp; manual review scores</p>
               </div>
-              <button type="button" data-action="close-sync-popover" class="p-1 text-[#5f6368] hover:text-[#202124] rounded">
+              <button
+                type="button"
+                onclick="toggleSupabasePopover(false)"
+                class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+                aria-label="Close Supabase popover"
+              >
                 <i data-lucide="x" class="w-4 h-4"></i>
               </button>
             </div>
 
-            <div>
-              <label class="block text-xs font-medium text-[#5f6368] mb-1">Project URL</label>
-              <input
-                id="sb-url-input"
-                type="url"
-                placeholder="https://xxxx.supabase.co"
-                class="w-full px-3 py-2 text-xs rounded-lg border border-[#dadce0] focus:outline-none focus:border-[#673ab7]"
-              />
-            </div>
+            <div class="space-y-2.5">
+              <div>
+                <label for="sb-url-input" class="block text-[11px] font-bold uppercase tracking-wide text-gray-600 mb-1">
+                  Project URL
+                </label>
+                <input
+                  id="sb-url-input"
+                  type="url"
+                  placeholder="https://xyzcompany.supabase.co"
+                  class="w-full px-3 py-2 text-xs gforms-input"
+                />
+              </div>
 
-            <div>
-              <label class="block text-xs font-medium text-[#5f6368] mb-1">Anon / Publishable Key</label>
-              <input
-                id="sb-key-input"
-                type="password"
-                placeholder="eyJhbGciOi..."
-                class="w-full px-3 py-2 text-xs rounded-lg border border-[#dadce0] focus:outline-none focus:border-[#673ab7]"
-              />
+              <div>
+                <label for="sb-key-input" class="block text-[11px] font-bold uppercase tracking-wide text-gray-600 mb-1">
+                  API Key (Anon / Public)
+                </label>
+                <input
+                  id="sb-key-input"
+                  type="password"
+                  placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  class="w-full px-3 py-2 text-xs gforms-input font-mono"
+                />
+              </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 pt-1">
               <button
                 type="button"
-                data-action="sync-now"
-                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#673ab7] hover:bg-[#5e35b1] text-white text-xs font-semibold transition cursor-pointer"
+                onclick="saveAndSyncSupabase()"
+                class="flex-1 px-3 py-2 rounded-lg bg-[#673ab7] hover:bg-[#512da8] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                <span>Save & Sync Now</span>
+                <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+                <span>Save &amp; Sync Now</span>
               </button>
               <button
                 type="button"
-                data-action="test-supabase"
-                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#f8f9fa] hover:bg-[#f1f3f4] text-[#202124] border border-[#dadce0] text-xs font-semibold transition cursor-pointer"
+                onclick="testSupabaseConnection()"
+                class="px-3 py-2 rounded-lg bg-purple-50 hover:bg-purple-100 text-[#673ab7] border border-[#673ab7]/25 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
               >
-                <i data-lucide="activity" class="w-3.5 h-3.5 text-[#673ab7]"></i>
-                <span>Test</span>
+                <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                <span>Test Connection</span>
               </button>
               <button
                 type="button"
-                data-action="copy-supabase-sql"
-                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#f3e8fd] hover:bg-[#e9d5ff] text-[#673ab7] text-xs font-semibold transition cursor-pointer"
+                onclick="copySupabaseSql()"
+                class="px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
               >
                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                 <span>Copy SQL</span>
               </button>
             </div>
+
+            <p id="sb-popover-status" class="text-[11px] text-gray-500 bg-[#f6f3fc] rounded-lg px-3 py-2 border border-purple-100">
+              Ready. Click Copy SQL to set up or repair tables in Supabase SQL Editor.
+            </p>
           </div>
         </div>
       </div>
 
-      <!-- Primary Tabs -->
-      <nav class="flex items-center justify-center gap-6 -mb-px">
+      <!-- Primary Tabs: Questions | Live Form | Responses -->
+      <nav class="flex items-center gap-2 sm:gap-6 -mb-px" aria-label="Primary Sections">
         <button
           type="button"
-          data-action="switch-tab"
           data-tab="questions"
-          id="tab-btn-questions"
-          class="px-4 py-2.5 text-sm font-semibold text-[#673ab7] border-b-[3px] border-[#673ab7] transition cursor-pointer"
+          onclick="switchTab('questions')"
+          class="nav-tab-btn px-3 py-2.5 text-xs sm:text-sm font-bold text-[#673ab7] border-b-[3px] border-[#673ab7] transition flex items-center gap-1.5 cursor-pointer"
         >
-          Questions
+          <i data-lucide="list-checks" class="w-4 h-4"></i>
+          <span>Questions</span>
         </button>
+
         <button
           type="button"
-          data-action="switch-tab"
           data-tab="live"
-          id="tab-btn-live"
-          class="px-4 py-2.5 text-sm font-medium text-[#5f6368] hover:text-[#202124] border-b-[3px] border-transparent transition cursor-pointer"
+          onclick="switchTab('live')"
+          class="nav-tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold text-gray-600 hover:text-[#673ab7] border-b-[3px] border-transparent transition flex items-center gap-1.5 cursor-pointer"
         >
-          Live Form
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Live Form</span>
         </button>
+
         <button
           type="button"
-          data-action="switch-tab"
           data-tab="responses"
-          id="tab-btn-responses"
-          class="px-4 py-2.5 text-sm font-medium text-[#5f6368] hover:text-[#202124] border-b-[3px] border-transparent transition cursor-pointer inline-flex items-center gap-2"
+          onclick="switchTab('responses')"
+          class="nav-tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold text-gray-600 hover:text-[#673ab7] border-b-[3px] border-transparent transition flex items-center gap-1.5 cursor-pointer"
         >
+          <i data-lucide="inbox" class="w-4 h-4"></i>
           <span>Responses</span>
-          <span id="responses-badge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-[#f3e8fd] text-[#673ab7]">0</span>
+          <span id="responses-count-badge" class="ml-0.5 px-2 py-0.5 text-[11px] font-bold rounded-full bg-[#ede7f6] text-[#673ab7]">
+            0
+          </span>
         </button>
       </nav>
     </div>
   </header>
 
-  <!-- Main Centered Single-Column Container -->
-  <main class="max-w-3xl mx-auto px-4 py-6">
-    <section id="view-questions" class="space-y-4"></section>
-    <section id="view-live" class="hidden space-y-4"></section>
-    <section id="view-responses" class="hidden space-y-4"></section>
+  <!-- Main Single-Column Google Forms Container -->
+  <main class="max-w-3xl mx-auto px-4 py-6 pb-16 space-y-4">
+
+    <!-- =====================================================================
+         TAB 1: QUESTIONS (FORM HEADER, ROLES & STAGE 1 / STAGE 2 BUILDER)
+    ====================================================================== -->
+    <section id="tab-questions" class="space-y-4">
+
+      <!-- Form Header & Passing Threshold Card -->
+      <div class="gforms-header-card p-6 space-y-4">
+        <div>
+          <input
+            id="builder-form-title"
+            type="text"
+            aria-label="Form Title"
+            placeholder="Untitled Casting Form"
+            class="w-full text-2xl sm:text-3xl font-bold text-gray-900 gforms-underline pb-1.5"
+          />
+        </div>
+        <div>
+          <textarea
+            id="builder-form-desc"
+            rows="2"
+            aria-label="Form Description"
+            placeholder="Form description and instructions for applicants..."
+            class="w-full text-sm text-gray-700 gforms-underline py-1 resize-y"
+          ></textarea>
+        </div>
+        <div class="pt-2 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs font-semibold text-gray-700">
+            <i data-lucide="award" class="w-4 h-4 text-[#673ab7]"></i>
+            <span>Stage 1 Pass Threshold:</span>
+            <input
+              id="builder-pass-threshold"
+              type="number"
+              min="0"
+              max="100"
+              class="w-16 px-2 py-1 text-xs font-bold text-[#673ab7] gforms-input text-center"
+            />
+            <span>%</span>
+          </div>
+          <span id="builder-stage1-summary" class="text-xs font-semibold text-gray-500">
+            Auto-graded points: 0 pts
+          </span>
+        </div>
+      </div>
+
+      <!-- Stage 1 Questions Card -->
+      <div class="gforms-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#673ab7] bg-[#ede7f6] px-2.5 py-0.5 rounded-full">
+              Stage 1 Screening
+            </span>
+            <h2 class="text-base font-bold text-gray-900 mt-1">Stage 1 Questions</h2>
+            <p class="text-xs text-gray-500">
+              Supports Multiple Choice, Checkbox, Dropdown, Short/Paragraph keyword auto-grading, and Link Submission (Manual Review).
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="addQuestion('stage1', null)"
+            class="px-3.5 py-2 rounded-lg bg-[#673ab7] hover:bg-[#512da8] text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add Stage 1 Question</span>
+          </button>
+        </div>
+
+        <div id="stage1-questions-list" class="space-y-4"></div>
+      </div>
+
+      <!-- Roles & Stage 2 Question Builder Card -->
+      <div class="gforms-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#673ab7] bg-[#ede7f6] px-2.5 py-0.5 rounded-full">
+              Roles &amp; Stage 2 Routing
+            </span>
+            <h2 class="text-base font-bold text-gray-900 mt-1">Roles &amp; Role-Specific Stage 2 Forms</h2>
+            <p class="text-xs text-gray-500">
+              Add or remove roles, edit role names &amp; URL slugs, copy direct <code class="text-[#673ab7] font-semibold">?form=&lt;slug&gt;</code> links, and build Stage 2 questions per role.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="addRole()"
+            class="px-3.5 py-2 rounded-lg bg-[#673ab7] hover:bg-[#512da8] text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Add Role</span>
+          </button>
+        </div>
+
+        <!-- Event-delegated container for roles and their Stage 2 questions -->
+        <div id="roles-builder-list" class="space-y-4"></div>
+      </div>
+
+    </section>
+
+
+    <!-- =====================================================================
+         TAB 2: LIVE FORM (STAGE 1 -> LOCKED STAGE 2 -> RECEIPT)
+    ====================================================================== -->
+    <section id="tab-live" class="hidden space-y-4">
+
+      <!-- Direct Form Selector Bar -->
+      <div class="gforms-card p-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs font-semibold text-gray-700">
+          <i data-lucide="compass" class="w-4 h-4 text-[#673ab7]"></i>
+          <span>Active Form Mode:</span>
+          <select
+            id="live-form-mode-select"
+            onchange="selectLiveFormMode(this.value)"
+            class="px-2.5 py-1.5 text-xs font-bold text-[#673ab7] gforms-input cursor-pointer"
+          ></select>
+        </div>
+        <button
+          type="button"
+          onclick="resetApplicantSession()"
+          class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset Form</span>
+        </button>
+      </div>
+
+      <!-- STAGE 1 FORM -->
+      <form id="live-stage1-form" onsubmit="submitStage1Form(event)" class="space-y-4">
+        <div class="gforms-header-card p-6 space-y-2">
+          <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#673ab7] bg-[#ede7f6] px-2.5 py-0.5 rounded-full">
+            Stage 1 Screening
+          </span>
+          <h2 id="live-stage1-title" class="text-2xl font-bold text-gray-900">Roblox Casting Form</h2>
+          <p id="live-stage1-desc" class="text-sm text-gray-600 whitespace-pre-line"></p>
+          <p class="text-xs text-red-600 font-medium pt-1">* Required</p>
+        </div>
+
+        <!-- Applicant Identity & Role Choice -->
+        <div class="gforms-card p-6 space-y-4">
+          <h3 class="text-sm font-bold text-gray-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-[#ede7f6] text-[#673ab7] text-xs font-bold flex items-center justify-center">1</span>
+            <span>Applicant Info &amp; Role</span>
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="live-discord-input" class="block text-xs font-bold text-gray-700 mb-1">
+                Discord Username <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="live-discord-input"
+                type="text"
+                required
+                placeholder="e.g. creator_name"
+                class="w-full px-3.5 py-2 text-sm gforms-input"
+              />
+            </div>
+            <div>
+              <label for="live-roblox-input" class="block text-xs font-bold text-gray-700 mb-1">
+                Roblox Username <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="live-roblox-input"
+                type="text"
+                required
+                placeholder="e.g. RobloxUser123"
+                class="w-full px-3.5 py-2 text-sm gforms-input"
+              />
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-xs font-bold text-gray-700 mb-2">
+              Select Role <span class="text-red-600">*</span>
+            </span>
+            <div id="live-role-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Dynamic Stage 1 Questions -->
+        <div id="live-stage1-questions" class="space-y-4"></div>
+
+        <div class="flex items-center justify-between pt-1">
+          <button
+            type="submit"
+            class="px-6 py-2.5 rounded-lg bg-[#673ab7] hover:bg-[#512da8] text-white text-sm font-bold shadow-xs transition flex items-center gap-2 cursor-pointer"
+          >
+            <span>Submit Stage 1</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+          <span class="text-xs text-gray-500">Manual link items are held for reviewer points</span>
+        </div>
+      </form>
+
+      <!-- STAGE 2 ROLE FORM (UNLOCKED ONCE AFTER STAGE 1 OR VIA DIRECT ?form=<slug>) -->
+      <form id="live-stage2-form" onsubmit="submitStage2Form(event)" class="hidden space-y-4">
+        <div class="gforms-header-card p-6 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="live-stage2-badge" class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#673ab7] bg-[#ede7f6] px-2.5 py-0.5 rounded-full">
+              Stage 2 Role Audition
+            </span>
+            <span id="live-stage2-score-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              Stage 1 Recorded
+            </span>
+          </div>
+          <h2 id="live-stage2-title" class="text-2xl font-bold text-gray-900">Role Stage 2</h2>
+          <p id="live-stage2-instructions" class="text-sm text-gray-600 whitespace-pre-line"></p>
+        </div>
+
+        <!-- Direct-access identity fields if applicant came straight to ?form=<slug> -->
+        <div id="live-stage2-direct-identity" class="hidden gforms-card p-6 space-y-4">
+          <h3 class="text-sm font-bold text-gray-900">Your Creator Details</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="s2-direct-discord" class="block text-xs font-bold text-gray-700 mb-1">
+                Discord Username <span class="text-red-600">*</span>
+              </label>
+              <input id="s2-direct-discord" type="text" placeholder="e.g. voice_talent" class="w-full px-3.5 py-2 text-sm gforms-input" />
+            </div>
+            <div>
+              <label for="s2-direct-roblox" class="block text-xs font-bold text-gray-700 mb-1">
+                Roblox Username <span class="text-red-600">*</span>
+              </label>
+              <input id="s2-direct-roblox" type="text" placeholder="e.g. StudioBuilder" class="w-full px-3.5 py-2 text-sm gforms-input" />
+            </div>
+          </div>
+        </div>
+
+        <div id="live-stage2-questions" class="space-y-4"></div>
+
+        <div class="flex items-center justify-between pt-1">
+          <button
+            type="submit"
+            class="px-6 py-2.5 rounded-lg bg-[#673ab7] hover:bg-[#512da8] text-white text-sm font-bold shadow-xs transition flex items-center gap-2 cursor-pointer"
+          >
+            <span>Complete Stage 2 Audition</span>
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          </button>
+          <button
+            type="button"
+            onclick="completeStage2WithoutExtra()"
+            class="text-xs font-semibold text-gray-500 hover:text-gray-800 px-3 py-2 cursor-pointer"
+          >
+            Finish &amp; View Receipt
+          </button>
+        </div>
+      </form>
+
+      <!-- SUBMISSION RECEIPT SCREEN -->
+      <div id="live-receipt-card" class="hidden gforms-header-card p-6 sm:p-8 text-center space-y-4">
+        <div class="w-12 h-12 rounded-full bg-[#ede7f6] text-[#673ab7] flex items-center justify-center mx-auto">
+          <i data-lucide="check" class="w-6 h-6"></i>
+        </div>
+        <h2 id="receipt-heading" class="text-2xl font-bold text-gray-900">Response Recorded</h2>
+        <p id="receipt-subcopy" class="text-sm text-gray-600 max-w-md mx-auto"></p>
+
+        <div id="receipt-summary-box" class="max-w-lg mx-auto text-left bg-[#f6f3fc] border border-purple-200 rounded-xl p-4 space-y-2 text-xs"></div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            onclick="resetApplicantSession()"
+            class="px-4 py-2 rounded-lg bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 text-xs font-bold transition cursor-pointer"
+          >
+            Submit Another Application
+          </button>
+          <button
+            type="button"
+            onclick="switchTab('responses')"
+            class="px-4 py-2 rounded-lg bg-[#673ab7] hover:bg-[#512da8] text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>Open Responses &amp; Link Review</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- =====================================================================
+         TAB 3: RESPONSES (SUBMISSIONS, LINKS, PENDING REVIEW & MANUAL POINTS)
+    ====================================================================== -->
+    <section id="tab-responses" class="hidden space-y-4">
+
+      <!-- Summary & Filter Card -->
+      <div class="gforms-header-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold text-gray-900">Submitted Responses &amp; Link Review</h2>
+            <p class="text-xs text-gray-600">
+              Watch/review submitted links and assign manual points. Total score and pass status update live and sync to Supabase.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="responses-pending-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+              0 Pending Review
+            </span>
+            <button
+              type="button"
+              onclick="clearAllResponses()"
+              class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition cursor-pointer"
+            >
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <div id="responses-role-filters" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
+      </div>
+
+      <!-- Submission Cards Container -->
+      <div id="responses-list" class="space-y-4"></div>
+
+    </section>
+
   </main>
 
+  <!-- Application Script -->
   <script>
-    (function () {
-      "use strict";
+    // =========================================================================
+    // CONSTANTS & STORAGE KEYS
+    // =========================================================================
+    const STORAGE_KEY_STATE = "roblox_casting_portal_state_v2";
+    const STORAGE_KEY_SUPABASE = "roblox_casting_portal_supabase_v2";
 
-      // =======================================================================
-      // 1. DEFAULT DATA & STATE
-      // =======================================================================
-      const STORAGE_KEY = "roblox_blender_casting_portal_v1";
-      const SB_CONFIG_KEY = "roblox_blender_supabase_cfg_v1";
+    const QUESTION_TYPES = [
+      { value: "multiple_choice", label: "Multiple Choice" },
+      { value: "checkbox", label: "Checkbox" },
+      { value: "dropdown", label: "Dropdown" },
+      { value: "short_text", label: "Short Text (Auto-Grade Keywords)" },
+      { value: "paragraph", label: "Paragraph (Auto-Grade Keywords)" },
+      { value: "link_review", label: "Link Submission (Manual Review)" },
+    ];
 
-      const SUPABASE_SETUP_SQL = `-- Run in Supabase SQL Editor
-CREATE TABLE IF NOT EXISTS public.casting_config (
+    function uid(prefix = "id") {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function slugifyRole(name, fallback = "role") {
+      const cleaned = String(name || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return cleaned || fallback;
+    }
+
+    function normalizeQuestionType(raw) {
+      const val = String(raw || "multiple_choice").toLowerCase().trim();
+      if (["multiple_choice", "mc", "radio"].includes(val)) return "multiple_choice";
+      if (["checkbox", "checkboxes"].includes(val)) return "checkbox";
+      if (["dropdown", "select"].includes(val)) return "dropdown";
+      if (["short_text", "short_answer", "text", "short"].includes(val)) return "short_text";
+      if (["paragraph", "long_text", "essay"].includes(val)) return "paragraph";
+      if (["link_review", "link", "manual_link", "url_review"].includes(val)) return "link_review";
+      return "multiple_choice";
+    }
+
+    function isChoiceType(type) {
+      return ["multiple_choice", "checkbox", "dropdown"].includes(normalizeQuestionType(type));
+    }
+
+    function isKeywordTextType(type) {
+      return ["short_text", "paragraph"].includes(normalizeQuestionType(type));
+    }
+
+    function isLinkReviewType(type) {
+      return normalizeQuestionType(type) === "link_review";
+    }
+
+    function createDefaultQuestion(type = "multiple_choice", overrides = {}) {
+      const normalized = normalizeQuestionType(type);
+      const base = {
+        id: uid("q"),
+        type: normalized,
+        prompt: "New question",
+        points: isLinkReviewType(normalized) ? 25 : 20,
+        required: true,
+        options: isChoiceType(normalized) ? ["Option 1", "Option 2"] : [],
+        correctOptionIndices: isChoiceType(normalized) ? [0] : [],
+        keywords: isKeywordTextType(normalized) ? ["deadline", "feedback", "team"] : [],
+        linkPlaceholder: "Paste link to showcase, voice reel, or video (https://...)",
+        linkInstructions: "Applicant submits a link; 0 points are awarded until a reviewer watches/checks it and assigns points.",
+      };
+      return { ...base, ...overrides, type: normalized };
+    }
+
+    function createDefaultState() {
+      return {
+        title: "Roblox Story & Blender Crew Casting",
+        description:
+          "Complete Stage 1 screening to unlock your role's Stage 2 audition. Link submission questions are reviewed manually for points after watching.",
+        passingThreshold: 70,
+        stage1Questions: [
+          createDefaultQuestion("short_text", {
+            id: "s1_q_workflow",
+            prompt: "How do you handle revisions or feedback during production?",
+            points: 20,
+            required: true,
+            keywords: ["feedback", "revise", "revision", "adjust", "deadline", "communicate"],
+          }),
+          createDefaultQuestion("multiple_choice", {
+            id: "s1_q_format",
+            prompt: "Which rig/model format works cleanly when moving a Roblox character into Blender?",
+            points: 20,
+            required: true,
+            options: [".OBJ / .FBX Rig Export", ".MP3 Audio Clip", ".PNG Sprite Sheet"],
+            correctOptionIndices: [0],
+          }),
+          createDefaultQuestion("link_review", {
+            id: "s1_q_reel",
+            prompt: "Paste a link to your past work / reel / showcase (Manual Review)",
+            points: 30,
+            required: false,
+            linkPlaceholder: "https://youtube.com/... or https://drive.google.com/...",
+            linkInstructions: "Points stay pending (0 pts) until a reviewer watches your link and assigns points in Responses.",
+          }),
+        ],
+        roles: [
+          {
+            id: "role_va",
+            name: "Voice Actor",
+            slug: "voice-actor",
+            stage2Title: "Voice Actor — Stage 2 Audition",
+            stage2Instructions: "Submit your vocal takes or voice reel link below.",
+            stage2Questions: [
+              createDefaultQuestion("link_review", {
+                id: "s2_va_link",
+                prompt: "Link to your audition take (Google Drive / SoundCloud / YouTube)",
+                points: 40,
+                required: true,
+                linkPlaceholder: "https://...",
+                linkInstructions: "Reviewer will listen and manually assign up to max points.",
+              }),
+            ],
+          },
+          {
+            id: "role_animator",
+            name: "Blender Animator",
+            slug: "blender-animator",
+            stage2Title: "Blender Animator — Stage 2 Rig Test",
+            stage2Instructions: "Share your animation reel and workflow details.",
+            stage2Questions: [
+              createDefaultQuestion("short_text", {
+                id: "s2_anim_fps",
+                prompt: "What FPS and Blender rig setup do you animate on?",
+                points: 25,
+                required: true,
+                keywords: ["fps", "24", "30", "60", "rig", "r6", "r15", "blender"],
+              }),
+              createDefaultQuestion("link_review", {
+                id: "s2_anim_link",
+                prompt: "Link to your Blender animation showcase",
+                points: 45,
+                required: false,
+                linkPlaceholder: "https://...",
+                linkInstructions: "Reviewer watches the clip and assigns points manually.",
+              }),
+            ],
+          },
+        ],
+        submissions: [],
+      };
+    }
+
+    function loadSupabaseConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SUPABASE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            url: String(parsed.url || "").trim(),
+            anonKey: String(parsed.anonKey || "").trim(),
+          };
+        }
+      } catch (err) {
+        console.warn("Supabase config read warning:", err);
+      }
+      return { url: "", anonKey: "" };
+    }
+
+    function saveSupabaseConfigToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SUPABASE, JSON.stringify(supabaseConfig));
+      } catch (err) {
+        console.warn("Supabase config save warning:", err);
+      }
+    }
+
+    function normalizeState(raw) {
+      const fallback = createDefaultState();
+      if (!raw || typeof raw !== "object") return fallback;
+
+      const s1Questions = Array.isArray(raw.stage1Questions) && raw.stage1Questions.length
+        ? raw.stage1Questions.map((q, idx) => normalizeQuestion(q, `s1_q_${idx}`))
+        : fallback.stage1Questions;
+
+      const roles = Array.isArray(raw.roles) && raw.roles.length
+        ? raw.roles.map((r, idx) => {
+            const name = String(r.name || `Role ${idx + 1}`);
+            const slug = slugifyRole(r.slug || name, `role-${idx + 1}`);
+            const s2Qs = Array.isArray(r.stage2Questions)
+              ? r.stage2Questions.map((q, qIdx) => normalizeQuestion(q, `s2_${slug}_${qIdx}`))
+              : [];
+            return {
+              id: r.id || uid("role"),
+              name,
+              slug,
+              stage2Title: String(r.stage2Title || `${name} — Stage 2 Audition`),
+              stage2Instructions: String(r.stage2Instructions || `Complete the Stage 2 audition for ${name}.`),
+              stage2Questions: s2Qs,
+            };
+          })
+        : fallback.roles;
+
+      const submissions = Array.isArray(raw.submissions)
+        ? raw.submissions.map((sub) => normalizeSubmission(sub))
+        : [];
+
+      const thresholdNum = Number(raw.passingThreshold);
+      const passingThreshold = Number.isFinite(thresholdNum)
+        ? Math.max(0, Math.min(100, thresholdNum))
+        : fallback.passingThreshold;
+
+      return {
+        title: String(raw.title || fallback.title),
+        description: String(raw.description !== undefined ? raw.description : fallback.description),
+        passingThreshold,
+        stage1Questions: s1Questions,
+        roles,
+        submissions,
+      };
+    }
+
+    function normalizeQuestion(q, fallbackId) {
+      const type = normalizeQuestionType(q && q.type);
+      const pts = Number(q && q.points);
+      const safePoints = Number.isFinite(pts) && pts >= 0 ? Math.round(pts) : (isLinkReviewType(type) ? 25 : 20);
+      const opts = Array.isArray(q && q.options) && q.options.length
+        ? q.options.map((o) => String(o))
+        : (isChoiceType(type) ? ["Option 1", "Option 2"] : []);
+
+      let correctIndices = Array.isArray(q && q.correctOptionIndices)
+        ? q.correctOptionIndices
+            .map((n) => Number(n))
+            .filter((n) => Number.isInteger(n) && n >= 0 && n < opts.length)
+        : [];
+      if (isChoiceType(type) && correctIndices.length === 0 && opts.length > 0) {
+        correctIndices = [0];
+      }
+
+      const keywords = Array.isArray(q && q.keywords)
+        ? q.keywords.map((k) => String(k).trim()).filter(Boolean)
+        : (isKeywordTextType(type) ? ["deadline", "feedback"] : []);
+
+      return {
+        id: (q && q.id) || fallbackId || uid("q"),
+        type,
+        prompt: String((q && q.prompt) || "Untitled question"),
+        points: safePoints,
+        required: Boolean(q && q.required !== undefined ? q.required : true),
+        options: opts,
+        correctOptionIndices: correctIndices,
+        keywords,
+        linkPlaceholder: String((q && q.linkPlaceholder) || "https://..."),
+        linkInstructions: String(
+          (q && q.linkInstructions) ||
+          "Manual link review: 0 points awarded automatically until reviewed."
+        ),
+      };
+    }
+
+    function normalizeSubmission(sub) {
+      const answers = Array.isArray(sub && sub.answers)
+        ? sub.answers.map((a) => {
+            const maxPts = Math.max(0, Number(a && a.maxPoints) || 0);
+            const isManual = Boolean(a && a.isManualReview) || isLinkReviewType(a && a.questionType);
+            const pendingReview = isManual ? Boolean(a && a.pendingReview !== undefined ? a.pendingReview : true) : false;
+            const awardedPts = isManual && pendingReview
+              ? 0
+              : Math.max(0, Math.min(maxPts || 9999, Number(a && a.awardedPoints) || 0));
+            return {
+              questionId: String((a && a.questionId) || uid("ans")),
+              stage: (a && a.stage) === "stage2" ? "stage2" : "stage1",
+              questionType: normalizeQuestionType(a && a.questionType),
+              prompt: String((a && a.prompt) || "Question"),
+              value: a && a.value !== undefined ? a.value : "",
+              maxPoints: maxPts,
+              awardedPoints: awardedPts,
+              isManualReview: isManual,
+              pendingReview,
+            };
+          })
+        : [];
+
+      const computed = recomputeSubmissionTotals(answers, state ? state.passingThreshold : 70);
+      return {
+        id: String((sub && sub.id) || uid("sub")),
+        discord: String((sub && sub.discord) || "Unknown#0000"),
+        roblox: String((sub && sub.roblox) || "UnknownRoblox"),
+        roleName: String((sub && sub.roleName) || "General"),
+        roleSlug: String((sub && sub.roleSlug) || "general"),
+        stage2Completed: Boolean(sub && sub.stage2Completed),
+        submittedAt: Number(sub && sub.submittedAt) || Date.now(),
+        answers,
+        ...computed,
+      };
+    }
+
+    function recomputeSubmissionTotals(answers, threshold = 70) {
+      let earnedPoints = 0;
+      let totalPoints = 0;
+      let pendingReviewCount = 0;
+
+      for (const ans of answers || []) {
+        const maxP = Math.max(0, Number(ans.maxPoints) || 0);
+        const awardP = Math.max(0, Number(ans.awardedPoints) || 0);
+        totalPoints += maxP;
+        if (ans.isManualReview && ans.pendingReview) {
+          pendingReviewCount += 1;
+        } else {
+          earnedPoints += Math.min(maxP, awardP);
+        }
+      }
+
+      const scorePercent = totalPoints > 0
+        ? Math.round((earnedPoints / totalPoints) * 100)
+        : 100;
+
+      const safeThreshold = Number.isFinite(Number(threshold)) ? Number(threshold) : 70;
+      const passed = scorePercent >= safeThreshold;
+
+      return {
+        earnedPoints,
+        totalPoints,
+        scorePercent,
+        passed,
+        pendingReviewCount,
+      };
+    }
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_STATE);
+        if (raw) {
+          return normalizeState(JSON.parse(raw));
+        }
+      } catch (err) {
+        console.warn("Failed reading saved state:", err);
+      }
+      return createDefaultState();
+    }
+
+    // =========================================================================
+    // RUNTIME STATE & LOCKED STAGE 1 -> STAGE 2 SESSION
+    // =========================================================================
+    let appState = loadInitialState();
+    let supabaseConfig = loadSupabaseConfig();
+    let activeTab = "questions";
+    let selectedResponseRole = "All";
+
+    // Locked Stage 1 -> Stage 2 session state (prevents loops)
+    let sessionFlow = {
+      stage1Completed: false,
+      stage2Completed: false,
+      activeStage: "stage1", // "stage1" | "stage2" | "receipt"
+      applicant: {
+        discord: "",
+        roblox: "",
+        roleName: "",
+        roleSlug: "",
+        stage1Answers: [],
+        stage1Earned: 0,
+        stage1Total: 0,
+        stage1Percent: 0,
+        stage1Passed: false,
+      },
+      currentSubmissionId: null,
+    };
+
+    // Focus-safe typing guard
+    let isTypingInBuilder = false;
+    let typingTimer = null;
+
+    function markBuilderTyping() {
+      isTypingInBuilder = true;
+      saveLocalState();
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => {
+        isTypingInBuilder = false;
+        refreshIcons();
+      }, 600);
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+        updateResponsesBadge();
+      } catch (err) {
+        console.warn("Local save error:", err);
+      }
+    }
+
+    // =========================================================================
+    // TOASTS & ICONS
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+
+      const palette = {
+        success: "bg-emerald-700 text-white border-emerald-800",
+        error: "bg-red-700 text-white border-red-800",
+        info: "bg-[#673ab7] text-white border-[#512da8]",
+      };
+
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-semibold flex items-center justify-between gap-3 ${palette[type] || palette.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 3600);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sanitizeUrl(rawUrl) {
+      const trimmed = String(rawUrl || "").trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(trimmed)) return `https://${trimmed}`;
+      return "";
+    }
+
+    // =========================================================================
+    // TOP NAV & SUPABASE CLOUD SYNC POPOVER
+    // =========================================================================
+    function switchTab(tabName) {
+      const valid = ["questions", "live", "responses"];
+      activeTab = valid.includes(tabName) ? tabName : "questions";
+
+      document.getElementById("tab-questions").classList.toggle("hidden", activeTab !== "questions");
+      document.getElementById("tab-live").classList.toggle("hidden", activeTab !== "live");
+      document.getElementById("tab-responses").classList.toggle("hidden", activeTab !== "responses");
+
+      document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
+        const isCurrent = btn.dataset.tab === activeTab;
+        btn.classList.toggle("text-[#673ab7]", isCurrent);
+        btn.classList.toggle("border-[#673ab7]", isCurrent);
+        btn.classList.toggle("font-bold", isCurrent);
+        btn.classList.toggle("text-gray-600", !isCurrent);
+        btn.classList.toggle("border-transparent", !isCurrent);
+        btn.classList.toggle("font-semibold", !isCurrent);
+      });
+
+      if (activeTab === "questions") {
+        renderBuilder();
+      } else if (activeTab === "live") {
+        renderLiveForm();
+      } else if (activeTab === "responses") {
+        renderResponses();
+      }
+      refreshIcons();
+    }
+
+    function toggleSupabasePopover(forceState) {
+      const pop = document.getElementById("supabase-popover");
+      if (!pop) return;
+      const shouldOpen = typeof forceState === "boolean" ? forceState : pop.classList.contains("hidden");
+      if (shouldOpen) {
+        document.getElementById("sb-url-input").value = supabaseConfig.url || "";
+        document.getElementById("sb-key-input").value = supabaseConfig.anonKey || "";
+        pop.classList.remove("hidden");
+        refreshIcons();
+      } else {
+        pop.classList.add("hidden");
+      }
+    }
+
+    function setSyncStatus(label, mode = "local") {
+      const dot = document.getElementById("topbar-sync-dot");
+      const text = document.getElementById("topbar-sync-label");
+      const popStatus = document.getElementById("sb-popover-status");
+      if (text) text.textContent = label;
+      if (popStatus) popStatus.textContent = label;
+      if (dot) {
+        dot.className = "w-2 h-2 rounded-full inline-block " + (
+          mode === "synced" ? "bg-emerald-500" :
+          mode === "error" ? "bg-red-500" :
+          "bg-amber-400"
+        );
+      }
+    }
+
+    function getSupabaseSqlScript() {
+      return `CREATE TABLE IF NOT EXISTS public.casting_config (
   id text PRIMARY KEY,
   config jsonb NOT NULL DEFAULT '{}'::jsonb,
   payload jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -191,17 +1066,17 @@ CREATE TABLE IF NOT EXISTS public.casting_config (
 
 CREATE TABLE IF NOT EXISTS public.casting_submissions (
   id text PRIMARY KEY,
-  discord text DEFAULT '',
-  roblox text DEFAULT '',
-  role text DEFAULT '',
-  entry_type text DEFAULT 'stage1',
+  discord text NOT NULL DEFAULT '',
+  roblox text NOT NULL DEFAULT '',
+  role text NOT NULL DEFAULT '',
+  entry_type text NOT NULL DEFAULT 'stage1',
   earned_points integer NOT NULL DEFAULT 0,
   total_points integer NOT NULL DEFAULT 0,
   score_percent integer NOT NULL DEFAULT 0,
   passed boolean NOT NULL DEFAULT false,
-  portfolio_url text DEFAULT '',
-  stage1_answers jsonb NOT NULL DEFAULT '{}'::jsonb,
-  stage2_answers jsonb NOT NULL DEFAULT '{}'::jsonb,
+  portfolio_url text NOT NULL DEFAULT '',
+  stage1_answers jsonb NOT NULL DEFAULT '[]'::jsonb,
+  stage2_answers jsonb NOT NULL DEFAULT '[]'::jsonb,
   stage2_completed boolean NOT NULL DEFAULT false,
   submitted_at bigint NOT NULL DEFAULT 0,
   payload jsonb NOT NULL DEFAULT '{}'::jsonb
@@ -213,6 +1088,7 @@ ALTER TABLE public.casting_config ADD COLUMN IF NOT EXISTS updated_at bigint NOT
 
 ALTER TABLE public.casting_submissions ADD COLUMN IF NOT EXISTS payload jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE public.casting_submissions ADD COLUMN IF NOT EXISTS submitted_at bigint NOT NULL DEFAULT 0;
+ALTER TABLE public.casting_submissions ADD COLUMN IF NOT EXISTS stage2_completed boolean NOT NULL DEFAULT false;
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.casting_config TO anon, authenticated;
@@ -230,1812 +1106,1815 @@ CREATE POLICY "casting_submissions_all" ON public.casting_submissions
   FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
 NOTIFY pgrst, 'reload schema';`;
+    }
 
-      function createDefaultState() {
-        return {
-          title: "Roblox & Blender Story — Casting & Crew Form",
-          description: "Complete Stage 1 screening to unlock your role's Stage 2 audition form.",
-          passThreshold: 70,
-          activeTab: "questions",
-          builderStage: "stage1", // "stage1" | "stage2"
-          selectedStage2RoleId: "va",
-          roles: [
-            {
-              id: "va",
-              name: "Voice Actor (VA)",
-              slug: "va",
-              description: "Stage 2 Vocal Audition — mic setup, tone control, and line delivery.",
-              questions: [
-                {
-                  id: "s2_va_1",
-                  type: "short_text",
-                  prompt: "What microphone & recording setup do you use?",
-                  points: 25,
-                  required: true,
-                  options: [],
-                  correctOptions: [],
-                  keywords: ["mic", "microphone", "yeti", "fifine", "rode", "shure", "audacity", "obs"]
-                },
-                {
-                  id: "s2_va_2",
-                  type: "multiple_choice",
-                  prompt: "Can you record clean retakes if the director asks for a different emotion?",
-                  points: 25,
-                  required: true,
-                  options: ["Yes, easily", "Sometimes", "No"],
-                  correctOptions: [0],
-                  keywords: []
-                }
-              ]
-            },
-            {
-              id: "body_actor",
-              name: "Body / Rig Actor",
-              slug: "actor",
-              description: "Stage 2 In-Game Acting — Roblox rig blocking and live camera cues.",
-              questions: [
-                {
-                  id: "s2_act_1",
-                  type: "multiple_choice",
-                  prompt: "Which Roblox rigs are you comfortable acting with?",
-                  points: 25,
-                  required: true,
-                  options: ["R6 & R15", "R6 only", "R15 only"],
-                  correctOptions: [0, 1, 2],
-                  keywords: []
-                },
-                {
-                  id: "s2_act_2",
-                  type: "long_text",
-                  prompt: "How do you handle holding marks and following fast cues during a scene?",
-                  points: 25,
-                  required: true,
-                  options: [],
-                  correctOptions: [],
-                  keywords: ["cue", "cues", "mark", "marks", "listen", "focus", "discord", "take"]
-                }
-              ]
-            },
-            {
-              id: "writer",
-              name: "Script Writer",
-              slug: "writer",
-              description: "Stage 2 Scene Test — dialogue pacing and Blender camera/rig notes.",
-              questions: [
-                {
-                  id: "s2_wr_1",
-                  type: "long_text",
-                  prompt: "Write a 3-line scene with [CAMERA] and [RIG] cues.",
-                  points: 30,
-                  required: true,
-                  options: [],
-                  correctOptions: [],
-                  keywords: ["camera", "rig", "shot", "scene", "dialogue", "pan", "zoom"]
-                }
-              ]
-            },
-            {
-              id: "animator",
-              name: "Blender Animator",
-              slug: "animator",
-              description: "Stage 2 Rig & Reel Check — Blender IK/FK rigs, FPS, and showreel.",
-              questions: [
-                {
-                  id: "s2_an_1",
-                  type: "checkbox",
-                  prompt: "Which Blender features do you regularly use for Roblox scenes?",
-                  points: 30,
-                  required: true,
-                  options: ["IK / FK Rigs", "Graph Editor / Timing", "Lighting & Rendering", "Shape Keys / Facial"],
-                  correctOptions: [0, 1],
-                  keywords: []
-                }
-              ]
-            }
-          ],
-          stage1Questions: [
-            {
-              id: "q_role_choice",
-              type: "multiple_choice",
-              prompt: "Which role are you auditioning for?",
-              points: 10,
-              required: true,
-              isRoleSelector: true,
-              options: ["Voice Actor (VA)", "Body / Rig Actor", "Script Writer", "Blender Animator"],
-              correctOptions: [0, 1, 2, 3],
-              keywords: []
-            },
-            {
-              id: "q_pipeline",
-              type: "multiple_choice",
-              prompt: "Which format is commonly used to bring Roblox rigs/meshes into Blender?",
-              points: 20,
-              required: true,
-              options: [".OBJ / .FBX", ".MP3", ".PNG only", ".EXE"],
-              correctOptions: [0],
-              keywords: []
-            },
-            {
-              id: "q_teamwork",
-              type: "checkbox",
-              prompt: "Which habits help a Roblox/Blender production run smoothly?",
-              points: 20,
-              required: true,
-              options: [
-                "Communicating early about deadlines",
-                "Taking feedback / retakes constructively",
-                "Disappearing mid-scene without notice",
-                "Keeping organized files"
-              ],
-              correctOptions: [0, 1, 3],
-              keywords: []
-            },
-            {
-              id: "q_workflow",
-              type: "short_text",
-              prompt: "Briefly describe what you would do day-to-day on the team.",
-              points: 20,
-              required: true,
-              options: [],
-              correctOptions: [],
-              keywords: ["animate", "voice", "write", "script", "blender", "roblox", "scene", "deadline", "feedback", "edit"]
-            }
-          ],
-          submissions: [],
-          // Locked progression state: "stage1" | "passed_transition" | "stage2" | "submitted"
-          session: {
-            step: "stage1",
-            roleId: null,
-            roleName: "",
-            discord: "",
-            roblox: "",
-            stage1Result: null,
-            stage1Answers: {},
-            directStage2: false
+    async function copySupabaseSql() {
+      const sql = getSupabaseSqlScript();
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(sql);
+          copied = true;
+        }
+      } catch (_) {
+        copied = false;
+      }
+
+      if (!copied) {
+        const ta = document.createElement("textarea");
+        ta.value = sql;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          copied = document.execCommand("copy");
+        } catch (_) {
+          copied = false;
+        }
+        document.body.removeChild(ta);
+      }
+
+      if (copied) {
+        setSyncStatus("SQL copied to clipboard. Run it in Supabase SQL Editor.", "local");
+        showToast("Supabase SQL copied!", "success");
+      } else {
+        showToast("Could not copy automatically; check console for SQL.", "error");
+        console.log(sql);
+      }
+    }
+
+    function readSupabaseInputs() {
+      const urlInput = document.getElementById("sb-url-input");
+      const keyInput = document.getElementById("sb-key-input");
+      supabaseConfig = {
+        url: (urlInput ? urlInput.value : supabaseConfig.url || "").trim().replace(/\/+$/, ""),
+        anonKey: (keyInput ? keyInput.value : supabaseConfig.anonKey || "").trim(),
+      };
+      saveSupabaseConfigToStorage();
+      return supabaseConfig;
+    }
+
+    function hasSupabaseCredentials() {
+      return Boolean(supabaseConfig.url && supabaseConfig.anonKey);
+    }
+
+    function buildSupabaseHeaders() {
+      return {
+        "Content-Type": "application/json",
+        apikey: supabaseConfig.anonKey,
+        Authorization: `Bearer ${supabaseConfig.anonKey}`,
+        Prefer: "resolution=merge-duplicates,return=representation",
+      };
+    }
+
+    function isTimestampRangeError(errText) {
+      const msg = String(errText || "").toLowerCase();
+      return (
+        msg.includes("22008") ||
+        msg.includes("22007") ||
+        msg.includes("date/time field value out of range") ||
+        msg.includes("invalid input syntax for type timestamp") ||
+        msg.includes("invalid input syntax for type bigint") ||
+        msg.includes("invalid input syntax for type integer")
+      );
+    }
+
+    async function supabaseRequestWithTimestampRetry(endpoint, method, buildBodyFn) {
+      const headers = buildSupabaseHeaders();
+      const bodyEpoch = JSON.stringify(buildBodyFn(Date.now()));
+      let res = await fetch(`${supabaseConfig.url}${endpoint}`, {
+        method,
+        headers,
+        body: bodyEpoch,
+      });
+
+      if (res.ok) {
+        return { ok: true, data: await res.json().catch(() => null) };
+      }
+
+      const firstErrText = await res.text().catch(() => "");
+      if (isTimestampRangeError(firstErrText)) {
+        const bodyIso = JSON.stringify(buildBodyFn(new Date().toISOString()));
+        res = await fetch(`${supabaseConfig.url}${endpoint}`, {
+          method,
+          headers,
+          body: bodyIso,
+        });
+        if (res.ok) {
+          return { ok: true, data: await res.json().catch(() => null), usedIsoFallback: true };
+        }
+        const secondErrText = await res.text().catch(() => "");
+        return { ok: false, error: secondErrText || firstErrText };
+      }
+
+      return { ok: false, error: firstErrText || `HTTP ${res.status}` };
+    }
+
+    function buildConfigRow(tsValue) {
+      const configPayload = {
+        title: appState.title,
+        description: appState.description,
+        passingThreshold: appState.passingThreshold,
+        stage1Questions: appState.stage1Questions,
+        roles: appState.roles,
+      };
+      return {
+        id: "main_casting_config",
+        config: configPayload,
+        payload: {
+          ...configPayload,
+          submissions: appState.submissions,
+        },
+        updated_at: tsValue,
+      };
+    }
+
+    function buildSubmissionRow(sub, tsValue) {
+      const s1Ans = (sub.answers || []).filter((a) => a.stage === "stage1");
+      const s2Ans = (sub.answers || []).filter((a) => a.stage === "stage2");
+      const firstLink = (sub.answers || []).find((a) => a.isManualReview && a.value);
+      return {
+        id: sub.id,
+        discord: sub.discord || "",
+        roblox: sub.roblox || "",
+        role: sub.roleName || "",
+        entry_type: sub.stage2Completed ? "stage2_complete" : "stage1_submit",
+        earned_points: Number(sub.earnedPoints) || 0,
+        total_points: Number(sub.totalPoints) || 0,
+        score_percent: Number(sub.scorePercent) || 0,
+        passed: Boolean(sub.passed),
+        portfolio_url: firstLink ? String(firstLink.value) : "",
+        stage1_answers: s1Ans,
+        stage2_answers: s2Ans,
+        stage2_completed: Boolean(sub.stage2Completed),
+        submitted_at: tsValue,
+        payload: sub,
+      };
+    }
+
+    async function syncConfigToSupabase() {
+      if (!hasSupabaseCredentials()) return false;
+      const result = await supabaseRequestWithTimestampRetry(
+        "/rest/v1/casting_config?on_conflict=id",
+        "POST",
+        (ts) => [buildConfigRow(ts)]
+      );
+      if (!result.ok) {
+        throw new Error(result.error || "Config sync failed");
+      }
+      return true;
+    }
+
+    async function syncSubmissionToSupabase(sub) {
+      if (!hasSupabaseCredentials() || !sub) return false;
+      const normalized = normalizeSubmission(sub);
+      const result = await supabaseRequestWithTimestampRetry(
+        "/rest/v1/casting_submissions?on_conflict=id",
+        "POST",
+        (ts) => [buildSubmissionRow(normalized, ts)]
+      );
+      if (!result.ok) {
+        throw new Error(result.error || "Submission sync failed");
+      }
+      return true;
+    }
+
+    async function pullFromSupabase() {
+      if (!hasSupabaseCredentials()) return false;
+      const headers = {
+        apikey: supabaseConfig.anonKey,
+        Authorization: `Bearer ${supabaseConfig.anonKey}`,
+      };
+
+      const cfgRes = await fetch(
+        `${supabaseConfig.url}/rest/v1/casting_config?id=eq.main_casting_config&select=*`,
+        { headers }
+      );
+      if (!cfgRes.ok) {
+        const errTxt = await cfgRes.text().catch(() => "");
+        throw new Error(errTxt || `Config fetch HTTP ${cfgRes.status}`);
+      }
+      const cfgRows = await cfgRes.json().catch(() => []);
+
+      const subRes = await fetch(
+        `${supabaseConfig.url}/rest/v1/casting_submissions?select=*`,
+        { headers }
+      );
+      if (!subRes.ok) {
+        const errTxt = await subRes.text().catch(() => "");
+        throw new Error(errTxt || `Submissions fetch HTTP ${subRes.status}`);
+      }
+      const subRows = await subRes.json().catch(() => []);
+
+      let merged = { ...appState };
+      if (Array.isArray(cfgRows) && cfgRows.length > 0) {
+        const row = cfgRows[0];
+        const rawCfg = row.config || row.payload || {};
+        merged = normalizeState({
+          ...merged,
+          ...rawCfg,
+          submissions: merged.submissions,
+        });
+      }
+
+      if (Array.isArray(subRows) && subRows.length > 0) {
+        const parsedSubs = subRows.map((r) => {
+          if (r && r.payload && typeof r.payload === "object" && Array.isArray(r.payload.answers)) {
+            return normalizeSubmission(r.payload);
           }
-        };
-      }
-
-      let state = loadLocalState();
-      let sbConfig = loadSupabaseConfig();
-      let transitionTimer = null;
-
-      function slugify(str) {
-        const clean = String(str || "")
-          .toLowerCase()
-          .trim()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "");
-        return clean || "role";
-      }
-
-      function escapeHtml(str) {
-        return String(str ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
-      function showToast(message, isError = false) {
-        const box = document.getElementById("toast-box");
-        if (!box) return;
-        box.textContent = message;
-        box.classList.remove("hidden");
-        box.style.backgroundColor = isError ? "#991b1b" : "#202124";
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => {
-          box.classList.add("hidden");
-        }, 3600);
-      }
-
-      function setSyncStatus(text, ok = true) {
-        const el = document.getElementById("sync-status-label");
-        if (!el) return;
-        el.textContent = text;
-        el.className = ok ? "text-xs text-[#5f6368] truncate" : "text-xs text-red-600 font-medium truncate";
-      }
-
-      function syncRoleSelectorOptions() {
-        const roleNames = state.roles.map((r) => r.name);
-        const selectorQ = state.stage1Questions.find((q) => q.isRoleSelector);
-        if (selectorQ) {
-          selectorQ.options = roleNames.length ? [...roleNames] : ["Voice Actor (VA)"];
-          selectorQ.correctOptions = selectorQ.options.map((_, idx) => idx);
-        }
-        if (!state.roles.some((r) => r.id === state.selectedStage2RoleId) && state.roles.length > 0) {
-          state.selectedStage2RoleId = state.roles[0].id;
-        }
-      }
-
-      function getRoleById(roleId) {
-        return state.roles.find((r) => r.id === roleId) || state.roles[0] || null;
-      }
-
-      function getRoleByName(name) {
-        const lower = String(name || "").toLowerCase();
-        return state.roles.find((r) => r.name.toLowerCase() === lower) || state.roles[0] || null;
-      }
-
-      function getRoleBySlug(slug) {
-        const lower = String(slug || "").toLowerCase();
-        return state.roles.find((r) => r.slug.toLowerCase() === lower) || null;
-      }
-
-      // =======================================================================
-      // 2. STORAGE & SUPABASE SYNC
-      // =======================================================================
-      function loadLocalState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return createDefaultState();
-          const parsed = JSON.parse(raw);
-          const def = createDefaultState();
-          const merged = {
-            ...def,
-            ...parsed,
-            roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : def.roles,
-            stage1Questions: Array.isArray(parsed.stage1Questions) && parsed.stage1Questions.length ? parsed.stage1Questions : def.stage1Questions,
-            submissions: Array.isArray(parsed.submissions) ? parsed.submissions : [],
-            session: { ...def.session, ...(parsed.session || {}) }
-          };
-          return merged;
-        } catch (err) {
-          console.error("Failed to load local state:", err);
-          return createDefaultState();
-        }
-      }
-
-      function saveLocalState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          console.error("Failed to save local state:", err);
-        }
-      }
-
-      function loadSupabaseConfig() {
-        try {
-          const raw = localStorage.getItem(SB_CONFIG_KEY);
-          if (!raw) return { url: "", key: "" };
-          const parsed = JSON.parse(raw);
-          return {
-            url: String(parsed.url || "").trim().replace(/\/+$/, ""),
-            key: String(parsed.key || "").trim()
-          };
-        } catch {
-          return { url: "", key: "" };
-        }
-      }
-
-      function saveSupabaseConfig(url, key) {
-        sbConfig = {
-          url: String(url || "").trim().replace(/\/+$/, ""),
-          key: String(key || "").trim()
-        };
-        try {
-          localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
-        } catch {}
-      }
-
-      function hasSupabaseCredentials() {
-        return Boolean(sbConfig.url && sbConfig.key);
-      }
-
-      function supabaseHeaders() {
-        return {
-          "Content-Type": "application/json",
-          apikey: sbConfig.key,
-          Authorization: "Bearer " + sbConfig.key,
-          Prefer: "resolution=merge-duplicates,return=representation"
-        };
-      }
-
-      async function syncConfigToSupabase(silent = false) {
-        saveLocalState();
-        if (!hasSupabaseCredentials()) {
-          setSyncStatus("Saved locally (no Supabase keys set)", true);
-          if (!silent) showToast("Saved locally. Add Supabase URL & Key to sync cloud.");
-          return;
-        }
-
-        try {
-          const configPayload = {
-            title: state.title,
-            description: state.description,
-            passThreshold: state.passThreshold,
-            roles: state.roles,
-            stage1Questions: state.stage1Questions
-          };
-          const nowMs = Date.now();
-          const res = await fetch(`${sbConfig.url}/rest/v1/casting_config?on_conflict=id`, {
-            method: "POST",
-            headers: supabaseHeaders(),
-            body: JSON.stringify([
-              {
-                id: "main_portal",
-                config: configPayload,
-                payload: configPayload,
-                updated_at: nowMs
-              }
-            ])
+          const combinedAnswers = [
+            ...(Array.isArray(r.stage1_answers) ? r.stage1_answers : []),
+            ...(Array.isArray(r.stage2_answers) ? r.stage2_answers : []),
+          ];
+          return normalizeSubmission({
+            id: r.id,
+            discord: r.discord,
+            roblox: r.roblox,
+            roleName: r.role,
+            stage2Completed: r.stage2_completed,
+            submittedAt: r.submitted_at,
+            answers: combinedAnswers,
           });
+        });
 
-          if (!res.ok) {
-            const errText = await res.text();
-            throw new Error(errText || `HTTP ${res.status}`);
-          }
+        // Merge cloud submissions with any unsynced local ones
+        const byId = new Map();
+        for (const s of merged.submissions) byId.set(s.id, s);
+        for (const s of parsedSubs) byId.set(s.id, s);
+        merged.submissions = Array.from(byId.values()).sort((a, b) => b.submittedAt - a.submittedAt);
+      }
 
-          setSyncStatus("Synced with Supabase • " + new Date().toLocaleTimeString(), true);
-          if (!silent) showToast("Synced config to Supabase!");
-        } catch (err) {
-          setSyncStatus("Sync error: " + err.message, false);
-          if (!silent) showToast("Sync error: " + err.message, true);
+      appState = merged;
+      saveLocalState();
+      return true;
+    }
+
+    async function saveAndSyncSupabase() {
+      readSupabaseInputs();
+      saveLocalState();
+
+      if (!hasSupabaseCredentials()) {
+        setSyncStatus("Saved locally (add Project URL & API Key for Supabase)", "local");
+        showToast("Saved locally. Enter Supabase URL & Key to sync.", "info");
+        return;
+      }
+
+      setSyncStatus("Syncing to Supabase...", "local");
+      try {
+        await syncConfigToSupabase();
+        for (const sub of appState.submissions) {
+          await syncSubmissionToSupabase(sub);
+        }
+        setSyncStatus("Synced with Supabase", "synced");
+        showToast("Saved & synced with Supabase!", "success");
+        if (activeTab === "questions") renderBuilder();
+        if (activeTab === "responses") renderResponses();
+      } catch (err) {
+        console.error("Supabase sync error:", err);
+        setSyncStatus(`Sync error: ${err.message || err}`, "error");
+        showToast(`Sync issue (saved locally): ${err.message || "Check SQL/credentials"}`, "error");
+      }
+    }
+
+    async function testSupabaseConnection() {
+      readSupabaseInputs();
+      if (!hasSupabaseCredentials()) {
+        setSyncStatus("Enter Project URL and API Key first.", "error");
+        showToast("Enter Project URL and API Key first.", "error");
+        return;
+      }
+
+      setSyncStatus("Testing Supabase connection...", "local");
+      try {
+        await pullFromSupabase();
+        setSyncStatus("Supabase connection healthy & synced", "synced");
+        showToast("Supabase connection successful!", "success");
+        if (activeTab === "questions") renderBuilder();
+        if (activeTab === "live") renderLiveForm();
+        if (activeTab === "responses") renderResponses();
+      } catch (err) {
+        setSyncStatus(`Connection failed: ${err.message || err}`, "error");
+        showToast(`Connection failed: ${err.message || "Check URL/Key/SQL"}`, "error");
+      }
+    }
+
+    // =========================================================================
+    // BUILDER: ROLES, STAGE 1 & STAGE 2 QUESTIONS (FOCUS-SAFE + DELEGATED)
+    // =========================================================================
+    function renderBuilder() {
+      const titleEl = document.getElementById("builder-form-title");
+      const descEl = document.getElementById("builder-form-desc");
+      const threshEl = document.getElementById("builder-pass-threshold");
+      const summaryEl = document.getElementById("builder-stage1-summary");
+
+      if (titleEl && document.activeElement !== titleEl) {
+        titleEl.value = appState.title;
+      }
+      if (descEl && document.activeElement !== descEl) {
+        descEl.value = appState.description;
+      }
+      if (threshEl && document.activeElement !== threshEl) {
+        threshEl.value = appState.passingThreshold;
+      }
+
+      const s1MaxPts = (appState.stage1Questions || []).reduce(
+        (sum, q) => sum + (Number(q.points) || 0),
+        0
+      );
+      if (summaryEl) {
+        summaryEl.textContent = `Stage 1 total points: ${s1MaxPts} pts (Pass: ${appState.passingThreshold}%)`;
+      }
+
+      if (!isTypingInBuilder) {
+        const s1Container = document.getElementById("stage1-questions-list");
+        if (s1Container) {
+          s1Container.innerHTML = appState.stage1Questions.length
+            ? appState.stage1Questions
+                .map((q, idx) => renderQuestionCardHtml(q, idx, "stage1", null))
+                .join("")
+            : `<p class="text-xs text-gray-500 italic py-2">No Stage 1 questions yet. Click "Add Stage 1 Question".</p>`;
+        }
+
+        const rolesContainer = document.getElementById("roles-builder-list");
+        if (rolesContainer) {
+          rolesContainer.innerHTML = appState.roles.length
+            ? appState.roles.map((role, rIdx) => renderRoleCardHtml(role, rIdx)).join("")
+            : `<p class="text-xs text-gray-500 italic py-2">No roles configured. Click "Add Role" to create one.</p>`;
         }
       }
 
-      async function syncSubmissionToSupabase(submission) {
-        saveLocalState();
-        if (!hasSupabaseCredentials()) {
-          setSyncStatus("Submission saved locally", true);
-          return;
-        }
+      document.getElementById("topbar-title").textContent = appState.title || "Roblox Casting Portal";
+      updateResponsesBadge();
+      refreshIcons();
+    }
 
-        try {
-          const row = {
-            id: submission.id,
-            discord: submission.discord || "",
-            roblox: submission.roblox || "",
-            role: submission.role || "",
-            entry_type: submission.entry_type || "stage1",
-            earned_points: Number(submission.earned_points || 0),
-            total_points: Number(submission.total_points || 0),
-            score_percent: Number(submission.score_percent || 0),
-            passed: Boolean(submission.passed),
-            portfolio_url: submission.portfolio_url || "",
-            stage1_answers: submission.stage1_answers || {},
-            stage2_answers: submission.stage2_answers || {},
-            stage2_completed: Boolean(submission.stage2_completed),
-            submitted_at: Number(submission.submitted_at || Date.now()),
-            payload: submission
-          };
+    function renderRoleCardHtml(role, rIdx) {
+      const s2ListHtml = Array.isArray(role.stage2Questions) && role.stage2Questions.length
+        ? role.stage2Questions
+            .map((q, qIdx) => renderQuestionCardHtml(q, qIdx, "stage2", role.id))
+            .join("")
+        : `<p class="text-xs text-gray-500 italic">No Stage 2 questions for ${escapeHtml(role.name)} yet.</p>`;
 
-          const res = await fetch(`${sbConfig.url}/rest/v1/casting_submissions?on_conflict=id`, {
-            method: "POST",
-            headers: supabaseHeaders(),
-            body: JSON.stringify([row])
-          });
-
-          if (!res.ok) {
-            const errText = await res.text();
-            throw new Error(errText || `HTTP ${res.status}`);
-          }
-
-          setSyncStatus("Submission synced to Supabase", true);
-        } catch (err) {
-          setSyncStatus("Submission sync error: " + err.message, false);
-          showToast("Saved locally, Supabase error: " + err.message, true);
-        }
-      }
-
-      async function pullFromSupabase(silent = true) {
-        if (!hasSupabaseCredentials()) return;
-        try {
-          const cfgRes = await fetch(
-            `${sbConfig.url}/rest/v1/casting_config?id=eq.main_portal&select=*`,
-            { headers: supabaseHeaders() }
-          );
-          if (cfgRes.ok) {
-            const cfgRows = await cfgRes.json();
-            if (Array.isArray(cfgRows) && cfgRows.length > 0) {
-              const row = cfgRows[0];
-              const cfg = row.config && Object.keys(row.config).length ? row.config : row.payload || {};
-              if (cfg.title) state.title = cfg.title;
-              if (typeof cfg.description === "string") state.description = cfg.description;
-              if (typeof cfg.passThreshold === "number") state.passThreshold = cfg.passThreshold;
-              if (Array.isArray(cfg.roles) && cfg.roles.length) state.roles = cfg.roles;
-              if (Array.isArray(cfg.stage1Questions) && cfg.stage1Questions.length) state.stage1Questions = cfg.stage1Questions;
-              syncRoleSelectorOptions();
-            }
-          }
-
-          const subRes = await fetch(
-            `${sbConfig.url}/rest/v1/casting_submissions?select=*&order=submitted_at.desc`,
-            { headers: supabaseHeaders() }
-          );
-          if (subRes.ok) {
-            const subRows = await subRes.json();
-            if (Array.isArray(subRows)) {
-              state.submissions = subRows.map((r) => ({
-                ...(r.payload && typeof r.payload === "object" ? r.payload : {}),
-                id: r.id,
-                discord: r.discord ?? r.payload?.discord ?? "",
-                roblox: r.roblox ?? r.payload?.roblox ?? "",
-                role: r.role ?? r.payload?.role ?? "",
-                entry_type: r.entry_type ?? r.payload?.entry_type ?? "stage1",
-                earned_points: Number(r.earned_points ?? r.payload?.earned_points ?? 0),
-                total_points: Number(r.total_points ?? r.payload?.total_points ?? 0),
-                score_percent: Number(r.score_percent ?? r.payload?.score_percent ?? 0),
-                passed: Boolean(r.passed ?? r.payload?.passed),
-                portfolio_url: r.portfolio_url ?? r.payload?.portfolio_url ?? "",
-                stage1_answers: r.stage1_answers ?? r.payload?.stage1_answers ?? {},
-                stage2_answers: r.stage2_answers ?? r.payload?.stage2_answers ?? {},
-                stage2_completed: Boolean(r.stage2_completed ?? r.payload?.stage2_completed),
-                submitted_at: Number(r.submitted_at ?? r.payload?.submitted_at ?? Date.now())
-              }));
-            }
-          }
-
-          saveLocalState();
-          setSyncStatus("Connected to Supabase • " + new Date().toLocaleTimeString(), true);
-          if (!silent) showToast("Pulled latest data from Supabase!");
-          renderAll(false);
-        } catch (err) {
-          setSyncStatus("Supabase fetch error: " + err.message, false);
-          if (!silent) showToast("Supabase error: " + err.message, true);
-        }
-      }
-
-      async function testSupabaseConnection() {
-        const urlInput = document.getElementById("sb-url-input");
-        const keyInput = document.getElementById("sb-key-input");
-        saveSupabaseConfig(urlInput ? urlInput.value : sbConfig.url, keyInput ? keyInput.value : sbConfig.key);
-
-        if (!hasSupabaseCredentials()) {
-          showToast("Enter both Supabase Project URL and Anon Key first.", true);
-          return;
-        }
-
-        try {
-          const res = await fetch(`${sbConfig.url}/rest/v1/casting_config?select=id&limit=1`, {
-            headers: supabaseHeaders()
-          });
-          if (!res.ok) {
-            const txt = await res.text();
-            throw new Error(txt || `HTTP ${res.status}`);
-          }
-          setSyncStatus("Supabase connection OK", true);
-          showToast("Supabase connection successful!");
-          await pullFromSupabase(true);
-        } catch (err) {
-          setSyncStatus("Connection failed: " + err.message, false);
-          showToast("Connection failed: " + err.message, true);
-        }
-      }
-
-      // =======================================================================
-      // 3. URL ?form=slug DEEP LINK HANDLING
-      // =======================================================================
-      function applyQueryFormSlug() {
-        const params = new URLSearchParams(window.location.search);
-        const formSlug = (params.get("form") || "").trim().toLowerCase();
-        if (!formSlug) return;
-
-        const matchedRole = getRoleBySlug(formSlug);
-        if (matchedRole) {
-          state.activeTab = "live";
-          state.session = {
-            step: "stage2",
-            roleId: matchedRole.id,
-            roleName: matchedRole.name,
-            discord: "",
-            roblox: "",
-            stage1Result: null,
-            stage1Answers: {},
-            directStage2: true
-          };
-          saveLocalState();
-        }
-      }
-
-      function getRoleShareUrl(role) {
-        const base = `${window.location.origin}${window.location.pathname}`;
-        return `${base}?form=${encodeURIComponent(role.slug)}`;
-      }
-
-      // =======================================================================
-      // 4. AUTO-GRADING & LOCKED STAGE 1 -> STAGE 2 PROGRESSION
-      // =======================================================================
-      function evaluateQuestions(questions, answersMap) {
-        let earned = 0;
-        let total = 0;
-
-        for (const q of questions) {
-          const pts = Math.max(0, Number(q.points || 0));
-          total += pts;
-          if (pts === 0) continue;
-
-          const ans = answersMap[q.id];
-          if (q.type === "multiple_choice") {
-            const chosenIdx = typeof ans === "number" ? ans : -1;
-            const correct = Array.isArray(q.correctOptions) ? q.correctOptions : [];
-            if (chosenIdx >= 0 && correct.includes(chosenIdx)) {
-              earned += pts;
-            }
-          } else if (q.type === "checkbox") {
-            const chosenArr = Array.isArray(ans) ? [...ans].sort((a, b) => a - b) : [];
-            const correctArr = Array.isArray(q.correctOptions) ? [...q.correctOptions].sort((a, b) => a - b) : [];
-            if (
-              correctArr.length > 0 &&
-              chosenArr.length === correctArr.length &&
-              chosenArr.every((v, i) => v === correctArr[i])
-            ) {
-              earned += pts;
-            }
-          } else {
-            // short_text or long_text -> keyword grading
-            const text = String(ans || "").toLowerCase();
-            const keywords = (Array.isArray(q.keywords) ? q.keywords : [])
-              .map((k) => String(k || "").trim().toLowerCase())
-              .filter(Boolean);
-            if (keywords.length === 0) {
-              if (text.trim().length > 0) earned += pts;
-            } else {
-              const matched = keywords.some((kw) => text.includes(kw));
-              if (matched) earned += pts;
-            }
-          }
-        }
-
-        const percent = total > 0 ? Math.round((earned / total) * 100) : 100;
-        return { earned, total, percent };
-      }
-
-      function transitionToStage2Now() {
-        clearTimeout(transitionTimer);
-        if (!state.session || state.session.step !== "passed_transition") return;
-        state.session.step = "stage2";
-        saveLocalState();
-        renderAll(false);
-      }
-
-      // =======================================================================
-      // 5. RENDERING (FOCUS-SAFE)
-      // =======================================================================
-      function isTypingInBuilder() {
-        const active = document.activeElement;
-        if (!active) return false;
-        return Boolean(active.closest("#view-questions") && active.hasAttribute("data-bind"));
-      }
-
-      function renderAll(forceBuilderRender = false) {
-        syncRoleSelectorOptions();
-
-        const titleEl = document.getElementById("top-bar-title");
-        if (titleEl) titleEl.textContent = state.title || "Roblox & Blender Casting Audition";
-
-        const badgeEl = document.getElementById("responses-badge");
-        if (badgeEl) badgeEl.textContent = String(state.submissions.length);
-
-        const sbUrlEl = document.getElementById("sb-url-input");
-        const sbKeyEl = document.getElementById("sb-key-input");
-        if (sbUrlEl && document.activeElement !== sbUrlEl) sbUrlEl.value = sbConfig.url;
-        if (sbKeyEl && document.activeElement !== sbKeyEl) sbKeyEl.value = sbConfig.key;
-
-        // Tab visibility
-        const tabs = ["questions", "live", "responses"];
-        for (const t of tabs) {
-          const btn = document.getElementById(`tab-btn-${t}`);
-          const sec = document.getElementById(`view-${t}`);
-          const active = state.activeTab === t;
-          if (btn) {
-            btn.className = active
-              ? "px-4 py-2.5 text-sm font-semibold text-[#673ab7] border-b-[3px] border-[#673ab7] transition cursor-pointer inline-flex items-center gap-2"
-              : "px-4 py-2.5 text-sm font-medium text-[#5f6368] hover:text-[#202124] border-b-[3px] border-transparent transition cursor-pointer inline-flex items-center gap-2";
-          }
-          if (sec) {
-            sec.classList.toggle("hidden", !active);
-          }
-        }
-
-        if (state.activeTab === "questions" && (forceBuilderRender || !isTypingInBuilder())) {
-          renderQuestionsBuilder();
-        } else if (state.activeTab === "live") {
-          renderLiveApplicantForm();
-        } else if (state.activeTab === "responses") {
-          renderResponsesView();
-        }
-
-        if (window.lucide && typeof window.lucide.createIcons === "function") {
-          window.lucide.createIcons();
-        }
-      }
-
-      function renderQuestionEditorCard(q, idx, scope, roleId = "") {
-        const isChoiceType = q.type === "multiple_choice" || q.type === "checkbox";
-        const isCheckbox = q.type === "checkbox";
-
-        let bodyHtml = "";
-        if (isChoiceType) {
-          const opts = Array.isArray(q.options) ? q.options : [];
-          const correctArr = Array.isArray(q.correctOptions) ? q.correctOptions : [];
-
-          const optionRows = opts
-            .map((optText, optIdx) => {
-              const checked = correctArr.includes(optIdx) ? "checked" : "";
-              return `
-                <div class="flex items-center gap-2.5">
-                  <input
-                    type="${isCheckbox ? "checkbox" : "radio"}"
-                    name="correct_${escapeHtml(q.id)}"
-                    ${checked}
-                    data-action="toggle-correct-option"
-                    data-scope="${scope}"
-                    data-role-id="${escapeHtml(roleId)}"
-                    data-q-id="${escapeHtml(q.id)}"
-                    data-opt-idx="${optIdx}"
-                    title="Mark as correct answer for auto-grading"
-                    class="w-4 h-4 accent-[#673ab7] cursor-pointer"
-                  />
+      return `
+        <div class="border border-gray-200 rounded-xl p-4 bg-[#faf8fe] space-y-3" data-role-id="${escapeHtml(role.id)}">
+          <div class="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-purple-100">
+            <div class="flex-1 min-w-[200px] space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-gray-500 mb-0.5">Role Name</label>
                   <input
                     type="text"
-                    value="${escapeHtml(optText)}"
-                    data-bind="option-text"
-                    data-scope="${scope}"
-                    data-role-id="${escapeHtml(roleId)}"
-                    data-q-id="${escapeHtml(q.id)}"
-                    data-opt-idx="${optIdx}"
-                    class="flex-1 px-2 py-1.5 text-sm g-input bg-transparent"
-                    placeholder="Option ${optIdx + 1}"
+                    value="${escapeHtml(role.name)}"
+                    data-action="role-name"
+                    data-role-id="${escapeHtml(role.id)}"
+                    class="w-full px-3 py-1.5 text-sm font-bold text-gray-900 gforms-input"
                   />
-                  <button
-                    type="button"
-                    data-action="delete-option"
-                    data-scope="${scope}"
-                    data-role-id="${escapeHtml(roleId)}"
-                    data-q-id="${escapeHtml(q.id)}"
-                    data-opt-idx="${optIdx}"
-                    class="p-1.5 text-[#5f6368] hover:text-red-600 rounded transition cursor-pointer"
-                    title="Remove option"
-                  >
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                  </button>
                 </div>
-              `;
-            })
-            .join("");
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-gray-500 mb-0.5">URL Slug (?form=...)</label>
+                  <input
+                    type="text"
+                    value="${escapeHtml(role.slug)}"
+                    data-action="role-slug"
+                    data-role-id="${escapeHtml(role.id)}"
+                    class="w-full px-3 py-1.5 text-xs font-mono text-[#673ab7] gforms-input"
+                  />
+                </div>
+              </div>
 
-          bodyHtml = `
-            <div class="space-y-2 mt-3">
-              ${optionRows}
-              <div class="pt-1 flex items-center justify-between">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="text-gray-500 font-medium">Direct link:</span>
                 <button
                   type="button"
-                  data-action="add-option"
-                  data-scope="${scope}"
-                  data-role-id="${escapeHtml(roleId)}"
-                  data-q-id="${escapeHtml(q.id)}"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#673ab7] hover:bg-[#f3e8fd] transition cursor-pointer"
+                  data-action="open-role-form"
+                  data-role-slug="${escapeHtml(role.slug)}"
+                  class="text-[#673ab7] hover:underline font-semibold cursor-pointer"
                 >
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                  <span>Add option</span>
+                  ?form=${escapeHtml(role.slug)}
                 </button>
-                <span class="text-[11px] text-[#5f6368]">Select ${isCheckbox ? "checkboxes" : "radio"} next to correct answer(s)</span>
-              </div>
-            </div>
-          `;
-        } else {
-          const kwStr = Array.isArray(q.keywords) ? q.keywords.join(", ") : "";
-          bodyHtml = `
-            <div class="mt-3 p-3 rounded-lg bg-[#f8f9fa] border border-[#dadce0]">
-              <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#5f6368] mb-1">
-                Auto-Grade Keywords (comma-separated)
-              </label>
-              <input
-                type="text"
-                value="${escapeHtml(kwStr)}"
-                data-bind="question-keywords"
-                data-scope="${scope}"
-                data-role-id="${escapeHtml(roleId)}"
-                data-q-id="${escapeHtml(q.id)}"
-                placeholder="e.g. deadline, feedback, blender, mic"
-                class="w-full px-3 py-2 text-sm bg-white rounded-lg border border-[#dadce0] focus:outline-none focus:border-[#673ab7]"
-              />
-            </div>
-          `;
-        }
-
-        return `
-          <div class="form-card p-5 space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-              <span class="text-xs font-bold text-[#673ab7] shrink-0">Q${idx + 1}</span>
-              <input
-                type="text"
-                value="${escapeHtml(q.prompt)}"
-                data-bind="question-prompt"
-                data-scope="${scope}"
-                data-role-id="${escapeHtml(roleId)}"
-                data-q-id="${escapeHtml(q.id)}"
-                placeholder="Question prompt"
-                class="flex-1 px-2 py-1.5 text-sm font-medium g-input bg-transparent"
-              />
-              <select
-                data-action="change-question-type"
-                data-scope="${scope}"
-                data-role-id="${escapeHtml(roleId)}"
-                data-q-id="${escapeHtml(q.id)}"
-                class="px-3 py-2 text-xs font-semibold rounded-lg border border-[#dadce0] bg-white text-[#202124] focus:outline-none focus:border-[#673ab7]"
-              >
-                <option value="multiple_choice" ${q.type === "multiple_choice" ? "selected" : ""}>Multiple Choice</option>
-                <option value="checkbox" ${q.type === "checkbox" ? "selected" : ""}>Checkboxes</option>
-                <option value="short_text" ${q.type === "short_text" ? "selected" : ""}>Short Answer</option>
-                <option value="long_text" ${q.type === "long_text" ? "selected" : ""}>Paragraph</option>
-              </select>
-            </div>
-
-            ${bodyHtml}
-
-            <div class="pt-3 border-t border-[#f1f3f4] flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-4">
-                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-[#5f6368]">
-                  <span>Points:</span>
-                  <input
-                    type="number"
-                    min="0"
-                    max="500"
-                    value="${Number(q.points || 0)}"
-                    data-bind="question-points"
-                    data-scope="${scope}"
-                    data-role-id="${escapeHtml(roleId)}"
-                    data-q-id="${escapeHtml(q.id)}"
-                    class="w-16 px-2 py-1 text-xs font-bold text-[#673ab7] rounded border border-[#dadce0] text-center"
-                  />
-                </label>
-
-                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-[#5f6368] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    ${q.required ? "checked" : ""}
-                    data-action="toggle-question-required"
-                    data-scope="${scope}"
-                    data-role-id="${escapeHtml(roleId)}"
-                    data-q-id="${escapeHtml(q.id)}"
-                    class="w-4 h-4 accent-[#673ab7] rounded cursor-pointer"
-                  />
-                  <span>Required</span>
-                </label>
-              </div>
-
-              ${
-                q.isRoleSelector
-                  ? `<span class="text-xs text-[#5f6368] italic">Synced with Stage 2 roles</span>`
-                  : `<button
-                      type="button"
-                      data-action="delete-question"
-                      data-scope="${scope}"
-                      data-role-id="${escapeHtml(roleId)}"
-                      data-q-id="${escapeHtml(q.id)}"
-                      class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer"
-                    >
-                      <i data-lucide="trash-2" class="w-4 h-4"></i>
-                      <span>Delete</span>
-                    </button>`
-              }
-            </div>
-          </div>
-        `;
-      }
-
-      function renderQuestionsBuilder() {
-        const container = document.getElementById("view-questions");
-        if (!container) return;
-
-        const isStage1 = state.builderStage === "stage1";
-        const activeRole = getRoleById(state.selectedStage2RoleId);
-
-        const roleTabsHtml = state.roles
-          .map((r) => {
-            const active = !isStage1 && activeRole && r.id === activeRole.id;
-            return `
-              <button
-                type="button"
-                data-action="select-stage2-role"
-                data-role-id="${escapeHtml(r.id)}"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  active
-                    ? "bg-[#673ab7] text-white"
-                    : "bg-[#f3e8fd] text-[#673ab7] hover:bg-[#e9d5ff]"
-                }"
-              >
-                ${escapeHtml(r.name)}
-              </button>
-            `;
-          })
-          .join("");
-
-        let stageContentHtml = "";
-        if (isStage1) {
-          const qCards = state.stage1Questions
-            .map((q, idx) => renderQuestionEditorCard(q, idx, "stage1"))
-            .join("");
-
-          stageContentHtml = `
-            ${qCards}
-            <div class="flex justify-center pt-1">
-              <button
-                type="button"
-                data-action="add-question"
-                data-scope="stage1"
-                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#673ab7] hover:bg-[#5e35b1] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
-              >
-                <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                <span>Add Stage 1 Question</span>
-              </button>
-            </div>
-          `;
-        } else if (activeRole) {
-          const shareUrl = getRoleShareUrl(activeRole);
-          const roleQuestionsHtml = (activeRole.questions || [])
-            .map((q, idx) => renderQuestionEditorCard(q, idx, "stage2", activeRole.id))
-            .join("");
-
-          stageContentHtml = `
-            <div class="form-card p-5 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex-1 min-w-[200px]">
-                  <label class="block text-xs font-semibold text-[#5f6368] mb-1">Role Name</label>
-                  <input
-                    type="text"
-                    value="${escapeHtml(activeRole.name)}"
-                    data-bind="role-name"
-                    data-role-id="${escapeHtml(activeRole.id)}"
-                    class="w-full px-2 py-1.5 text-base font-semibold g-input bg-transparent"
-                  />
-                </div>
-                ${
-                  state.roles.length > 1
-                    ? `<button
-                        type="button"
-                        data-action="remove-role"
-                        data-role-id="${escapeHtml(activeRole.id)}"
-                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 border border-red-200 transition cursor-pointer"
-                      >
-                        <i data-lucide="user-minus" class="w-4 h-4"></i>
-                        <span>Remove Role</span>
-                      </button>`
-                    : ""
-                }
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-[#5f6368] mb-1">Stage 2 Role Description</label>
-                <input
-                  type="text"
-                  value="${escapeHtml(activeRole.description)}"
-                  data-bind="role-description"
-                  data-role-id="${escapeHtml(activeRole.id)}"
-                  class="w-full px-2 py-1.5 text-sm g-input bg-transparent"
-                />
-              </div>
-
-              <div class="p-3 rounded-lg bg-[#f8f9fa] border border-[#dadce0] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div class="text-xs min-w-0">
-                  <span class="font-semibold text-[#202124]">Direct Stage 2 Link:</span>
-                  <span class="font-mono text-[#673ab7] break-all ml-1">${escapeHtml(shareUrl)}</span>
-                </div>
                 <button
                   type="button"
                   data-action="copy-role-link"
-                  data-role-id="${escapeHtml(activeRole.id)}"
-                  class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#f3e8fd] text-[#673ab7] border border-[#dadce0] text-xs font-semibold transition cursor-pointer"
+                  data-role-slug="${escapeHtml(role.slug)}"
+                  class="px-2 py-0.5 rounded bg-[#ede7f6] hover:bg-[#e1d7f4] text-[#673ab7] text-[11px] font-bold cursor-pointer"
                 >
-                  <i data-lucide="link" class="w-3.5 h-3.5"></i>
-                  <span>Copy Link</span>
+                  Copy Link
                 </button>
               </div>
             </div>
 
-            ${roleQuestionsHtml}
-
-            <div class="flex justify-center pt-1">
+            <div class="flex items-center gap-2">
               <button
                 type="button"
-                data-action="add-question"
-                data-scope="stage2"
-                data-role-id="${escapeHtml(activeRole.id)}"
-                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#673ab7] hover:bg-[#5e35b1] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+                data-action="add-stage2-question"
+                data-role-id="${escapeHtml(role.id)}"
+                class="px-3 py-1.5 rounded-lg bg-[#ede7f6] hover:bg-[#e1d7f4] text-[#673ab7] text-xs font-bold transition flex items-center gap-1 cursor-pointer"
               >
-                <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                <span>Add ${escapeHtml(activeRole.name)} Question</span>
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Add Stage 2 Q</span>
+              </button>
+              <button
+                type="button"
+                data-action="remove-role"
+                data-role-id="${escapeHtml(role.id)}"
+                class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Remove Role</span>
               </button>
             </div>
-          `;
-        }
+          </div>
 
-        container.innerHTML = `
-          <div class="form-header-card p-6 space-y-3">
-            <input
-              type="text"
-              value="${escapeHtml(state.title)}"
-              data-bind="form-title"
-              placeholder="Form title"
-              class="w-full px-2 py-1 text-2xl font-bold g-input bg-transparent"
-            />
-            <textarea
-              rows="2"
-              data-bind="form-description"
-              placeholder="Form description"
-              class="w-full px-2 py-1 text-sm text-[#5f6368] g-input bg-transparent resize-y"
-            >${escapeHtml(state.description)}</textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-gray-500 mb-0.5">Stage 2 Heading</label>
+              <input
+                type="text"
+                value="${escapeHtml(role.stage2Title)}"
+                data-action="role-s2-title"
+                data-role-id="${escapeHtml(role.id)}"
+                class="w-full px-3 py-1.5 text-xs font-semibold text-gray-800 gforms-input"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-gray-500 mb-0.5">Stage 2 Instructions</label>
+              <input
+                type="text"
+                value="${escapeHtml(role.stage2Instructions)}"
+                data-action="role-s2-instructions"
+                data-role-id="${escapeHtml(role.id)}"
+                class="w-full px-3 py-1.5 text-xs text-gray-700 gforms-input"
+              />
+            </div>
+          </div>
 
-            <div class="pt-3 border-t border-[#f1f3f4] flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2 text-xs font-medium text-[#5f6368]">
-                <span>Passing Score (%):</span>
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  value="${Number(state.passThreshold)}"
-                  data-bind="pass-threshold"
-                  class="w-16 px-2 py-1 text-xs font-bold text-[#673ab7] rounded border border-[#dadce0] text-center"
-                />
-              </div>
+          <div class="space-y-3 pt-1">
+            ${s2ListHtml}
+          </div>
+        </div>
+      `;
+    }
 
+    function renderQuestionCardHtml(q, index, stage, roleId) {
+      const roleAttr = roleId ? `data-role-id="${escapeHtml(roleId)}"` : "";
+      const typeOptionsHtml = QUESTION_TYPES.map(
+        (opt) =>
+          `<option value="${opt.value}" ${q.type === opt.value ? "selected" : ""}>${escapeHtml(opt.label)}</option>`
+      ).join("");
+
+      let typeEditorHtml = "";
+      if (isChoiceType(q.type)) {
+        const optionRowsHtml = (q.options || [])
+          .map((optText, optIdx) => {
+            const isCorrect = (q.correctOptionIndices || []).includes(optIdx);
+            const markerIcon = q.type === "checkbox" ? "square" : "circle";
+            return `
               <div class="flex items-center gap-2">
                 <button
                   type="button"
-                  data-action="switch-builder-stage"
-                  data-stage="stage1"
-                  class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                    isStage1 ? "bg-[#673ab7] text-white" : "bg-[#f1f3f4] text-[#202124] hover:bg-[#e8eaed]"
+                  data-action="toggle-correct-option"
+                  data-stage="${stage}"
+                  ${roleAttr}
+                  data-question-id="${escapeHtml(q.id)}"
+                  data-option-index="${optIdx}"
+                  title="${isCorrect ? "Marked as scoring answer" : "Click to mark as scoring answer"}"
+                  class="p-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${
+                    isCorrect
+                      ? "bg-[#ede7f6] text-[#673ab7] border-[#673ab7]"
+                      : "bg-white text-gray-400 border-gray-200 hover:text-gray-600"
                   }"
                 >
-                  Stage 1 Screening
+                  <i data-lucide="${isCorrect ? "check-circle-2" : markerIcon}" class="w-4 h-4"></i>
                 </button>
+                <input
+                  type="text"
+                  value="${escapeHtml(optText)}"
+                  data-action="option-text"
+                  data-stage="${stage}"
+                  ${roleAttr}
+                  data-question-id="${escapeHtml(q.id)}"
+                  data-option-index="${optIdx}"
+                  placeholder="Option ${optIdx + 1}"
+                  class="flex-1 px-3 py-1.5 text-xs gforms-input"
+                />
                 <button
                   type="button"
-                  data-action="switch-builder-stage"
-                  data-stage="stage2"
-                  class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                    !isStage1 ? "bg-[#673ab7] text-white" : "bg-[#f1f3f4] text-[#202124] hover:bg-[#e8eaed]"
-                  }"
+                  data-action="delete-option"
+                  data-stage="${stage}"
+                  ${roleAttr}
+                  data-question-id="${escapeHtml(q.id)}"
+                  data-option-index="${optIdx}"
+                  title="Remove option"
+                  class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
                 >
-                  Stage 2 Roles (${state.roles.length})
+                  <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
-              </div>
-            </div>
-
-            <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5">
-                ${roleTabsHtml}
-              </div>
-              <button
-                type="button"
-                data-action="add-role"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f3e8fd] hover:bg-[#e9d5ff] text-[#673ab7] text-xs font-semibold transition cursor-pointer"
-              >
-                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-                <span>+ Add Role</span>
-              </button>
-            </div>
-          </div>
-
-          ${stageContentHtml}
-        `;
-      }
-
-      function renderLiveApplicantForm() {
-        const container = document.getElementById("view-live");
-        if (!container) return;
-
-        const step = state.session?.step || "stage1";
-
-        // 1. Submitted Receipt Screen (Locked terminal step)
-        if (step === "submitted") {
-          const s1 = state.session.stage1Result;
-          container.innerHTML = `
-            <div class="form-header-card p-7 text-center space-y-4">
-              <div class="w-12 h-12 rounded-full bg-[#f3e8fd] text-[#673ab7] flex items-center justify-center mx-auto">
-                <i data-lucide="check-circle-2" class="w-7 h-7"></i>
-              </div>
-              <h2 class="text-2xl font-bold text-[#202124]">Application Submitted</h2>
-              <p class="text-sm text-[#5f6368] max-w-md mx-auto">
-                Your audition response has been recorded for <strong class="text-[#202124]">${escapeHtml(state.session.roleName || "your selected role")}</strong>.
-              </p>
-              ${
-                s1
-                  ? `<div class="inline-block px-4 py-2 rounded-lg bg-[#f8f9fa] border border-[#dadce0] text-xs font-semibold text-[#202124]">
-                      Stage 1 Score: ${s1.percent}% (${s1.earned}/${s1.total} pts) — ${s1.passed ? "Passed Stage 1" : "Below Pass Threshold"}
-                    </div>`
-                  : ""
-              }
-              <div class="pt-2">
-                <button
-                  type="button"
-                  data-action="start-new-applicant"
-                  class="px-5 py-2.5 rounded-lg bg-[#673ab7] hover:bg-[#5e35b1] text-white text-sm font-semibold transition cursor-pointer"
-                >
-                  Start New Application
-                </button>
-              </div>
-            </div>
-          `;
-          return;
-        }
-
-        // 2. Passed Stage 1 Transition Screen
-        if (step === "passed_transition") {
-          const s1 = state.session.stage1Result || { percent: 100, earned: 0, total: 0 };
-          container.innerHTML = `
-            <div class="form-header-card p-7 text-center space-y-4">
-              <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-                <i data-lucide="award" class="w-7 h-7"></i>
-              </div>
-              <h2 class="text-2xl font-bold text-[#202124]">Stage 1 Passed (${s1.percent}%)!</h2>
-              <p class="text-sm text-[#5f6368] max-w-md mx-auto">
-                Advancing you to Stage 2 for <strong class="text-[#673ab7]">${escapeHtml(state.session.roleName)}</strong>...
-              </p>
-              <button
-                type="button"
-                data-action="continue-to-stage2"
-                class="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#673ab7] hover:bg-[#5e35b1] text-white text-sm font-semibold transition cursor-pointer"
-              >
-                <span>Continue to Stage 2 Form</span>
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              </button>
-            </div>
-          `;
-          return;
-        }
-
-        // 3. Stage 2 Role Audition Form (Locked once entered from Stage 1 or direct ?form=slug)
-        if (step === "stage2") {
-          const role = getRoleById(state.session.roleId) || state.roles[0];
-          const s2Questions = role?.questions || [];
-
-          const identityHtml = state.session.directStage2
-            ? `
-              <div class="form-card p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-semibold text-[#202124] mb-1">Discord Username *</label>
-                  <input id="s2-discord" type="text" required placeholder="e.g. animator_pro" class="w-full px-2.5 py-2 text-sm g-input bg-transparent" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-[#202124] mb-1">Roblox Username *</label>
-                  <input id="s2-roblox" type="text" required placeholder="e.g. RobloxUser123" class="w-full px-2.5 py-2 text-sm g-input bg-transparent" />
-                </div>
-              </div>
-            `
-            : `
-              <div class="form-card p-4 bg-[#f8f9fa] flex flex-wrap items-center justify-between gap-2 text-xs text-[#5f6368]">
-                <span>Applicant: <strong class="text-[#202124]">${escapeHtml(state.session.discord || "Applicant")}</strong> (${escapeHtml(state.session.roblox || "")})</span>
-                <span class="px-2.5 py-1 rounded-full bg-[#f3e8fd] text-[#673ab7] font-semibold">Stage 1: ${state.session.stage1Result?.percent ?? 100}%</span>
-              </div>
-            `;
-
-          const qHtml = s2Questions
-            .map((q, idx) => renderLiveQuestionCard(q, idx, "s2"))
-            .join("");
-
-          container.innerHTML = `
-            <form id="stage2-submit-form" class="space-y-4">
-              <div class="form-header-card p-6 space-y-2">
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#f3e8fd] text-[#673ab7]">
-                  Stage 2 • ${escapeHtml(role ? role.name : "Role Audition")}
-                </span>
-                <h2 class="text-2xl font-bold text-[#202124]">${escapeHtml(role ? role.name : "Stage 2")} Audition</h2>
-                <p class="text-sm text-[#5f6368]">${escapeHtml(role ? role.description : "")}</p>
-              </div>
-              ${identityHtml}
-              ${qHtml}
-              <div class="flex justify-end pt-1">
-                <button
-                  type="submit"
-                  class="px-6 py-2.5 rounded-lg bg-[#673ab7] hover:bg-[#5e35b1] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
-                >
-                  Submit Stage 2 Audition
-                </button>
-              </div>
-            </form>
-          `;
-
-          const s2Form = document.getElementById("stage2-submit-form");
-          if (s2Form) {
-            s2Form.addEventListener("submit", handleStage2FormSubmit);
-          }
-          return;
-        }
-
-        // 4. Stage 1 Screening Form (step === "stage1")
-        const s1Html = state.stage1Questions
-          .map((q, idx) => renderLiveQuestionCard(q, idx, "s1"))
-          .join("");
-
-        container.innerHTML = `
-          <form id="stage1-submit-form" class="space-y-4">
-            <div class="form-header-card p-6 space-y-2">
-              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#f3e8fd] text-[#673ab7]">
-                Stage 1 Screening • Pass Threshold ${state.passThreshold}%
-              </span>
-              <h2 class="text-2xl font-bold text-[#202124]">${escapeHtml(state.title)}</h2>
-              <p class="text-sm text-[#5f6368]">${escapeHtml(state.description)}</p>
-            </div>
-
-            <div class="form-card p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-[#202124] mb-1">Discord Username *</label>
-                <input id="s1-discord" type="text" required placeholder="e.g. creator#0001" class="w-full px-2.5 py-2 text-sm g-input bg-transparent" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-[#202124] mb-1">Roblox Username *</label>
-                <input id="s1-roblox" type="text" required placeholder="e.g. Builderman" class="w-full px-2.5 py-2 text-sm g-input bg-transparent" />
-              </div>
-            </div>
-
-            ${s1Html}
-
-            <div class="flex justify-end pt-1">
-              <button
-                type="submit"
-                class="px-6 py-2.5 rounded-lg bg-[#673ab7] hover:bg-[#5e35b1] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
-              >
-                Submit Stage 1 Screening
-              </button>
-            </div>
-          </form>
-        `;
-
-        const s1Form = document.getElementById("stage1-submit-form");
-        if (s1Form) {
-          s1Form.addEventListener("submit", handleStage1FormSubmit);
-        }
-      }
-
-      function renderLiveQuestionCard(q, idx, prefix) {
-        const reqAttr = q.required ? "required" : "";
-        const reqStar = q.required ? `<span class="text-red-600">*</span>` : "";
-        let inputHtml = "";
-
-        if (q.type === "multiple_choice") {
-          inputHtml = (q.options || [])
-            .map(
-              (opt, optIdx) => `
-              <label class="flex items-center gap-3 py-1.5 text-sm text-[#202124] cursor-pointer">
-                <input
-                  type="radio"
-                  name="${prefix}_q_${escapeHtml(q.id)}"
-                  value="${optIdx}"
-                  ${reqAttr}
-                  class="w-4 h-4 accent-[#673ab7] cursor-pointer"
-                />
-                <span>${escapeHtml(opt)}</span>
-              </label>
-            `
-            )
-            .join("");
-        } else if (q.type === "checkbox") {
-          inputHtml = (q.options || [])
-            .map(
-              (opt, optIdx) => `
-              <label class="flex items-center gap-3 py-1.5 text-sm text-[#202124] cursor-pointer">
-                <input
-                  type="checkbox"
-                  name="${prefix}_q_${escapeHtml(q.id)}"
-                  value="${optIdx}"
-                  class="w-4 h-4 accent-[#673ab7] rounded cursor-pointer"
-                />
-                <span>${escapeHtml(opt)}</span>
-              </label>
-            `
-            )
-            .join("");
-        } else if (q.type === "long_text") {
-          inputHtml = `
-            <textarea
-              name="${prefix}_q_${escapeHtml(q.id)}"
-              rows="3"
-              ${reqAttr}
-              placeholder="Your answer..."
-              class="w-full px-3 py-2 text-sm rounded-lg border border-[#dadce0] focus:outline-none focus:border-[#673ab7]"
-            ></textarea>
-          `;
-        } else {
-          inputHtml = `
-            <input
-              type="text"
-              name="${prefix}_q_${escapeHtml(q.id)}"
-              ${reqAttr}
-              placeholder="Your short answer..."
-              class="w-full px-2.5 py-2 text-sm g-input bg-transparent"
-            />
-          `;
-        }
-
-        return `
-          <div class="form-card p-5 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <p class="text-sm font-semibold text-[#202124]">
-                ${idx + 1}. ${escapeHtml(q.prompt)} ${reqStar}
-              </p>
-              <span class="text-xs font-medium text-[#5f6368] shrink-0">${Number(q.points || 0)} pts</span>
-            </div>
-            <div class="pt-1">${inputHtml}</div>
-          </div>
-        `;
-      }
-
-      function collectAnswersFromForm(formEl, questions, prefix) {
-        const answers = {};
-        for (const q of questions) {
-          const name = `${prefix}_q_${q.id}`;
-          if (q.type === "multiple_choice") {
-            const checked = formEl.querySelector(`input[name="${name}"]:checked`);
-            answers[q.id] = checked ? Number(checked.value) : null;
-          } else if (q.type === "checkbox") {
-            const checkedList = Array.from(formEl.querySelectorAll(`input[name="${name}"]:checked`));
-            answers[q.id] = checkedList.map((el) => Number(el.value));
-          } else {
-            const field = formEl.querySelector(`[name="${name}"]`);
-            answers[q.id] = field ? field.value : "";
-          }
-        }
-        return answers;
-      }
-
-      async function handleStage1FormSubmit(e) {
-        e.preventDefault();
-        const formEl = e.currentTarget;
-        const discord = (document.getElementById("s1-discord")?.value || "").trim();
-        const roblox = (document.getElementById("s1-roblox")?.value || "").trim();
-
-        const stage1Answers = collectAnswersFromForm(formEl, state.stage1Questions, "s1");
-        const selectorQ = state.stage1Questions.find((q) => q.isRoleSelector);
-        let chosenRoleName = state.roles[0]?.name || "Voice Actor (VA)";
-        if (selectorQ && typeof stage1Answers[selectorQ.id] === "number") {
-          chosenRoleName = selectorQ.options[stage1Answers[selectorQ.id]] || chosenRoleName;
-        }
-        const matchedRole = getRoleByName(chosenRoleName);
-        const evalRes = evaluateQuestions(state.stage1Questions, stage1Answers);
-        const passed = evalRes.percent >= Number(state.passThreshold || 0);
-
-        const submission = {
-          id: "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-          discord,
-          roblox,
-          role: chosenRoleName,
-          entry_type: "stage1",
-          earned_points: evalRes.earned,
-          total_points: evalRes.total,
-          score_percent: evalRes.percent,
-          passed,
-          portfolio_url: "",
-          stage1_answers: stage1Answers,
-          stage2_answers: {},
-          stage2_completed: false,
-          submitted_at: Date.now()
-        };
-
-        state.submissions.unshift(submission);
-
-        if (passed) {
-          state.session = {
-            step: "passed_transition",
-            roleId: matchedRole ? matchedRole.id : state.roles[0]?.id,
-            roleName: chosenRoleName,
-            discord,
-            roblox,
-            stage1Result: { ...evalRes, passed: true, submissionId: submission.id },
-            stage1Answers,
-            directStage2: false
-          };
-          saveLocalState();
-          await syncSubmissionToSupabase(submission);
-          renderAll(false);
-
-          clearTimeout(transitionTimer);
-          transitionTimer = setTimeout(() => {
-            transitionToStage2Now();
-          }, 1200);
-        } else {
-          state.session = {
-            step: "submitted",
-            roleId: matchedRole ? matchedRole.id : null,
-            roleName: chosenRoleName,
-            discord,
-            roblox,
-            stage1Result: { ...evalRes, passed: false, submissionId: submission.id },
-            stage1Answers,
-            directStage2: false
-          };
-          saveLocalState();
-          await syncSubmissionToSupabase(submission);
-          renderAll(false);
-        }
-      }
-
-      async function handleStage2FormSubmit(e) {
-        e.preventDefault();
-        const formEl = e.currentTarget;
-        const role = getRoleById(state.session.roleId) || state.roles[0];
-        const s2Questions = role?.questions || [];
-        const stage2Answers = collectAnswersFromForm(formEl, s2Questions, "s2");
-        const s2Eval = evaluateQuestions(s2Questions, stage2Answers);
-
-        if (state.session.directStage2) {
-          const discord = (document.getElementById("s2-discord")?.value || "").trim();
-          const roblox = (document.getElementById("s2-roblox")?.value || "").trim();
-          const sub = {
-            id: "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-            discord,
-            roblox,
-            role: role ? role.name : "Role Audition",
-            entry_type: "stage2_direct",
-            earned_points: s2Eval.earned,
-            total_points: s2Eval.total,
-            score_percent: s2Eval.percent,
-            passed: true,
-            portfolio_url: "",
-            stage1_answers: {},
-            stage2_answers: stage2Answers,
-            stage2_completed: true,
-            submitted_at: Date.now()
-          };
-          state.submissions.unshift(sub);
-          state.session = {
-            ...state.session,
-            step: "submitted",
-            discord,
-            roblox,
-            roleName: role ? role.name : "Role Audition"
-          };
-          saveLocalState();
-          await syncSubmissionToSupabase(sub);
-        } else {
-          const subId = state.session.stage1Result?.submissionId;
-          const existing = state.submissions.find((s) => s.id === subId);
-          if (existing) {
-            existing.stage2_answers = stage2Answers;
-            existing.stage2_completed = true;
-            existing.submitted_at = Date.now();
-            await syncSubmissionToSupabase(existing);
-          }
-          state.session = {
-            ...state.session,
-            step: "submitted"
-          };
-          saveLocalState();
-        }
-
-        renderAll(false);
-        showToast("Stage 2 audition submitted!");
-      }
-
-      function renderResponsesView() {
-        const container = document.getElementById("view-responses");
-        if (!container) return;
-
-        if (state.submissions.length === 0) {
-          container.innerHTML = `
-            <div class="form-header-card p-8 text-center space-y-2">
-              <p class="text-base font-semibold text-[#202124]">No responses yet</p>
-              <p class="text-sm text-[#5f6368]">Switch to <strong>Live Form</strong> to submit a test screening or audition.</p>
-            </div>
-          `;
-          return;
-        }
-
-        const cardsHtml = state.submissions
-          .map((sub) => {
-            const dateStr = new Date(Number(sub.submitted_at || Date.now())).toLocaleString();
-            const statusBadge = sub.passed
-              ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Passed (${sub.score_percent}%)</span>`
-              : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">Failed (${sub.score_percent}%)</span>`;
-
-            return `
-              <div class="form-card p-5 space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <span class="text-sm font-bold text-[#202124]">${escapeHtml(sub.discord || "Unknown")}</span>
-                    <span class="text-xs text-[#5f6368] ml-2">Roblox: ${escapeHtml(sub.roblox || "-")}</span>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    ${statusBadge}
-                    <button
-                      type="button"
-                      data-action="delete-submission"
-                      data-sub-id="${escapeHtml(sub.id)}"
-                      class="p-1.5 text-[#5f6368] hover:text-red-600 rounded transition cursor-pointer"
-                      title="Delete response"
-                    >
-                      <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
-                  </div>
-                </div>
-                <div class="text-xs text-[#5f6368] flex flex-wrap items-center gap-4">
-                  <span>Role: <strong class="text-[#673ab7]">${escapeHtml(sub.role || "-")}</strong></span>
-                  <span>Stage 2 Completed: <strong>${sub.stage2_completed ? "Yes" : "No"}</strong></span>
-                  <span>${escapeHtml(dateStr)}</span>
-                </div>
               </div>
             `;
           })
           .join("");
 
-        container.innerHTML = `
-          <div class="form-header-card p-5 flex items-center justify-between">
+        typeEditorHtml = `
+          <div class="space-y-2 pt-2 border-t border-gray-100">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wide text-gray-500">
+                Answer Options (Click check icon to mark graded answer)
+              </span>
+              <button
+                type="button"
+                data-action="add-option"
+                data-stage="${stage}"
+                ${roleAttr}
+                data-question-id="${escapeHtml(q.id)}"
+                class="px-2.5 py-1 rounded-lg bg-[#ede7f6] hover:bg-[#e1d7f4] text-[#673ab7] text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+              >
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>+ Add option</span>
+              </button>
+            </div>
+            <div class="space-y-2">${optionRowsHtml}</div>
+          </div>
+        `;
+      } else if (isLinkReviewType(q.type)) {
+        typeEditorHtml = `
+          <div class="space-y-2.5 pt-2 border-t border-gray-100 bg-[#f6f3fc] p-3 rounded-lg border border-purple-100">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wide text-[#673ab7] flex items-center gap-1.5">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                <span>Link Submission (Manual Review — Points Assigned After Watching)</span>
+              </span>
+              <span class="text-[11px] font-bold text-[#673ab7]">Max Points: ${Number(q.points) || 0}</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-gray-600 mb-0.5">
+                  Max Points (Awarded Manually)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value="${Number(q.points) || 0}"
+                  data-action="question-points"
+                  data-stage="${stage}"
+                  ${roleAttr}
+                  data-question-id="${escapeHtml(q.id)}"
+                  class="w-full px-3 py-1.5 text-xs font-bold text-[#673ab7] gforms-input"
+                />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-gray-600 mb-0.5">
+                  Link Input Placeholder
+                </label>
+                <input
+                  type="text"
+                  value="${escapeHtml(q.linkPlaceholder || "https://...")}"
+                  data-action="link-placeholder"
+                  data-stage="${stage}"
+                  ${roleAttr}
+                  data-question-id="${escapeHtml(q.id)}"
+                  class="w-full px-3 py-1.5 text-xs gforms-input"
+                />
+              </div>
+            </div>
+
             <div>
-              <h2 class="text-lg font-bold text-[#202124]">Responses (${state.submissions.length})</h2>
-              <p class="text-xs text-[#5f6368]">Stage 1 scores & Stage 2 role audition status</p>
+              <label class="block text-[10px] font-bold uppercase text-gray-600 mb-0.5">
+                Reviewer / Applicant Link Note
+              </label>
+              <input
+                type="text"
+                value="${escapeHtml(q.linkInstructions || "")}"
+                data-action="link-instructions"
+                data-stage="${stage}"
+                ${roleAttr}
+                data-question-id="${escapeHtml(q.id)}"
+                class="w-full px-3 py-1.5 text-xs gforms-input"
+              />
             </div>
           </div>
-          ${cardsHtml}
+        `;
+      } else {
+        typeEditorHtml = `
+          <div class="pt-2 border-t border-gray-100 space-y-1">
+            <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500">
+              Auto-Grade Keywords (Comma-Separated)
+            </label>
+            <input
+              type="text"
+              value="${escapeHtml((q.keywords || []).join(", "))}"
+              data-action="question-keywords"
+              data-stage="${stage}"
+              ${roleAttr}
+              data-question-id="${escapeHtml(q.id)}"
+              placeholder="e.g. deadline, feedback, rig, animation"
+              class="w-full px-3 py-1.5 text-xs gforms-input"
+            />
+          </div>
         `;
       }
 
-      // =======================================================================
-      // 6. FOCUS-SAFE INPUT BINDINGS & EVENT DELEGATION
-      // =======================================================================
-      function findQuestion(scope, roleId, qId) {
-        if (scope === "stage2") {
-          const role = getRoleById(roleId);
-          return role?.questions?.find((q) => q.id === qId) || null;
-        }
-        return state.stage1Questions.find((q) => q.id === qId) || null;
+      const showStandardPointsInput = !isLinkReviewType(q.type);
+
+      return `
+        <div class="gforms-card p-4 space-y-3" data-question-id="${escapeHtml(q.id)}">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <span class="text-xs font-extrabold text-[#673ab7] shrink-0">Q${index + 1}</span>
+            <input
+              type="text"
+              value="${escapeHtml(q.prompt)}"
+              data-action="question-prompt"
+              data-stage="${stage}"
+              ${roleAttr}
+              data-question-id="${escapeHtml(q.id)}"
+              placeholder="Question prompt"
+              class="flex-1 text-sm font-semibold text-gray-900 gforms-underline py-1"
+            />
+            <select
+              data-action="question-type"
+              data-stage="${stage}"
+              ${roleAttr}
+              data-question-id="${escapeHtml(q.id)}"
+              aria-label="Question Type"
+              class="px-3 py-1.5 text-xs font-semibold text-gray-800 gforms-input cursor-pointer"
+            >
+              ${typeOptionsHtml}
+            </select>
+          </div>
+
+          ${typeEditorHtml}
+
+          <div class="pt-2 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-4">
+              ${
+                showStandardPointsInput
+                  ? `<label class="flex items-center gap-1.5 font-semibold text-gray-700">
+                      <span>Points:</span>
+                      <input
+                        type="number"
+                        min="0"
+                        value="${Number(q.points) || 0}"
+                        data-action="question-points"
+                        data-stage="${stage}"
+                        ${roleAttr}
+                        data-question-id="${escapeHtml(q.id)}"
+                        class="w-16 px-2 py-1 text-xs font-bold text-[#673ab7] gforms-input text-center"
+                      />
+                    </label>`
+                  : `<span class="text-[11px] font-semibold text-[#673ab7]">Points awarded manually after watching</span>`
+              }
+
+              <label class="flex items-center gap-1.5 font-semibold text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  ${q.required ? "checked" : ""}
+                  data-action="question-required"
+                  data-stage="${stage}"
+                  ${roleAttr}
+                  data-question-id="${escapeHtml(q.id)}"
+                  class="accent-[#673ab7] w-4 h-4 rounded cursor-pointer"
+                />
+                <span>Required</span>
+              </label>
+            </div>
+
+            <button
+              type="button"
+              data-action="delete-question"
+              data-stage="${stage}"
+              ${roleAttr}
+              data-question-id="${escapeHtml(q.id)}"
+              class="px-2.5 py-1 rounded-lg text-red-600 hover:bg-red-50 font-semibold flex items-center gap-1 transition cursor-pointer"
+            >
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Delete</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function findQuestionRef(stage, roleId, questionId) {
+      if (stage === "stage2") {
+        const role = (appState.roles || []).find((r) => r.id === roleId);
+        if (!role) return null;
+        const idx = (role.stage2Questions || []).findIndex((q) => q.id === questionId);
+        if (idx === -1) return null;
+        return { list: role.stage2Questions, question: role.stage2Questions[idx], index: idx };
+      }
+      const idx = (appState.stage1Questions || []).findIndex((q) => q.id === questionId);
+      if (idx === -1) return null;
+      return { list: appState.stage1Questions, question: appState.stage1Questions[idx], index: idx };
+    }
+
+    function addQuestion(stage, roleId) {
+      const newQ = createDefaultQuestion("multiple_choice");
+      if (stage === "stage2") {
+        const role = (appState.roles || []).find((r) => r.id === roleId);
+        if (!role) return;
+        role.stage2Questions = Array.isArray(role.stage2Questions) ? role.stage2Questions : [];
+        role.stage2Questions.push(newQ);
+      } else {
+        appState.stage1Questions.push(newQ);
+      }
+      saveLocalState();
+      isTypingInBuilder = false;
+      renderBuilder();
+    }
+
+    function addRole() {
+      const idx = appState.roles.length + 1;
+      const name = `New Role ${idx}`;
+      const baseSlug = slugifyRole(name, `role-${idx}`);
+      const existingSlugs = new Set(appState.roles.map((r) => r.slug));
+      let uniqueSlug = baseSlug;
+      let counter = 2;
+      while (existingSlugs.has(uniqueSlug)) {
+        uniqueSlug = `${baseSlug}-${counter}`;
+        counter += 1;
       }
 
-      document.addEventListener("input", (e) => {
-        const target = e.target;
-        if (!target || !target.hasAttribute("data-bind")) return;
+      appState.roles.push({
+        id: uid("role"),
+        name,
+        slug: uniqueSlug,
+        stage2Title: `${name} — Stage 2 Audition`,
+        stage2Instructions: `Complete the Stage 2 questions for ${name}.`,
+        stage2Questions: [
+          createDefaultQuestion("link_review", {
+            id: uid("s2q"),
+            prompt: `Paste link to your ${name} sample / reel`,
+            points: 30,
+            required: false,
+          }),
+        ],
+      });
+      saveLocalState();
+      isTypingInBuilder = false;
+      renderBuilder();
+      showToast(`Added role "${name}"`, "success");
+    }
 
-        const bind = target.getAttribute("data-bind");
-        const scope = target.getAttribute("data-scope") || "stage1";
-        const roleId = target.getAttribute("data-role-id") || "";
-        const qId = target.getAttribute("data-q-id") || "";
-        const optIdx = Number(target.getAttribute("data-opt-idx"));
+    // Attach static header inputs & delegated builder events
+    function initBuilderListeners() {
+      document.getElementById("builder-form-title").addEventListener("input", (e) => {
+        appState.title = e.target.value;
+        document.getElementById("topbar-title").textContent = appState.title || "Roblox Casting Portal";
+        markBuilderTyping();
+      });
 
-        if (bind === "form-title") {
-          state.title = target.value;
-          const topTitle = document.getElementById("top-bar-title");
-          if (topTitle) topTitle.textContent = state.title || "Roblox & Blender Casting Audition";
-        } else if (bind === "form-description") {
-          state.description = target.value;
-        } else if (bind === "pass-threshold") {
-          const num = Math.max(0, Math.min(100, Number(target.value || 0)));
-          state.passThreshold = num;
-        } else if (bind === "role-name") {
-          const role = getRoleById(roleId);
+      document.getElementById("builder-form-desc").addEventListener("input", (e) => {
+        appState.description = e.target.value;
+        markBuilderTyping();
+      });
+
+      document.getElementById("builder-pass-threshold").addEventListener("input", (e) => {
+        const num = Number(e.target.value);
+        appState.passingThreshold = Number.isFinite(num) ? Math.max(0, Math.min(100, num)) : 70;
+        markBuilderTyping();
+      });
+
+      // Delegated input events inside #tab-questions
+      document.getElementById("tab-questions").addEventListener("input", (e) => {
+        const target = e.target.closest("[data-action]");
+        if (!target) return;
+        const action = target.dataset.action;
+        const roleId = target.dataset.roleId || null;
+        const qId = target.dataset.questionId || null;
+        const optIdx = Number(target.dataset.optionIndex);
+
+        if (action === "role-name") {
+          const role = appState.roles.find((r) => r.id === roleId);
           if (role) {
             role.name = target.value;
-            syncRoleSelectorOptions();
+            markBuilderTyping();
           }
-        } else if (bind === "role-description") {
-          const role = getRoleById(roleId);
-          if (role) role.description = target.value;
-        } else if (bind === "question-prompt") {
-          const q = findQuestion(scope, roleId, qId);
-          if (q) q.prompt = target.value;
-        } else if (bind === "question-points") {
-          const q = findQuestion(scope, roleId, qId);
-          if (q) q.points = Math.max(0, Number(target.value || 0));
-        } else if (bind === "question-keywords") {
-          const q = findQuestion(scope, roleId, qId);
-          if (q) {
-            q.keywords = target.value
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean);
-          }
-        } else if (bind === "option-text") {
-          const q = findQuestion(scope, roleId, qId);
-          if (q && Array.isArray(q.options) && optIdx >= 0 && optIdx < q.options.length) {
-            q.options[optIdx] = target.value;
-            if (q.isRoleSelector) {
-              const role = state.roles[optIdx];
-              if (role && target.value.trim()) {
-                role.name = target.value.trim();
-              }
-            }
-          }
+          return;
         }
 
-        saveLocalState();
+        if (action === "role-slug") {
+          const role = appState.roles.find((r) => r.id === roleId);
+          if (role) {
+            role.slug = slugifyRole(target.value, role.slug || "role");
+            markBuilderTyping();
+          }
+          return;
+        }
+
+        if (action === "role-s2-title") {
+          const role = appState.roles.find((r) => r.id === roleId);
+          if (role) {
+            role.stage2Title = target.value;
+            markBuilderTyping();
+          }
+          return;
+        }
+
+        if (action === "role-s2-instructions") {
+          const role = appState.roles.find((r) => r.id === roleId);
+          if (role) {
+            role.stage2Instructions = target.value;
+            markBuilderTyping();
+          }
+          return;
+        }
+
+        const ref = findQuestionRef(target.dataset.stage, roleId, qId);
+        if (!ref) return;
+        const { question } = ref;
+
+        if (action === "question-prompt") {
+          question.prompt = target.value;
+          markBuilderTyping();
+        } else if (action === "question-points") {
+          const p = Number(target.value);
+          question.points = Number.isFinite(p) && p >= 0 ? Math.round(p) : 0;
+          markBuilderTyping();
+        } else if (action === "question-keywords") {
+          question.keywords = target.value
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          markBuilderTyping();
+        } else if (action === "link-placeholder") {
+          question.linkPlaceholder = target.value;
+          markBuilderTyping();
+        } else if (action === "link-instructions") {
+          question.linkInstructions = target.value;
+          markBuilderTyping();
+        } else if (action === "option-text" && Number.isInteger(optIdx) && optIdx >= 0) {
+          question.options[optIdx] = target.value;
+          markBuilderTyping();
+        }
       });
 
-      document.addEventListener("change", (e) => {
-        const target = e.target;
+      // Delegated change events (question type change, required checkbox)
+      document.getElementById("tab-questions").addEventListener("change", (e) => {
+        const target = e.target.closest("[data-action]");
         if (!target) return;
+        const action = target.dataset.action;
+        const roleId = target.dataset.roleId || null;
+        const qId = target.dataset.questionId || null;
 
-        const action = target.getAttribute("data-action");
-        if (!action) return;
+        const ref = findQuestionRef(target.dataset.stage, roleId, qId);
+        if (!ref) return;
+        const { question } = ref;
 
-        const scope = target.getAttribute("data-scope") || "stage1";
-        const roleId = target.getAttribute("data-role-id") || "";
-        const qId = target.getAttribute("data-q-id") || "";
-        const optIdx = Number(target.getAttribute("data-opt-idx"));
-
-        if (action === "change-question-type") {
-          const q = findQuestion(scope, roleId, qId);
-          if (!q) return;
-          const nextType = target.value;
-          q.type = nextType;
-          if ((nextType === "multiple_choice" || nextType === "checkbox") && (!Array.isArray(q.options) || q.options.length === 0)) {
-            q.options = ["Option 1", "Option 2"];
-            q.correctOptions = [0];
+        if (action === "question-type") {
+          const nextType = normalizeQuestionType(target.value);
+          question.type = nextType;
+          if (isChoiceType(nextType)) {
+            if (!Array.isArray(question.options) || question.options.length === 0) {
+              question.options = ["Option 1", "Option 2"];
+            }
+            if (!Array.isArray(question.correctOptionIndices) || question.correctOptionIndices.length === 0) {
+              question.correctOptionIndices = [0];
+            }
+          } else if (isLinkReviewType(nextType)) {
+            if (!question.points || question.points <= 0) {
+              question.points = 25;
+            }
+            if (!question.linkPlaceholder) {
+              question.linkPlaceholder = "https://...";
+            }
+            if (!question.linkInstructions) {
+              question.linkInstructions = "Manual link review: 0 points awarded until reviewed.";
+            }
+          } else if (isKeywordTextType(nextType)) {
+            if (!Array.isArray(question.keywords) || question.keywords.length === 0) {
+              question.keywords = ["deadline", "feedback"];
+            }
           }
           saveLocalState();
-          renderAll(true);
-        } else if (action === "toggle-question-required") {
-          const q = findQuestion(scope, roleId, qId);
-          if (q) {
-            q.required = Boolean(target.checked);
-            saveLocalState();
-          }
-        } else if (action === "toggle-correct-option") {
-          const q = findQuestion(scope, roleId, qId);
-          if (!q) return;
-          q.correctOptions = Array.isArray(q.correctOptions) ? [...q.correctOptions] : [];
-          if (q.type === "checkbox") {
-            if (target.checked) {
-              if (!q.correctOptions.includes(optIdx)) q.correctOptions.push(optIdx);
-            } else {
-              q.correctOptions = q.correctOptions.filter((i) => i !== optIdx);
-            }
-          } else {
-            q.correctOptions = target.checked ? [optIdx] : [];
-          }
+          isTypingInBuilder = false;
+          renderBuilder();
+        } else if (action === "question-required") {
+          question.required = Boolean(target.checked);
           saveLocalState();
         }
       });
 
-      document.addEventListener("click", async (e) => {
-        const actionEl = e.target.closest("[data-action]");
-        const popover = document.getElementById("supabase-popover");
+      // Delegated click events for adding/deleting roles, questions, options, and copying links
+      document.getElementById("tab-questions").addEventListener("click", async (e) => {
+        const target = e.target.closest("[data-action]");
+        if (!target) return;
+        const action = target.dataset.action;
+        const roleId = target.dataset.roleId || null;
+        const qId = target.dataset.questionId || null;
+        const optIdx = Number(target.dataset.optionIndex);
 
-        if (!actionEl) {
-          if (popover && !popover.classList.contains("hidden") && !e.target.closest("#supabase-popover")) {
-            popover.classList.add("hidden");
-          }
-          return;
-        }
-
-        const action = actionEl.getAttribute("data-action");
-
-        if (action === "toggle-sync-popover") {
-          if (popover) popover.classList.toggle("hidden");
-          return;
-        }
-        if (action === "close-sync-popover") {
-          if (popover) popover.classList.add("hidden");
-          return;
-        }
-        if (action === "sync-now") {
-          const urlVal = document.getElementById("sb-url-input")?.value || "";
-          const keyVal = document.getElementById("sb-key-input")?.value || "";
-          saveSupabaseConfig(urlVal, keyVal);
-          await syncConfigToSupabase(false);
-          return;
-        }
-        if (action === "test-supabase") {
-          await testSupabaseConnection();
-          return;
-        }
-        if (action === "copy-supabase-sql") {
-          try {
-            await navigator.clipboard.writeText(SUPABASE_SETUP_SQL);
-            showToast("Copied Supabase SQL setup to clipboard!");
-          } catch {
-            const ta = document.createElement("textarea");
-            ta.value = SUPABASE_SETUP_SQL;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            document.body.removeChild(ta);
-            showToast("Copied Supabase SQL setup to clipboard!");
-          }
-          return;
-        }
-        if (action === "switch-tab") {
-          const nextTab = actionEl.getAttribute("data-tab");
-          if (nextTab) {
-            state.activeTab = nextTab;
-            saveLocalState();
-            renderAll(true);
-          }
-          return;
-        }
-        if (action === "switch-builder-stage") {
-          const stage = actionEl.getAttribute("data-stage");
-          if (stage === "stage1" || stage === "stage2") {
-            state.builderStage = stage;
-            saveLocalState();
-            renderAll(true);
-          }
-          return;
-        }
-        if (action === "select-stage2-role") {
-          const rId = actionEl.getAttribute("data-role-id");
-          if (rId) {
-            state.selectedStage2RoleId = rId;
-            state.builderStage = "stage2";
-            saveLocalState();
-            renderAll(true);
-          }
-          return;
-        }
-        if (action === "add-role") {
-          const baseName = `New Role ${state.roles.length + 1}`;
-          let slug = slugify(baseName);
-          let counter = 2;
-          while (state.roles.some((r) => r.slug === slug)) {
-            slug = `${slugify(baseName)}-${counter++}`;
-          }
-          const newRole = {
-            id: "role_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-            name: baseName,
-            slug,
-            description: `Stage 2 audition questions for ${baseName}.`,
-            questions: [
-              {
-                id: "s2q_" + Date.now(),
-                type: "short_text",
-                prompt: `Tell us about your experience as a ${baseName}.`,
-                points: 25,
-                required: true,
-                options: [],
-                correctOptions: [],
-                keywords: ["experience", "portfolio", "roblox", "blender"]
-              }
-            ]
-          };
-          state.roles.push(newRole);
-          state.selectedStage2RoleId = newRole.id;
-          state.builderStage = "stage2";
-          syncRoleSelectorOptions();
-          saveLocalState();
-          renderAll(true);
-          showToast(`Added role "${newRole.name}" (?form=${newRole.slug})`);
-          return;
-        }
         if (action === "remove-role") {
-          if (state.roles.length <= 1) {
-            showToast("At least one role must remain.", true);
+          if (appState.roles.length <= 1) {
+            showToast("At least one role is required.", "error");
             return;
           }
-          const rId = actionEl.getAttribute("data-role-id");
-          const idx = state.roles.findIndex((r) => r.id === rId);
-          if (idx >= 0) {
-            const removed = state.roles[idx];
-            state.roles.splice(idx, 1);
-            state.selectedStage2RoleId = state.roles[0].id;
-            syncRoleSelectorOptions();
-            saveLocalState();
-            renderAll(true);
-            showToast(`Removed role "${removed.name}"`);
-          }
+          appState.roles = appState.roles.filter((r) => r.id !== roleId);
+          saveLocalState();
+          isTypingInBuilder = false;
+          renderBuilder();
+          showToast("Role removed", "info");
           return;
         }
+
+        if (action === "add-stage2-question") {
+          addQuestion("stage2", roleId);
+          return;
+        }
+
         if (action === "copy-role-link") {
-          const rId = actionEl.getAttribute("data-role-id");
-          const role = getRoleById(rId);
-          if (role) {
-            const url = getRoleShareUrl(role);
-            try {
+          const slug = target.dataset.roleSlug || "";
+          const url = `${window.location.origin}${window.location.pathname}?form=${encodeURIComponent(slug)}`;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
               await navigator.clipboard.writeText(url);
-            } catch {
-              const ta = document.createElement("textarea");
-              ta.value = url;
-              document.body.appendChild(ta);
-              ta.select();
-              document.execCommand("copy");
-              document.body.removeChild(ta);
             }
-            showToast(`Copied link for ${role.name}`);
+            showToast(`Copied link: ?form=${slug}`, "success");
+          } catch (_) {
+            showToast(`Link: ${url}`, "info");
           }
           return;
         }
-        if (action === "add-question") {
-          const scope = actionEl.getAttribute("data-scope") || "stage1";
-          const roleId = actionEl.getAttribute("data-role-id") || "";
-          const newQ = {
-            id: "q_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-            type: "multiple_choice",
-            prompt: "New question",
-            points: 20,
-            required: true,
-            options: ["Option 1", "Option 2"],
-            correctOptions: [0],
-            keywords: []
-          };
-          if (scope === "stage2") {
-            const role = getRoleById(roleId);
-            if (role) {
-              role.questions = role.questions || [];
-              role.questions.push(newQ);
-            }
-          } else {
-            state.stage1Questions.push(newQ);
+
+        if (action === "open-role-form") {
+          const slug = target.dataset.roleSlug || "";
+          const roleObj = appState.roles.find((r) => r.slug === slug);
+          if (roleObj) {
+            startDirectRoleStage2(roleObj);
           }
-          saveLocalState();
-          renderAll(true);
           return;
         }
+
+        const ref = findQuestionRef(target.dataset.stage, roleId, qId);
+        if (!ref) return;
+        const { list, question, index } = ref;
+
         if (action === "delete-question") {
-          const scope = actionEl.getAttribute("data-scope") || "stage1";
-          const roleId = actionEl.getAttribute("data-role-id") || "";
-          const qId = actionEl.getAttribute("data-q-id") || "";
-          if (scope === "stage2") {
-            const role = getRoleById(roleId);
-            if (role && Array.isArray(role.questions)) {
-              role.questions = role.questions.filter((q) => q.id !== qId);
-            }
-          } else {
-            state.stage1Questions = state.stage1Questions.filter((q) => q.id !== qId);
-          }
+          list.splice(index, 1);
           saveLocalState();
-          renderAll(true);
+          isTypingInBuilder = false;
+          renderBuilder();
           return;
         }
+
         if (action === "add-option") {
-          const scope = actionEl.getAttribute("data-scope") || "stage1";
-          const roleId = actionEl.getAttribute("data-role-id") || "";
-          const qId = actionEl.getAttribute("data-q-id") || "";
-          const q = findQuestion(scope, roleId, qId);
-          if (q) {
-            q.options = Array.isArray(q.options) ? q.options : [];
-            q.options.push(`Option ${q.options.length + 1}`);
-            saveLocalState();
-            renderAll(true);
-          }
-          return;
-        }
-        if (action === "delete-option") {
-          const scope = actionEl.getAttribute("data-scope") || "stage1";
-          const roleId = actionEl.getAttribute("data-role-id") || "";
-          const qId = actionEl.getAttribute("data-q-id") || "";
-          const optIdx = Number(actionEl.getAttribute("data-opt-idx"));
-          const q = findQuestion(scope, roleId, qId);
-          if (q && Array.isArray(q.options) && q.options.length > 1 && optIdx >= 0 && optIdx < q.options.length) {
-            q.options.splice(optIdx, 1);
-            q.correctOptions = (q.correctOptions || [])
-              .filter((i) => i !== optIdx)
-              .map((i) => (i > optIdx ? i - 1 : i));
-            saveLocalState();
-            renderAll(true);
-          }
-          return;
-        }
-        if (action === "continue-to-stage2") {
-          transitionToStage2Now();
-          return;
-        }
-        if (action === "start-new-applicant") {
-          clearTimeout(transitionTimer);
-          state.session = {
-            step: "stage1",
-            roleId: null,
-            roleName: "",
-            discord: "",
-            roblox: "",
-            stage1Result: null,
-            stage1Answers: {},
-            directStage2: false
-          };
+          question.options = Array.isArray(question.options) ? question.options : [];
+          question.options.push(`Option ${question.options.length + 1}`);
           saveLocalState();
-          renderAll(false);
+          isTypingInBuilder = false;
+          renderBuilder();
           return;
         }
-        if (action === "delete-submission") {
-          const subId = actionEl.getAttribute("data-sub-id");
-          state.submissions = state.submissions.filter((s) => s.id !== subId);
+
+        if (action === "delete-option" && Number.isInteger(optIdx) && optIdx >= 0) {
+          if (question.options.length <= 1) {
+            showToast("Keep at least one option.", "error");
+            return;
+          }
+          question.options.splice(optIdx, 1);
+          question.correctOptionIndices = (question.correctOptionIndices || [])
+            .filter((idx) => idx !== optIdx)
+            .map((idx) => (idx > optIdx ? idx - 1 : idx));
           saveLocalState();
-          renderAll(false);
-          showToast("Response deleted");
+          isTypingInBuilder = false;
+          renderBuilder();
           return;
+        }
+
+        if (action === "toggle-correct-option" && Number.isInteger(optIdx) && optIdx >= 0) {
+          const current = new Set(question.correctOptionIndices || []);
+          if (q.type === "multiple_choice" || q.type === "dropdown") {
+            question.correctOptionIndices = [optIdx];
+          } else {
+            if (current.has(optIdx)) current.delete(optIdx);
+            else current.add(optIdx);
+            question.correctOptionIndices = Array.from(current).sort((a, b) => a - b);
+          }
+          saveLocalState();
+          isTypingInBuilder = false;
+          renderBuilder();
         }
       });
+    }
 
-      // =======================================================================
-      // 7. INITIALIZATION
-      // =======================================================================
-      applyQueryFormSlug();
-      syncRoleSelectorOptions();
-      saveLocalState();
-      renderAll(true);
-      if (hasSupabaseCredentials()) {
-        pullFromSupabase(true);
+    // =========================================================================
+    // LIVE FORM (LOCKED STAGE 1 -> STAGE 2 FLOW + MANUAL LINK SUBMISSION)
+    // =========================================================================
+    function populateLiveFormModeSelect() {
+      const select = document.getElementById("live-form-mode-select");
+      if (!select) return;
+      const optionsHtml = [
+        `<option value="stage1" ${sessionFlow.activeStage === "stage1" ? "selected" : ""}>Stage 1 Screening</option>`,
+        ...appState.roles.map(
+          (r) =>
+            `<option value="role:${escapeHtml(r.slug)}" ${
+              sessionFlow.activeStage === "stage2" && sessionFlow.applicant.roleSlug === r.slug
+                ? "selected"
+                : ""
+            }>Direct Stage 2: ${escapeHtml(r.name)}</option>`
+        ),
+      ].join("");
+      select.innerHTML = optionsHtml;
+    }
+
+    function selectLiveFormMode(value) {
+      if (value === "stage1") {
+        resetApplicantSession(false);
+        renderLiveForm();
+      } else if (value && value.startsWith("role:")) {
+        const slug = value.slice(5);
+        const roleObj = appState.roles.find((r) => r.slug === slug);
+        if (roleObj) {
+          startDirectRoleStage2(roleObj);
+        }
       }
-    })();
+    }
+
+    function startDirectRoleStage2(roleObj) {
+      sessionFlow = {
+        stage1Completed: false,
+        stage2Completed: false,
+        activeStage: "stage2",
+        applicant: {
+          discord: "",
+          roblox: "",
+          roleName: roleObj.name,
+          roleSlug: roleObj.slug,
+          stage1Answers: [],
+          stage1Earned: 0,
+          stage1Total: 0,
+          stage1Percent: 0,
+          stage1Passed: true,
+        },
+        currentSubmissionId: null,
+      };
+      switchTab("live");
+      renderLiveForm();
+    }
+
+    function resetApplicantSession(shouldRender = true) {
+      sessionFlow = {
+        stage1Completed: false,
+        stage2Completed: false,
+        activeStage: "stage1",
+        applicant: {
+          discord: "",
+          roblox: "",
+          roleName: appState.roles[0] ? appState.roles[0].name : "General",
+          roleSlug: appState.roles[0] ? appState.roles[0].slug : "general",
+          stage1Answers: [],
+          stage1Earned: 0,
+          stage1Total: 0,
+          stage1Percent: 0,
+          stage1Passed: false,
+        },
+        currentSubmissionId: null,
+      };
+      const s1Form = document.getElementById("live-stage1-form");
+      if (s1Form) s1Form.reset();
+      if (shouldRender) {
+        renderLiveForm();
+        refreshIcons();
+      }
+    }
+
+    function renderLiveForm() {
+      populateLiveFormModeSelect();
+
+      const s1Form = document.getElementById("live-stage1-form");
+      const s2Form = document.getElementById("live-stage2-form");
+      const receiptCard = document.getElementById("live-receipt-card");
+
+      s1Form.classList.toggle("hidden", sessionFlow.activeStage !== "stage1");
+      s2Form.classList.toggle("hidden", sessionFlow.activeStage !== "stage2");
+      receiptCard.classList.toggle("hidden", sessionFlow.activeStage !== "receipt");
+
+      if (sessionFlow.activeStage === "stage1") {
+        document.getElementById("live-stage1-title").textContent = appState.title || "Roblox Casting Form";
+        document.getElementById("live-stage1-desc").textContent = appState.description || "";
+
+        const roleChoices = document.getElementById("live-role-choices");
+        roleChoices.innerHTML = appState.roles
+          .map((role, idx) => {
+            const checked = idx === 0 ? "checked" : "";
+            return `
+              <label class="cursor-pointer">
+                <input
+                  type="radio"
+                  name="liveRoleChoice"
+                  value="${escapeHtml(role.slug)}"
+                  ${checked}
+                  required
+                  class="peer sr-only"
+                />
+                <div class="p-3 rounded-xl border border-gray-200 bg-white peer-checked:border-[#673ab7] peer-checked:bg-[#f6f3fc] hover:border-purple-300 transition flex items-center justify-between">
+                  <span class="text-sm font-bold text-gray-900">${escapeHtml(role.name)}</span>
+                  <span class="text-[11px] font-semibold text-[#673ab7]">?form=${escapeHtml(role.slug)}</span>
+                </div>
+              </label>
+            `;
+          })
+          .join("");
+
+        const qContainer = document.getElementById("live-stage1-questions");
+        qContainer.innerHTML = (appState.stage1Questions || [])
+          .map((q, idx) => renderApplicantQuestionCardHtml(q, idx, "s1"))
+          .join("");
+      } else if (sessionFlow.activeStage === "stage2") {
+        const roleObj =
+          appState.roles.find((r) => r.slug === sessionFlow.applicant.roleSlug) ||
+          appState.roles[0];
+
+        document.getElementById("live-stage2-badge").textContent = `Stage 2 — ${roleObj ? roleObj.name : "Role"}`;
+        document.getElementById("live-stage2-title").textContent =
+          (roleObj && roleObj.stage2Title) || `${roleObj ? roleObj.name : "Role"} Stage 2`;
+        document.getElementById("live-stage2-instructions").textContent =
+          (roleObj && roleObj.stage2Instructions) || "";
+
+        const scorePill = document.getElementById("live-stage2-score-pill");
+        if (sessionFlow.stage1Completed) {
+          scorePill.textContent = `Stage 1 Score: ${sessionFlow.applicant.stage1Percent}% (${sessionFlow.applicant.stage1Earned}/${sessionFlow.applicant.stage1Total} pts)`;
+          scorePill.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        } else {
+          scorePill.textContent = "Direct Role Audition";
+          scorePill.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#ede7f6] text-[#673ab7]";
+        }
+
+        const directIdentity = document.getElementById("live-stage2-direct-identity");
+        directIdentity.classList.toggle("hidden", Boolean(sessionFlow.stage1Completed));
+
+        const s2Questions = (roleObj && roleObj.stage2Questions) || [];
+        const s2Container = document.getElementById("live-stage2-questions");
+        s2Container.innerHTML = s2Questions.length
+          ? s2Questions.map((q, idx) => renderApplicantQuestionCardHtml(q, idx, "s2")).join("")
+          : `<div class="gforms-card p-5 text-xs text-gray-600">No extra Stage 2 questions configured for this role. Click Complete Stage 2 Audition below.</div>`;
+      }
+
+      refreshIcons();
+    }
+
+    function renderApplicantQuestionCardHtml(q, index, prefix) {
+      const reqStar = q.required ? `<span class="text-red-600">*</span>` : "";
+      const fieldName = `${prefix}_q_${q.id}`;
+      let inputHtml = "";
+
+      if (q.type === "multiple_choice") {
+        inputHtml = `<div class="space-y-2">` + (q.options || [])
+          .map(
+            (opt, oIdx) => `
+              <label class="flex items-center gap-2.5 text-sm text-gray-800 cursor-pointer">
+                <input
+                  type="radio"
+                  name="${escapeHtml(fieldName)}"
+                  value="${oIdx}"
+                  ${q.required && oIdx === 0 ? "required" : ""}
+                  class="accent-[#673ab7] w-4 h-4 cursor-pointer"
+                />
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `
+          )
+          .join("") + `</div>`;
+      } else if (q.type === "checkbox") {
+        inputHtml = `<div class="space-y-2">` + (q.options || [])
+          .map(
+            (opt, oIdx) => `
+              <label class="flex items-center gap-2.5 text-sm text-gray-800 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="${escapeHtml(fieldName)}"
+                  value="${oIdx}"
+                  class="accent-[#673ab7] w-4 h-4 rounded cursor-pointer"
+                />
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `
+          )
+          .join("") + `</div>`;
+      } else if (q.type === "dropdown") {
+        inputHtml = `
+          <select
+            name="${escapeHtml(fieldName)}"
+            ${q.required ? "required" : ""}
+            class="w-full sm:w-72 px-3.5 py-2 text-sm gforms-input cursor-pointer"
+          >
+            <option value="">Choose an option</option>
+            ${(q.options || [])
+              .map((opt, oIdx) => `<option value="${oIdx}">${escapeHtml(opt)}</option>`)
+              .join("")}
+          </select>
+        `;
+      } else if (q.type === "paragraph") {
+        inputHtml = `
+          <textarea
+            name="${escapeHtml(fieldName)}"
+            rows="3"
+            ${q.required ? "required" : ""}
+            placeholder="Write your answer..."
+            class="w-full px-3.5 py-2 text-sm gforms-input resize-y"
+          ></textarea>
+        `;
+      } else if (isLinkReviewType(q.type)) {
+        inputHtml = `
+          <div class="space-y-2">
+            <input
+              type="url"
+              name="${escapeHtml(fieldName)}"
+              ${q.required ? "required" : ""}
+              placeholder="${escapeHtml(q.linkPlaceholder || "https://...")}"
+              class="w-full px-3.5 py-2 text-sm gforms-input"
+            />
+            <p class="text-[11px] font-medium text-[#673ab7] bg-[#f6f3fc] px-3 py-1.5 rounded-lg border border-purple-100">
+              ${escapeHtml(q.linkInstructions || "Pending manual review: 0 points until watched & graded.")}
+            </p>
+          </div>
+        `;
+      } else {
+        inputHtml = `
+          <input
+            type="text"
+            name="${escapeHtml(fieldName)}"
+            ${q.required ? "required" : ""}
+            placeholder="Your answer..."
+            class="w-full px-3.5 py-2 text-sm gforms-input"
+          />
+        `;
+      }
+
+      const ptsBadge = isLinkReviewType(q.type)
+        ? `<span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Manual (${Number(q.points) || 0} pts max)</span>`
+        : `<span class="text-[11px] font-semibold text-gray-500">${Number(q.points) || 0} pts</span>`;
+
+      return `
+        <div class="gforms-card p-6 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-sm font-bold text-gray-900">
+              ${index + 1}. ${escapeHtml(q.prompt)} ${reqStar}
+            </p>
+            ${ptsBadge}
+          </div>
+          ${inputHtml}
+        </div>
+      `;
+    }
+
+    function gradeSingleQuestion(q, formEl, prefix, stageName) {
+      const fieldName = `${prefix}_q_${q.id}`;
+      const maxPoints = Math.max(0, Number(q.points) || 0);
+
+      // Link Submission (Manual Review): never auto-awarded; stays Pending Review (0 pts until reviewer assigns)
+      if (isLinkReviewType(q.type)) {
+        const input = formEl.querySelector(`[name="${CSS.escape(fieldName)}"]`);
+        const rawVal = input ? String(input.value || "").trim() : "";
+        return {
+          questionId: q.id,
+          stage: stageName,
+          questionType: "link_review",
+          prompt: q.prompt,
+          value: rawVal,
+          maxPoints,
+          awardedPoints: 0,
+          isManualReview: true,
+          pendingReview: Boolean(rawVal) || maxPoints > 0,
+        };
+      }
+
+      if (q.type === "multiple_choice" || q.type === "dropdown") {
+        let selectedIdx = -1;
+        if (q.type === "multiple_choice") {
+          const checked = formEl.querySelector(`input[name="${CSS.escape(fieldName)}"]:checked`);
+          if (checked) selectedIdx = Number(checked.value);
+        } else {
+          const sel = formEl.querySelector(`select[name="${CSS.escape(fieldName)}"]`);
+          if (sel && sel.value !== "") selectedIdx = Number(sel.value);
+        }
+
+        const labelText = selectedIdx >= 0 && q.options[selectedIdx] !== undefined
+          ? q.options[selectedIdx]
+          : "";
+        const correctSet = new Set(q.correctOptionIndices || []);
+        const isRight = selectedIdx >= 0 && correctSet.has(selectedIdx);
+
+        return {
+          questionId: q.id,
+          stage: stageName,
+          questionType: q.type,
+          prompt: q.prompt,
+          value: labelText,
+          maxPoints,
+          awardedPoints: isRight ? maxPoints : 0,
+          isManualReview: false,
+          pendingReview: false,
+        };
+      }
+
+      if (q.type === "checkbox") {
+        const checkedBoxes = Array.from(
+          formEl.querySelectorAll(`input[name="${CSS.escape(fieldName)}"]:checked`)
+        );
+        const pickedIndices = checkedBoxes.map((cb) => Number(cb.value));
+        const pickedLabels = pickedIndices
+          .filter((idx) => q.options[idx] !== undefined)
+          .map((idx) => q.options[idx]);
+
+        const expected = [...(q.correctOptionIndices || [])].sort((a, b) => a - b);
+        const actual = [...pickedIndices].sort((a, b) => a - b);
+        const exactMatch =
+          expected.length > 0 &&
+          expected.length === actual.length &&
+          expected.every((val, i) => val === actual[i]);
+
+        return {
+          questionId: q.id,
+          stage: stageName,
+          questionType: "checkbox",
+          prompt: q.prompt,
+          value: pickedLabels.join(", "),
+          maxPoints,
+          awardedPoints: exactMatch ? maxPoints : 0,
+          isManualReview: false,
+          pendingReview: false,
+        };
+      }
+
+      // Short Text or Paragraph auto-graded by keywords
+      const textEl = formEl.querySelector(`[name="${CSS.escape(fieldName)}"]`);
+      const textVal = textEl ? String(textEl.value || "").trim() : "";
+      const lowerVal = textVal.toLowerCase();
+      const keywords = (q.keywords || []).map((k) => String(k).toLowerCase().trim()).filter(Boolean);
+
+      let earned = 0;
+      if (maxPoints > 0) {
+        if (keywords.length === 0) {
+          earned = textVal.length > 0 ? maxPoints : 0;
+        } else {
+          const matchedCount = keywords.filter((kw) => lowerVal.includes(kw)).length;
+          const ratio = matchedCount / keywords.length;
+          // Award full points if at least half (or >=1 when <=2 keywords) match, or proportional score
+          if (matchedCount >= Math.max(1, Math.ceil(keywords.length * 0.5))) {
+            earned = maxPoints;
+          } else {
+            earned = Math.round(maxPoints * ratio);
+          }
+        }
+      }
+
+      return {
+        questionId: q.id,
+        stage: stageName,
+        questionType: q.type,
+        prompt: q.prompt,
+        value: textVal,
+        maxPoints,
+        awardedPoints: earned,
+        isManualReview: false,
+        pendingReview: false,
+      };
+    }
+
+    async function submitStage1Form(event) {
+      event.preventDefault();
+      // Lock against re-submitting Stage 1 in a loop once already completed
+      if (sessionFlow.stage1Completed && sessionFlow.activeStage !== "stage1") {
+        sessionFlow.activeStage = "stage2";
+        renderLiveForm();
+        return;
+      }
+
+      const formEl = document.getElementById("live-stage1-form");
+      const discord = document.getElementById("live-discord-input").value.trim();
+      const roblox = document.getElementById("live-roblox-input").value.trim();
+      const chosenRadio = formEl.querySelector('input[name="liveRoleChoice"]:checked');
+      const chosenSlug = chosenRadio ? chosenRadio.value : (appState.roles[0] ? appState.roles[0].slug : "general");
+      const roleObj = appState.roles.find((r) => r.slug === chosenSlug) || appState.roles[0] || {
+        name: "General",
+        slug: "general",
+        stage2Questions: [],
+      };
+
+      const s1Answers = (appState.stage1Questions || []).map((q) =>
+        gradeSingleQuestion(q, formEl, "s1", "stage1")
+      );
+
+      const totals = recomputeSubmissionTotals(s1Answers, appState.passingThreshold);
+      const subId = uid("sub");
+
+      const submissionRecord = normalizeSubmission({
+        id: subId,
+        discord,
+        roblox,
+        roleName: roleObj.name,
+        roleSlug: roleObj.slug,
+        stage2Completed: false,
+        submittedAt: Date.now(),
+        answers: s1Answers,
+      });
+
+      appState.submissions.unshift(submissionRecord);
+      saveLocalState();
+
+      if (hasSupabaseCredentials()) {
+        syncSubmissionToSupabase(submissionRecord).catch((err) => {
+          console.warn("Stage 1 background sync error:", err);
+        });
+      }
+
+      // Advance cleanly to Stage 2 once (locked progression)
+      sessionFlow = {
+        stage1Completed: true,
+        stage2Completed: false,
+        activeStage: "stage2",
+        applicant: {
+          discord,
+          roblox,
+          roleName: roleObj.name,
+          roleSlug: roleObj.slug,
+          stage1Answers: s1Answers,
+          stage1Earned: totals.earnedPoints,
+          stage1Total: totals.totalPoints,
+          stage1Percent: totals.scorePercent,
+          stage1Passed: totals.passed,
+        },
+        currentSubmissionId: subId,
+      };
+
+      renderLiveForm();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast(`Stage 1 submitted! Unlocked ${roleObj.name} Stage 2.`, "success");
+    }
+
+    async function submitStage2Form(event) {
+      event.preventDefault();
+      if (sessionFlow.stage2Completed && sessionFlow.activeStage === "receipt") {
+        return;
+      }
+
+      const formEl = document.getElementById("live-stage2-form");
+      const roleObj =
+        appState.roles.find((r) => r.slug === sessionFlow.applicant.roleSlug) ||
+        appState.roles[0] || { name: "General", slug: "general", stage2Questions: [] };
+
+      let discord = sessionFlow.applicant.discord;
+      let roblox = sessionFlow.applicant.roblox;
+      if (!sessionFlow.stage1Completed) {
+        const dInput = document.getElementById("s2-direct-discord");
+        const rInput = document.getElementById("s2-direct-roblox");
+        discord = (dInput && dInput.value.trim()) || "DirectApplicant";
+        roblox = (rInput && rInput.value.trim()) || "DirectRoblox";
+      }
+
+      const s2Answers = (roleObj.stage2Questions || []).map((q) =>
+        gradeSingleQuestion(q, formEl, "s2", "stage2")
+      );
+
+      let targetSub = appState.submissions.find((s) => s.id === sessionFlow.currentSubmissionId);
+      if (targetSub) {
+        targetSub.discord = discord;
+        targetSub.roblox = roblox;
+        targetSub.roleName = roleObj.name;
+        targetSub.roleSlug = roleObj.slug;
+        targetSub.stage2Completed = true;
+        targetSub.answers = [...(targetSub.answers || []), ...s2Answers];
+        Object.assign(targetSub, recomputeSubmissionTotals(targetSub.answers, appState.passingThreshold));
+        targetSub = normalizeSubmission(targetSub);
+        const idx = appState.submissions.findIndex((s) => s.id === targetSub.id);
+        if (idx !== -1) appState.submissions[idx] = targetSub;
+      } else {
+        targetSub = normalizeSubmission({
+          id: uid("sub"),
+          discord,
+          roblox,
+          roleName: roleObj.name,
+          roleSlug: roleObj.slug,
+          stage2Completed: true,
+          submittedAt: Date.now(),
+          answers: s2Answers,
+        });
+        appState.submissions.unshift(targetSub);
+        sessionFlow.currentSubmissionId = targetSub.id;
+      }
+
+      sessionFlow.stage2Completed = true;
+      sessionFlow.activeStage = "receipt";
+      saveLocalState();
+
+      if (hasSupabaseCredentials()) {
+        syncSubmissionToSupabase(targetSub).catch((err) => {
+          console.warn("Stage 2 background sync error:", err);
+        });
+      }
+
+      renderReceiptCard(targetSub);
+      renderLiveForm();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("Stage 2 audition submitted!", "success");
+    }
+
+    function completeStage2WithoutExtra() {
+      if (sessionFlow.currentSubmissionId) {
+        const sub = appState.submissions.find((s) => s.id === sessionFlow.currentSubmissionId);
+        if (sub) {
+          sub.stage2Completed = true;
+          saveLocalState();
+          renderReceiptCard(sub);
+        }
+      }
+      sessionFlow.stage2Completed = true;
+      sessionFlow.activeStage = "receipt";
+      renderLiveForm();
+    }
+
+    function renderReceiptCard(sub) {
+      const box = document.getElementById("receipt-summary-box");
+      if (!box || !sub) return;
+      const pendingText = sub.pendingReviewCount > 0
+        ? `<div class="text-amber-800 font-semibold">Pending Manual Link Review: ${sub.pendingReviewCount} item(s) (0 pts awarded until watched)</div>`
+        : `<div class="text-emerald-800 font-semibold">All scorable items graded</div>`;
+
+      box.innerHTML = `
+        <div><strong>Applicant:</strong> ${escapeHtml(sub.discord)} (${escapeHtml(sub.roblox)})</div>
+        <div><strong>Role:</strong> ${escapeHtml(sub.roleName)}</div>
+        <div><strong>Current Points:</strong> ${sub.earnedPoints} / ${sub.totalPoints} pts (${sub.scorePercent}%)</div>
+        ${pendingText}
+      `;
+    }
+
+    // =========================================================================
+    // RESPONSES TAB (VIEW LINKS, PENDING REVIEW & MANUAL POINTS ASSIGNMENT)
+    // =========================================================================
+    function updateResponsesBadge() {
+      const badge = document.getElementById("responses-count-badge");
+      if (badge) {
+        badge.textContent = String((appState.submissions || []).length);
+      }
+    }
+
+    function renderResponses() {
+      updateResponsesBadge();
+      const subs = appState.submissions || [];
+
+      const totalPending = subs.reduce((sum, s) => sum + (Number(s.pendingReviewCount) || 0), 0);
+      const pendingPill = document.getElementById("responses-pending-pill");
+      if (pendingPill) {
+        pendingPill.textContent = `${totalPending} Pending Review`;
+      }
+
+      // Role filter buttons
+      const roleNames = ["All", ...appState.roles.map((r) => r.name)];
+      const filterContainer = document.getElementById("responses-role-filters");
+      if (filterContainer) {
+        filterContainer.innerHTML = roleNames
+          .map((rName) => {
+            const active = selectedResponseRole === rName;
+            return `
+              <button
+                type="button"
+                onclick="setResponseRoleFilter('${escapeHtml(rName.replace(/'/g, "\\'"))}')"
+                class="px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${
+                  active
+                    ? "bg-[#673ab7] text-white"
+                    : "bg-[#ede7f6] text-[#673ab7] hover:bg-[#e1d7f4]"
+                }"
+              >
+                ${escapeHtml(rName)}
+              </button>
+            `;
+          })
+          .join("");
+      }
+
+      const filtered = selectedResponseRole === "All"
+        ? subs
+        : subs.filter((s) => s.roleName === selectedResponseRole);
+
+      const listEl = document.getElementById("responses-list");
+      if (!listEl) return;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="gforms-card p-8 text-center text-sm text-gray-500">
+            No submissions yet for this filter. Submit an entry in <strong>Live Form</strong> to test auto-grading and manual link review.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((sub) => renderSubmissionCardHtml(sub)).join("");
+      refreshIcons();
+    }
+
+    function setResponseRoleFilter(roleName) {
+      selectedResponseRole = roleName || "All";
+      renderResponses();
+    }
+
+    function renderSubmissionCardHtml(sub) {
+      const dateStr = new Date(Number(sub.submittedAt) || Date.now()).toLocaleString();
+      const statusBadge = sub.pendingReviewCount > 0
+        ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Pending Review</span>`
+        : sub.passed
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Passed</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700">Below Threshold</span>`;
+
+      const stage2Badge = sub.stage2Completed
+        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#ede7f6] text-[#673ab7]">Stage 2 Done</span>`
+        : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-600">Stage 1 Only</span>`;
+
+      const answersHtml = (sub.answers || [])
+        .map((ans) => {
+          const safeLink = ans.isManualReview ? sanitizeUrl(ans.value) : "";
+          const answerValueHtml = ans.isManualReview
+            ? (safeLink
+                ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="text-[#673ab7] font-semibold underline break-all inline-flex items-center gap-1">
+                    <span>${escapeHtml(ans.value)}</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
+                   </a>`
+                : `<span class="text-gray-700 break-all">${escapeHtml(ans.value || "(No link submitted)")}</span>`)
+            : `<span class="text-gray-800">${escapeHtml(ans.value || "(No answer)")}</span>`;
+
+          const manualControlHtml = ans.isManualReview
+            ? `
+              <div class="mt-2 pt-2 border-t border-purple-100 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  ${
+                    ans.pendingReview
+                      ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Pending Review</span>`
+                      : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Reviewed</span>`
+                  }
+                  <span class="text-xs font-semibold text-gray-600">
+                    Current: <strong>${ans.awardedPoints}</strong> / ${ans.maxPoints} pts
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <label for="pts_${escapeHtml(sub.id)}_${escapeHtml(ans.questionId)}" class="text-[11px] font-bold text-gray-700">
+                    Assign Points:
+                  </label>
+                  <input
+                    id="pts_${escapeHtml(sub.id)}_${escapeHtml(ans.questionId)}"
+                    type="number"
+                    min="0"
+                    max="${Math.max(0, Number(ans.maxPoints) || 9999)}"
+                    value="${ans.pendingReview ? 0 : ans.awardedPoints}"
+                    class="w-20 px-2 py-1 text-xs font-bold text-[#673ab7] gforms-input text-center"
+                  />
+                  <button
+                    type="button"
+                    onclick="saveManualPoints('${escapeHtml(sub.id)}', '${escapeHtml(ans.questionId)}')"
+                    class="px-3 py-1 rounded-lg bg-[#673ab7] hover:bg-[#512da8] text-white text-xs font-bold transition cursor-pointer"
+                  >
+                    Save Points
+                  </button>
+                </div>
+              </div>
+            `
+            : `<div class="text-[11px] text-gray-500 mt-1">Auto-scored: ${ans.awardedPoints} / ${ans.maxPoints} pts</div>`;
+
+          return `
+            <div class="p-3 rounded-lg bg-[#faf8fe] border border-purple-100 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wide text-[#673ab7]">
+                  ${ans.stage === "stage2" ? "Stage 2" : "Stage 1"} • ${escapeHtml(ans.prompt)}
+                </span>
+              </div>
+              <div class="text-xs">${answerValueHtml}</div>
+              ${manualControlHtml}
+            </div>
+          `;
+        })
+        .join("");
+
+      return `
+        <article class="gforms-card p-5 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-gray-100 pb-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-bold text-gray-900">${escapeHtml(sub.discord)}</h3>
+                <span class="text-xs font-semibold text-gray-500">Roblox: ${escapeHtml(sub.roblox)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ede7f6] text-[#673ab7]">
+                  ${escapeHtml(sub.roleName)}
+                </span>
+                ${statusBadge}
+                ${stage2Badge}
+              </div>
+              <p class="text-[11px] text-gray-400 mt-0.5">${escapeHtml(dateStr)}</p>
+            </div>
+
+            <div class="text-right">
+              <div class="text-sm font-extrabold text-[#673ab7]">
+                ${sub.earnedPoints} / ${sub.totalPoints} pts (${sub.scorePercent}%)
+              </div>
+              <button
+                type="button"
+                onclick="deleteSingleSubmission('${escapeHtml(sub.id)}')"
+                class="text-[11px] font-semibold text-red-600 hover:underline mt-0.5 cursor-pointer"
+              >
+                Delete Entry
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            ${answersHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    async function saveManualPoints(submissionId, questionId) {
+      const subIdx = appState.submissions.findIndex((s) => s.id === submissionId);
+      if (subIdx === -1) return;
+      const sub = appState.submissions[subIdx];
+
+      const ansIdx = (sub.answers || []).findIndex((a) => a.questionId === questionId);
+      if (ansIdx === -1) return;
+      const ans = sub.answers[ansIdx];
+
+      const inputEl = document.getElementById(`pts_${submissionId}_${questionId}`);
+      const rawPts = inputEl ? Number(inputEl.value) : 0;
+      const maxPts = Math.max(0, Number(ans.maxPoints) || 0);
+      const clampedPts = Number.isFinite(rawPts)
+        ? Math.max(0, Math.min(maxPts > 0 ? maxPts : rawPts, Math.round(rawPts)))
+        : 0;
+
+      ans.awardedPoints = clampedPts;
+      ans.pendingReview = false;
+
+      const updatedSub = normalizeSubmission({
+        ...sub,
+        answers: sub.answers,
+        ...recomputeSubmissionTotals(sub.answers, appState.passingThreshold),
+      });
+
+      appState.submissions[subIdx] = updatedSub;
+      saveLocalState();
+      renderResponses();
+      showToast(`Assigned ${clampedPts} pts (${updatedSub.earnedPoints}/${updatedSub.totalPoints} total)`, "success");
+
+      if (hasSupabaseCredentials()) {
+        try {
+          await syncSubmissionToSupabase(updatedSub);
+          setSyncStatus("Synced updated points to Supabase", "synced");
+        } catch (err) {
+          console.warn("Points sync warning:", err);
+          setSyncStatus("Saved locally (Supabase sync error)", "error");
+        }
+      }
+    }
+
+    function deleteSingleSubmission(submissionId) {
+      appState.submissions = appState.submissions.filter((s) => s.id !== submissionId);
+      saveLocalState();
+      renderResponses();
+      showToast("Submission deleted", "info");
+    }
+
+    function clearAllResponses() {
+      appState.submissions = [];
+      saveLocalState();
+      renderResponses();
+      showToast("All local responses cleared", "info");
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", async () => {
+      initBuilderListeners();
+      document.getElementById("sb-url-input").value = supabaseConfig.url || "";
+      document.getElementById("sb-key-input").value = supabaseConfig.anonKey || "";
+
+      // Check ?form=<slug> query param
+      const params = new URLSearchParams(window.location.search);
+      const formParam = (params.get("form") || "").trim().toLowerCase();
+
+      if (hasSupabaseCredentials()) {
+        try {
+          await pullFromSupabase();
+          setSyncStatus("Synced with Supabase", "synced");
+        } catch (err) {
+          setSyncStatus("Local storage active (Supabase unreachable)", "local");
+        }
+      } else {
+        setSyncStatus("Local storage ready", "local");
+      }
+
+      if (formParam) {
+        const matchedRole = appState.roles.find((r) => slugifyRole(r.slug) === formParam);
+        if (matchedRole) {
+          startDirectRoleStage2(matchedRole);
+        } else {
+          resetApplicantSession(false);
+          switchTab("live");
+          renderLiveForm();
+        }
+      } else {
+        resetApplicantSession(false);
+        switchTab("questions");
+      }
+
+      refreshIcons();
+    });
   </script>
 </body>
 </html>
