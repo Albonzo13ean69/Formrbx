@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BloxStudio Casting — Cloud Crew & Talent Portal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#121316',
+              panel: '#1b1d23',
+              card: '#22252d',
+              border: '#2f333f',
+              hover: '#2a2e38',
+              accent: '#00a2ff',
+              purple: '#7c3aed',
+              blender: '#ea7600'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background-color: #121316;
+      color: #e4e6eb;
+      -webkit-font-smoothing: antialiased;
+    }
+    .studio-card {
+      background: #1b1d23;
+      border: 1px solid #2f333f;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .studio-card:focus-within {
+      border-color: #00a2ff;
+    }
+    .studio-header-card {
+      background: #1b1d23;
+      border: 1px solid #2f333f;
+      border-top: 6px solid #00a2ff;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+    .studio-input {
+      background: #121316;
+      border: 1px solid #2f333f;
+      color: #f3f4f6;
+      border-radius: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .studio-input:focus {
+      outline: none;
+      border-color: #00a2ff;
+      box-shadow: 0 0 0 2px rgba(0, 162, 255, 0.2);
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121316;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #353945;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00a2ff;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col overflow-hidden bg-studio-bg text-gray-100">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-amber-500/15 text-amber-400 flex items-center justify-center border border-amber-500/30">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold text-white">Confirm Action</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-gray-300 mb-6">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-300 hover:bg-studio-hover transition">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-sky-600 hover:bg-sky-500 transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Passcode Unlock Modal -->
+  <div id="admin-unlock-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center">
+            <i class="fa-solid fa-shield-halved"></i>
+          </span>
+          <div>
+            <h3 class="text-base font-bold text-white">Creator Admin Access</h3>
+            <p class="text-[11px] text-gray-400">Unlock Form Builder & Responses Server</p>
+          </div>
+        </div>
+        <button onclick="closeAdminModal()" class="text-gray-400 hover:text-white p-1.5 rounded-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleAdminUnlock(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">Enter Admin Passcode</label>
+          <input id="admin-passcode-input" type="password" required placeholder="Default: roblox2026" class="w-full px-3.5 py-2.5 text-sm studio-input font-mono" />
+          <p class="text-[11px] text-gray-500 mt-1.5">Default passcode is <code class="text-sky-400">roblox2026</code> (customizable in Form Builder).</p>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeAdminModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
+            Unlock Studio
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share Links Manager Modal (Separate Direct Links for Every Form) -->
+  <div id="share-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-studio-border shrink-0">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center">
+            <i class="fa-solid fa-link"></i>
+          </span>
+          <div>
+            <h3 class="text-lg font-bold text-white">Direct Form Share Links</h3>
+            <p class="text-xs text-gray-400">Send applicants straight to Stage 1 Screening or directly to a Role Audition</p>
+          </div>
+        </div>
+        <button onclick="closeShareModal()" class="text-gray-400 hover:text-white p-2 rounded-lg">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div id="share-links-container" class="p-6 overflow-y-auto space-y-3 flex-1">
+        <!-- Populated dynamically with all 6 direct links -->
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-studio-border bg-studio-bg/60 rounded-b-2xl flex items-center justify-between shrink-0">
+        <span class="text-[11px] text-gray-400"><i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1"></i> All links sync live to the same cloud database</span>
+        <button onclick="closeShareModal()" class="px-4 py-2 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-white text-xs font-semibold transition">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 2 Role Form Editor Modal -->
+  <div id="stage2-editor-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-studio-border shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-lg bg-purple-500/15 text-purple-400 border border-purple-500/30 flex items-center justify-center">
+            <i class="fa-solid fa-pen-ruler"></i>
+          </span>
+          <div>
+            <h3 id="s2-modal-heading" class="text-base font-bold text-white">Edit Stage 2 Role Form</h3>
+            <p class="text-xs text-gray-400">Customize the follow-up questions applicants answer for this role</p>
+          </div>
+        </div>
+        <button onclick="closeStage2Editor()" class="text-gray-400 hover:text-white p-2 rounded-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4 flex-1">
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Stage 2 Form Title</label>
+          <input id="s2-edit-title" type="text" class="w-full px-3.5 py-2 text-sm studio-input font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Audition Instructions / Script Lines</label>
+          <textarea id="s2-edit-instructions" rows="3" class="w-full px-3.5 py-2 text-sm studio-input"></textarea>
+        </div>
+
+        <div class="pt-2 border-t border-studio-border">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase text-gray-400">Role-Specific Questions</span>
+            <button type="button" onclick="addStage2Question()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Add Question
+            </button>
+          </div>
+          <div id="s2-edit-questions-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-studio-border bg-studio-bg/60 rounded-b-2xl flex items-center justify-end gap-2 shrink-0">
+        <button type="button" onclick="closeStage2Editor()" class="px-4 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white">Cancel</button>
+        <button type="button" onclick="saveStage2Editor()" class="px-5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-floppy-disk"></i> Save Stage 2 Form
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIXED TOP STUDIO NAVIGATION BAR -->
+  <header class="bg-studio-panel border-b border-studio-border shrink-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 pt-3">
+      <!-- Top Row -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 via-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-md">
+            <i class="fa-solid fa-clapperboard text-base"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="nav-form-title" class="font-bold text-white text-sm sm:text-base leading-tight truncate max-w-[210px] sm:max-w-md">
+                Roblox Blender Story — Crew & Cast Audition
+              </h1>
+              <span id="sync-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="sync-text">Connecting Server...</span>
+              </span>
+            </div>
+            <p class="text-[11px] text-gray-400 hidden sm:block">Cloud-Synced Auto-Graded Casting & Role Routing System</p>
+          </div>
+        </div>
+
+        <div id="admin-header-controls" class="flex items-center gap-2">
+          <!-- Form Switcher Dropdown for Quick Preview -->
+          <select id="quick-form-switcher" onchange="switchLiveFormTarget(this.value)" class="px-2.5 py-1.5 rounded-lg bg-studio-card border border-studio-border text-gray-200 text-xs font-semibold focus:outline-none focus:border-sky-500" title="Switch which form is previewed in Live Form tab">
+            <option value="stage1">Form: Stage 1 Main Quiz</option>
+            <option value="va">Form: Voice Actor (Stage 2)</option>
+            <option value="actor">Form: Body Actor (Stage 2)</option>
+            <option value="writer">Form: Script Writer (Stage 2)</option>
+            <option value="animator">Form: Blender Animator (Stage 2)</option>
+          </select>
+
+          <!-- Share Links Button -->
+          <button onclick="openShareModal()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-share-nodes"></i>
+            <span>Share Links</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Studio Tabs (Hidden when in Applicant-Only Link Mode) -->
+      <nav id="main-tabs" class="flex items-center justify-center gap-2 sm:gap-6 -mb-px">
+        <button data-tab="builder" onclick="switchTab('builder')" class="tab-btn relative px-3.5 py-2 text-xs sm:text-sm font-semibold text-sky-400 border-b-[3px] border-sky-400 transition flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-xs"></i>
+          <span>Form Builder & Routing</span>
+        </button>
+
+        <button data-tab="form" onclick="switchTab('form')" class="tab-btn relative px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-400 hover:text-white border-b-[3px] border-transparent transition flex items-center gap-2">
+          <i class="fa-solid fa-file-signature text-xs"></i>
+          <span>Live Applicant Form</span>
+        </button>
+
+        <button data-tab="results" onclick="switchTab('results')" class="tab-btn relative px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-400 hover:text-white border-b-[3px] border-transparent transition flex items-center gap-2">
+          <i class="fa-solid fa-database text-xs"></i>
+          <span>Server Responses</span>
+          <span id="qualified-count-badge" class="ml-1 px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Applicant-Only Top Strip (Shown when opened via ?form=... link) -->
+  <div id="applicant-mode-banner" class="hidden bg-indigo-950/90 border-b border-indigo-800/60 text-indigo-200 text-xs py-2 px-4 shrink-0">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <span class="flex items-center gap-2 truncate">
+        <i class="fa-solid fa-shield-check text-sky-400"></i>
+        <span id="applicant-banner-label" class="truncate">Official Audition Portal — Responses submit directly to the Creator Server</span>
+      </span>
+      <button onclick="openAdminModal()" class="shrink-0 bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded text-[11px] text-white font-semibold transition flex items-center gap-1.5">
+        <i class="fa-solid fa-lock text-[10px]"></i> Admin Login
+      </button>
+    </div>
+  </div>
+
+  <!-- SCROLLABLE INTERNAL WORKSPACE -->
+  <main id="workspace-scroll" class="flex-1 overflow-y-auto px-4 py-6">
+    <div class="max-w-3xl mx-auto pb-12">
+
+      <!-- =====================================================================
+           TAB 1: FORM BUILDER, SHARE LINKS & ROLE ROUTING
+      ====================================================================== -->
+      <section id="view-builder" class="space-y-5">
+
+        <!-- Quiz Threshold, Admin Passcode & Server Status Bar -->
+        <div class="studio-card p-4 sm:p-5 bg-gradient-to-r from-studio-panel via-studio-panel to-sky-950/30">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30 text-[11px] font-bold uppercase tracking-wide">Cloud Server Synced</span>
+                <span id="builder-total-points" class="text-xs font-semibold text-gray-300">Stage 1 Points: 0 pts</span>
+              </div>
+              <p class="text-xs text-gray-400 mt-1.5">Candidates who hit the passing score automatically unlock & redirect to their selected Role's Stage 2 Form.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <!-- Passing % -->
+              <div class="bg-studio-bg border border-studio-border rounded-xl px-3 py-2">
+                <label for="passing-threshold-input" class="block text-[10px] font-bold text-gray-400 uppercase">Pass Score %</label>
+                <div class="flex items-center gap-1 mt-0.5">
+                  <input id="passing-threshold-input" type="number" min="0" max="100" value="75" onchange="updatePassingThreshold(this.value)" class="w-14 font-bold text-sky-400 text-sm bg-transparent border-b border-studio-border focus:outline-none focus:border-sky-400" />
+                  <span class="text-xs font-bold text-gray-500">%</span>
+                </div>
+              </div>
+
+              <!-- Admin Passcode -->
+              <div class="bg-studio-bg border border-studio-border rounded-xl px-3 py-2">
+                <label for="builder-passcode-input" class="block text-[10px] font-bold text-gray-400 uppercase">Admin Passcode</label>
+                <input id="builder-passcode-input" type="text" value="roblox2026" onchange="updateAdminPasscode(this.value)" class="w-24 font-mono text-xs text-amber-300 bg-transparent border-b border-studio-border mt-1 focus:outline-none focus:border-amber-400" title="Passcode required when opening from an applicant link" />
+              </div>
+
+              <button onclick="resetToDefaultTemplate()" class="px-3 py-2.5 rounded-xl bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-semibold text-gray-300 transition" title="Reset template">
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage 1 Title & Description -->
+        <div class="studio-header-card p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-400">
+              <i class="fa-solid fa-cube"></i>
+              <span>Stage 1 — General Screening Quiz</span>
+            </div>
+            <button type="button" onclick="copyFormDirectLink('stage1')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-semibold transition flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> Copy Stage 1 Link (<code class="text-[10px]">?form=stage1</code>)
+            </button>
+          </div>
+          <input id="builder-title-input" type="text" value="Roblox Blender Story — Crew & Cast Audition" oninput="updateFormMeta('title', this.value)" placeholder="Form Title" class="w-full text-xl sm:text-2xl font-bold text-white studio-input px-3.5 py-2 mb-3" />
+          <textarea id="builder-desc-input" rows="2" oninput="updateFormMeta('description', this.value)" placeholder="Story synopsis, server rules, or audition details..." class="w-full text-sm text-gray-300 studio-input px-3.5 py-2 resize-none"></textarea>
+        </div>
+
+        <!-- Role Routing & Direct Stage 2 Links Panel -->
+        <div class="studio-card p-5 sm:p-6 border-l-4 border-l-purple-500 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-studio-border">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-500/15 text-purple-400 border border-purple-500/30 flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-route"></i>
+                </span>
+                <h3 class="text-base font-bold text-white">Role Routing & Direct Stage 2 Links</h3>
+              </div>
+              <p class="text-xs text-gray-400 mt-1">Passing Stage 1 immediately redirects candidates to their role's form, OR share each role's direct link below.</p>
+            </div>
+            <button type="button" onclick="openShareModal()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white transition self-start shrink-0">
+              All Share Links
+            </button>
+          </div>
+
+          <div id="role-routing-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Stage 1 Screening Questions -->
+        <div class="flex items-center justify-between pt-1">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-gray-400">Stage 1 Auto-Graded Questions</h3>
+          <span class="text-xs text-gray-500">Click the check badge to mark correct answer(s)</span>
+        </div>
+
+        <div id="builder-questions-list" class="space-y-4"></div>
+
+        <!-- Add Question Toolbar -->
+        <div class="studio-card p-4 flex flex-wrap items-center justify-between gap-3 border-dashed border-2 border-studio-border">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-300">
+            <i class="fa-solid fa-circle-plus text-sky-400 text-base"></i>
+            <span>Add Stage 1 Question:</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="addQuestion('multiple_choice')" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-regular fa-circle-dot"></i> Multiple Choice
+            </button>
+            <button onclick="addQuestion('checkbox')" class="px-3 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-regular fa-square-check"></i> Checkboxes
+            </button>
+            <button onclick="addQuestion('short_answer')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-font"></i> Short Answer
+            </button>
+            <button onclick="addQuestion('portfolio')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-link"></i> Portfolio Link
+            </button>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- =====================================================================
+           TAB 2: LIVE APPLICANT FORM (STAGE 1 OR DIRECT STAGE 2)
+      ====================================================================== -->
+      <section id="view-form" class="hidden space-y-5">
+
+        <!-- Quick Demo Fill Bar (Only visible to Admin) -->
+        <div id="demo-fill-bar" class="studio-card p-3.5 border-indigo-500/30 bg-indigo-950/20 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs text-gray-300">
+            <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-flask"></i>
+            </span>
+            <span><strong>Test Stage 1 Auto-Routing:</strong> Simulate a candidate passing & redirecting.</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="quickFillDemo(true, 'Voice Actor (VA)')" class="px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/30 text-xs font-semibold transition">
+              Pass as VA
+            </button>
+            <button type="button" onclick="quickFillDemo(true, 'Body / Rig Actor')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-semibold transition">
+              Pass as Actor
+            </button>
+            <button type="button" onclick="quickFillDemo(true, 'Script Writer')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs font-semibold transition">
+              Pass as Writer
+            </button>
+            <button type="button" onclick="quickFillDemo(true, 'Blender Animator')" class="px-2.5 py-1 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 border border-orange-500/30 text-xs font-semibold transition">
+              Pass as Animator
+            </button>
+            <button type="button" onclick="quickFillDemo(false)" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">
+              Fail Test
+            </button>
+          </div>
+        </div>
+
+        <!-- Post-Pass Celebratory Routing Transition Screen -->
+        <div id="routing-transition-screen" class="hidden studio-header-card p-8 text-center border-t-emerald-500">
+          <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4 text-3xl animate-bounce">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <span id="routing-score-pill" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-extrabold mb-3">
+            Passed Screening!
+          </span>
+          <h2 id="routing-headline" class="text-2xl font-bold text-white mb-2">
+            Passed! Routing you to the Voice Actor Audition Form...
+          </h2>
+          <p id="routing-subtext" class="text-sm text-gray-400 max-w-md mx-auto mb-5">
+            Redirecting automatically in <span id="routing-countdown" class="font-bold text-sky-400">2</span> seconds...
+          </p>
+
+          <div class="max-w-xs mx-auto h-2 bg-studio-bg rounded-full overflow-hidden mb-6 border border-studio-border">
+            <div id="routing-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-sky-500 transition-all duration-1000 w-0"></div>
+          </div>
+
+          <button id="routing-continue-now-btn" type="button" onclick="executeImmediateRoute()" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-lg transition inline-flex items-center gap-2">
+            <span>Continue to Role Form Now</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- Stage 2 Role-Specific Audition Form (Used both after passing Stage 1 AND via direct ?form=va/actor/writer/animator links) -->
+        <form id="stage2-role-form" onsubmit="handleStage2Submit(event)" class="hidden space-y-4">
+          <div class="studio-header-card p-6 border-t-purple-500">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span id="stage2-role-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-bold">
+                <i class="fa-solid fa-star"></i> Role Audition
+              </span>
+              <span id="stage2-applicant-badge" class="text-xs font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
+                Stage 1 Verified
+              </span>
+            </div>
+            <h2 id="stage2-form-title" class="text-2xl font-bold text-white mb-2">Voice Actor (VA) — Audition Form</h2>
+            <p id="stage2-form-instructions" class="text-sm text-gray-300 whitespace-pre-line leading-relaxed"></p>
+          </div>
+
+          <!-- Direct Entry Identity Card (Shown if applicant opened ?form=va directly without Stage 1) -->
+          <div id="stage2-direct-identity-card" class="hidden studio-card p-6 space-y-4 border-l-4 border-l-sky-500">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-id-card text-sky-400"></i>
+              <span>Your Creator Details</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Discord Username <span class="text-rose-400">*</span></label>
+                <input id="s2-direct-discord" type="text" placeholder="e.g. voiceactor#0001" class="w-full px-3.5 py-2.5 text-sm studio-input" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Roblox Username <span class="text-rose-400">*</span></label>
+                <input id="s2-direct-roblox" type="text" placeholder="e.g. RobloxCreator" class="w-full px-3.5 py-2.5 text-sm studio-input" />
+              </div>
+            </div>
+          </div>
+
+          <div id="stage2-questions-container" class="space-y-4"></div>
+
+          <div class="flex items-center justify-between pt-2 pb-6">
+            <button type="submit" id="stage2-submit-btn" class="px-7 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm shadow-lg transition flex items-center gap-2">
+              <span>Submit Role Audition to Server</span>
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </button>
+            <button id="stage2-skip-btn" type="button" onclick="skipStage2ToReceipt()" class="text-xs font-semibold text-gray-400 hover:text-white px-3 py-2">
+              Skip Stage 2
+            </button>
+          </div>
+        </form>
+
+        <!-- Final Submission Receipt Screen -->
+        <div id="applicant-success-screen" class="hidden studio-header-card p-8 text-center">
+          <div id="receipt-icon-wrap" class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4 text-3xl">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <h2 id="receipt-title" class="text-2xl font-bold text-white mb-2">Application Saved to Server!</h2>
+          <p id="receipt-subtitle" class="text-sm text-gray-400 max-w-md mx-auto mb-6">
+            Thank you for auditioning! Your answers have been recorded in our cloud database for the project director to review.
+          </p>
+
+          <div id="applicant-score-receipt" class="max-w-sm mx-auto bg-studio-bg border border-studio-border rounded-xl p-4 mb-6 text-left"></div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button onclick="resetApplicantForm()" class="px-5 py-2.5 rounded-lg border border-studio-border bg-studio-card hover:bg-studio-hover text-gray-200 text-sm font-semibold transition">
+              Submit Another Response
+            </button>
+            <button id="view-results-after-submit-btn" onclick="switchTab('results')" class="px-5 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold transition flex items-center gap-2">
+              <span>View Server Responses</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stage 1 Main Screening Form -->
+        <form id="live-applicant-form" onsubmit="handleApplicantSubmit(event)" class="space-y-4">
+          <div class="studio-header-card p-6">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-400 mb-2">
+              <i class="fa-solid fa-clapperboard"></i>
+              <span>Stage 1 — Official Casting & Crew Screening</span>
+            </div>
+            <h2 id="live-form-title" class="text-2xl sm:text-3xl font-bold text-white mb-2">Roblox Blender Story — Crew & Cast Audition</h2>
+            <p id="live-form-desc" class="text-sm text-gray-300 whitespace-pre-line leading-relaxed"></p>
+            <div class="mt-4 pt-3 border-t border-studio-border flex items-center justify-between text-xs text-rose-400 font-medium">
+              <span>* Required question</span>
+              <span id="live-form-points-info" class="text-gray-400"></span>
+            </div>
+          </div>
+
+          <!-- Core Identity & Role Selection Card -->
+          <div class="studio-card p-6 space-y-5">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-6 h-6 rounded-md bg-sky-500/20 text-sky-400 border border-sky-500/30 text-xs flex items-center justify-center font-bold">1</span>
+              Creator Identity & Desired Role
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Discord Username <span class="text-rose-400">*</span></label>
+                <input id="app-discord" type="text" required placeholder="e.g. bloxanimator or User#1234" class="w-full px-3.5 py-2.5 text-sm studio-input" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Roblox Username <span class="text-rose-400">*</span></label>
+                <input id="app-roblox" type="text" required placeholder="e.g. Builderman" class="w-full px-3.5 py-2.5 text-sm studio-input" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-2">Which role are you applying for? (Determines your Stage 2 Form) <span class="text-rose-400">*</span></label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="applicantRole" value="Voice Actor (VA)" required class="peer sr-only" />
+                  <div class="p-3.5 rounded-xl border-2 border-studio-border bg-studio-bg peer-checked:border-purple-500 peer-checked:bg-purple-500/10 hover:border-gray-600 transition flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center text-base shrink-0">
+                      <i class="fa-solid fa-microphone-lines"></i>
+                    </span>
+                    <div>
+                      <div class="text-sm font-bold text-white">Voice Actor (VA)</div>
+                      <div class="text-[11px] text-gray-400">Routes to VA Vocal Audition</div>
+                    </div>
+                  </div>
+                </label>
+
+                <label class="cursor-pointer">
+                  <input type="radio" name="applicantRole" value="Body / Rig Actor" required class="peer sr-only" />
+                  <div class="p-3.5 rounded-xl border-2 border-studio-border bg-studio-bg peer-checked:border-sky-500 peer-checked:bg-sky-500/10 hover:border-gray-600 transition flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-base shrink-0">
+                      <i class="fa-solid fa-person-running"></i>
+                    </span>
+                    <div>
+                      <div class="text-sm font-bold text-white">Body / Rig Actor</div>
+                      <div class="text-[11px] text-gray-400">Routes to Body Acting Form</div>
+                    </div>
+                  </div>
+                </label>
+
+                <label class="cursor-pointer">
+                  <input type="radio" name="applicantRole" value="Script Writer" required class="peer sr-only" />
+                  <div class="p-3.5 rounded-xl border-2 border-studio-border bg-studio-bg peer-checked:border-amber-500 peer-checked:bg-amber-500/10 hover:border-gray-600 transition flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-base shrink-0">
+                      <i class="fa-solid fa-feather-pointed"></i>
+                    </span>
+                    <div>
+                      <div class="text-sm font-bold text-white">Script Writer</div>
+                      <div class="text-[11px] text-gray-400">Routes to Scene Writing Test</div>
+                    </div>
+                  </div>
+                </label>
+
+                <label class="cursor-pointer">
+                  <input type="radio" name="applicantRole" value="Blender Animator" required class="peer sr-only" />
+                  <div class="p-3.5 rounded-xl border-2 border-studio-border bg-studio-bg peer-checked:border-orange-500 peer-checked:bg-orange-500/10 hover:border-gray-600 transition flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-orange-500/20 text-orange-400 flex items-center justify-center text-base shrink-0">
+                      <i class="fa-solid fa-cubes"></i>
+                    </span>
+                    <div>
+                      <div class="text-sm font-bold text-white">Blender Animator</div>
+                      <div class="text-[11px] text-gray-400">Routes to Rig & Reel Check</div>
+                    </div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Stage 1 Questions -->
+          <div id="live-questions-container" class="space-y-4"></div>
+
+          <div class="flex items-center justify-between pt-2 pb-6">
+            <button type="submit" class="px-7 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-lg transition flex items-center gap-2">
+              <span>Submit & Auto-Grade</span>
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+            <button type="button" onclick="resetApplicantForm()" class="text-xs font-semibold text-gray-400 hover:text-white px-3 py-2">
+              Clear Form
+            </button>
+          </div>
+        </form>
+      </section>
+
+
+      <!-- =====================================================================
+           TAB 3: CLOUD SERVER RESPONSES & QUALIFIED APPLICANTS DASHBOARD
+      ====================================================================== -->
+      <section id="view-results" class="hidden space-y-5">
+
+        <!-- Top KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="studio-card p-4">
+            <p class="text-xs font-semibold text-gray-400">Server Submissions</p>
+            <p id="stat-total" class="text-2xl font-extrabold text-white mt-1">0</p>
+          </div>
+          <div class="studio-card p-4 border-l-4 border-l-emerald-500">
+            <p class="text-xs font-semibold text-emerald-400">Qualified / Direct</p>
+            <p id="stat-passed" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
+          </div>
+          <div class="studio-card p-4">
+            <p class="text-xs font-semibold text-gray-400">Filtered Out</p>
+            <p id="stat-failed" class="text-2xl font-extrabold text-gray-500 mt-1">0</p>
+          </div>
+          <div class="studio-card p-4">
+            <p class="text-xs font-semibold text-sky-400">Pass Threshold</p>
+            <p id="stat-threshold" class="text-2xl font-extrabold text-sky-400 mt-1">75%</p>
+          </div>
+        </div>
+
+        <!-- Filter & Export Bar -->
+        <div class="studio-card p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5" id="role-filter-pills">
+              <button onclick="setRoleFilter('All')" data-role="All" class="role-pill px-3 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white transition">All Roles</button>
+              <button onclick="setRoleFilter('Voice Actor (VA)')" data-role="Voice Actor (VA)" class="role-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-studio-card text-gray-300 hover:bg-studio-hover transition">Voice Actors</button>
+              <button onclick="setRoleFilter('Body / Rig Actor')" data-role="Body / Rig Actor" class="role-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-studio-card text-gray-300 hover:bg-studio-hover transition">Body Actors</button>
+              <button onclick="setRoleFilter('Script Writer')" data-role="Script Writer" class="role-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-studio-card text-gray-300 hover:bg-studio-hover transition">Script Writers</button>
+              <button onclick="setRoleFilter('Blender Animator')" data-role="Blender Animator" class="role-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-studio-card text-gray-300 hover:bg-studio-hover transition">Blender Animators</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportPassedCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-csv"></i> Export CSV
+              </button>
+              <button onclick="exportPassedJSON()" class="px-3 py-1.5 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-gray-200 text-xs font-semibold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-code"></i> JSON
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-studio-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-1">
+              <label for="score-filter-slider" class="text-xs font-semibold text-gray-300 whitespace-nowrap">
+                Min Stage 1 Score: <span id="slider-score-label" class="text-sky-400 font-bold">75%</span>
+              </label>
+              <input id="score-filter-slider" type="range" min="0" max="100" value="75" oninput="updateScoreSlider(this.value)" class="w-full max-w-xs accent-sky-500 cursor-pointer" />
+            </div>
+            <button onclick="confirmClearSubmissions()" class="text-xs text-rose-400 hover:underline font-medium self-start sm:self-auto">
+              Delete All Server Responses
+            </button>
+          </div>
+        </div>
+
+        <!-- Qualified Applicants List -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span>Qualified & Direct Role Applicants</span>
+              <span id="passed-list-count" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
+            </h3>
+            <span class="text-xs text-gray-400">Live from cloud server</span>
+          </div>
+
+          <div id="passed-applicants-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Did Not Pass Accordion -->
+        <div class="pt-3">
+          <div class="studio-card overflow-hidden">
+            <button onclick="toggleFailedAccordion()" class="w-full px-5 py-3.5 bg-studio-card/60 hover:bg-studio-hover flex items-center justify-between text-left transition">
+              <div class="flex items-center gap-2.5">
+                <i id="failed-accordion-icon" class="fa-solid fa-chevron-right text-xs text-gray-400 transition-transform"></i>
+                <span class="text-sm font-bold text-gray-300">Did Not Pass Stage 1 (Filtered Out)</span>
+                <span id="failed-list-count" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-studio-bg text-gray-400 border border-studio-border">0</span>
+              </div>
+              <span class="text-xs text-gray-500">Click to expand</span>
+            </button>
+
+            <div id="failed-applicants-panel" class="hidden p-4 border-t border-studio-border bg-studio-bg/50 space-y-2.5"></div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, updateDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. ROLE MAPPINGS & DEFAULT TEMPLATES
+    // =========================================================================
+    const ROLE_KEYS = [
+      "Voice Actor (VA)",
+      "Body / Rig Actor",
+      "Script Writer",
+      "Blender Animator"
+    ];
+
+    const SLUG_TO_ROLE = {
+      va: "Voice Actor (VA)",
+      actor: "Body / Rig Actor",
+      writer: "Script Writer",
+      animator: "Blender Animator"
+    };
+
+    const ROLE_TO_SLUG = {
+      "Voice Actor (VA)": "va",
+      "Body / Rig Actor": "actor",
+      "Script Writer": "writer",
+      "Blender Animator": "animator"
+    };
+
+    const DEFAULT_ROLE_ROUTING = {
+      "Voice Actor (VA)": {
+        actionType: "builtin",
+        externalUrl: "https://forms.gle/example-va-audition",
+        stage2Form: {
+          title: "Voice Actor (VA) — Stage 2 Vocal Audition",
+          instructions: "Congrats! Complete this Voice Actor audition so we can evaluate your mic clarity, vocal range, and live table-read availability.",
+          questions: [
+            {
+              id: "va_q1",
+              type: "short_answer",
+              prompt: "What microphone & recording software do you use? (e.g., Blue Yeti / Fifine K669 + Audacity)",
+              required: true
+            },
+            {
+              id: "va_q2",
+              type: "paragraph",
+              prompt: "Vocal Audition Lines — Record yourself reading these 2 lines in (1) Calm/Curious tone and (2) Panicked/Urgent tone, then paste your Google Drive / SoundCloud / YouTube link:\n\nLine 1: \"Wait... did you hear that coming from the old clocktower?\"\nLine 2: \"Run! The bridge isn't going to hold—get across now!\"",
+              required: true
+            },
+            {
+              id: "va_q3",
+              type: "multiple_choice",
+              prompt: "Are you available for occasional 30-minute live Discord table reads with the director?",
+              required: true,
+              options: [
+                "Yes, weekends and evenings work great",
+                "Yes, weekends only",
+                "No, I can only submit asynchronous recordings"
+              ]
+            }
+          ]
+        }
+      },
+      "Body / Rig Actor": {
+        actionType: "builtin",
+        externalUrl: "https://forms.gle/example-actor-audition",
+        stage2Form: {
+          title: "Body / Rig Actor — Stage 2 In-Game Acting Form",
+          instructions: "Tell us about your Roblox Studio filming readiness and ability to follow live blocking directions.",
+          questions: [
+            {
+              id: "act_q1",
+              type: "short_answer",
+              prompt: "Confirm your Roblox Avatar Style (R6 / R15) and average PC frame rate (FPS):",
+              required: true
+            },
+            {
+              id: "act_q2",
+              type: "multiple_choice",
+              prompt: "During a group filming take, the director calls 'Hold position on mark B and trigger wave emote on 3'. How experienced are you with live cues?",
+              required: true,
+              options: [
+                "Very experienced — I've acted in Roblox machinimas/stories before",
+                "Beginner, but I follow voice instructions accurately without messing around",
+                "I usually get distracted during takes"
+              ]
+            },
+            {
+              id: "act_q3",
+              type: "paragraph",
+              prompt: "Which days/times (with timezone) are you free for 45-minute group filming sessions?",
+              required: true
+            }
+          ]
+        }
+      },
+      "Script Writer": {
+        actionType: "builtin",
+        externalUrl: "https://forms.gle/example-writer-audition",
+        stage2Form: {
+          title: "Script Writer — Stage 2 Scene Writing Sample",
+          instructions: "Show us how you pace dialogue alongside Blender camera and character rig cues.",
+          questions: [
+            {
+              id: "wr_q1",
+              type: "paragraph",
+              prompt: "Mini Scene Test: Write a 4-line Roblox scene where two friends discover a mysterious glowing portal. Include [CAMERA] and [RIG/EXPRESSION] cues!",
+              required: true
+            },
+            {
+              id: "wr_q2",
+              type: "multiple_choice",
+              prompt: "Which story genre is your strongest specialty?",
+              required: true,
+              options: [
+                "Comedy & Fast-Paced Chaos",
+                "Mystery / Sci-Fi / Lore-Heavy",
+                "Emotional Drama & Character Arcs",
+                "Action & Adventure"
+              ]
+            },
+            {
+              id: "wr_q3",
+              type: "short_answer",
+              prompt: "What is your typical turnaround time for writing a 2-to-3 minute episode script?",
+              required: true
+            }
+          ]
+        }
+      },
+      "Blender Animator": {
+        actionType: "builtin",
+        externalUrl: "https://forms.gle/example-animator-audition",
+        stage2Form: {
+          title: "Blender Animator — Stage 2 Rig & Reel Check",
+          instructions: "Share your Blender Roblox animation workflow so we can match you with scenes.",
+          questions: [
+            {
+              id: "anim_q1",
+              type: "multiple_choice",
+              prompt: "Which Roblox rigs & workflows are you comfortable animating in Blender?",
+              required: true,
+              options: [
+                "R6 & R15 IK Rigs + Facial Shape Keys / Bones",
+                "R6 IK Rigs only (Moon Animator / Blender export)",
+                "Custom deformed / stylized rigs + Cycles/Eevee lighting"
+              ]
+            },
+            {
+              id: "anim_q2",
+              type: "short_answer",
+              prompt: "What frame rate (e.g., 24fps, 30fps, 60fps) and Blender version do you primarily animate in?",
+              required: true
+            },
+            {
+              id: "anim_q3",
+              type: "paragraph",
+              prompt: "Paste links to 1–2 of your best Roblox Blender animation clips or test renders:",
+              required: true
+            }
+          ]
+        }
+      }
+    };
+
+    const DEFAULT_QUESTIONS = [
+      {
+        id: "q_pipeline",
+        type: "multiple_choice",
+        prompt: "When exporting a Roblox character rig into Blender for animation, what file format preserves textures & mesh parts cleanly?",
+        points: 25,
+        required: true,
+        options: [
+          ".OBJ / .FBX exported from Roblox Studio with clean rig bones",
+          ".TXT notepad file",
+          ".MP3 audio file",
+          ".EXE installer"
+        ],
+        correctOptionIndices: [0],
+        keywords: []
+      },
+      {
+        id: "q_production_habits",
+        type: "checkbox",
+        prompt: "Which of the following are essential rules when working on a Roblox Blender story team? (Select all that apply)",
+        points: 25,
+        required: true,
+        options: [
+          "Meeting agreed deadlines or communicating early on Discord",
+          "Recording clean audio without background TV/fan noise (for VAs) or following camera cues (for Actors/Writers)",
+          "Ghosting the team mid-episode without notice",
+          "Keeping raw project files organized"
+        ],
+        correctOptionIndices: [0, 1, 3],
+        keywords: []
+      },
+      {
+        id: "q_script_cue",
+        type: "short_answer",
+        prompt: "In a Blender animation script, why do we write camera cues (like [CLOSE-UP] or [PAN LEFT]) next to dialogue?",
+        points: 25,
+        required: true,
+        options: [],
+        correctOptionIndices: [],
+        keywords: ["camera", "shot", "scene", "angle", "animate", "framing", "stage", "emotion", "visual"]
+      },
+      {
+        id: "q_availability",
+        type: "multiple_choice",
+        prompt: "How often can you check Discord updates and deliver lines, scenes, or animations?",
+        points: 25,
+        required: true,
+        options: [
+          "Multiple times a week — I'm active and reliable",
+          "Once every few months",
+          "I rarely check Discord"
+        ],
+        correctOptionIndices: [0],
+        keywords: []
+      },
+      {
+        id: "q_portfolio_link",
+        type: "portfolio",
+        prompt: "Optional: Paste a link to your YouTube, Google Drive voice reel, Roblox profile, or writing sample:",
+        points: 0,
+        required: false,
+        options: [],
+        correctOptionIndices: [],
+        keywords: []
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & URL ROUTING PARAMS
+    // =========================================================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const requestedFormParam = (urlParams.get("form") || "").toLowerCase(); // stage1 | va | actor | writer | animator
+    const isAdminQuery = urlParams.get("mode") === "admin";
+
+    // Determine if opened via a direct applicant link (?form=...)
+    const validFormSlugs = ["stage1", "va", "actor", "writer", "animator"];
+    let isApplicantOnlyMode = validFormSlugs.includes(requestedFormParam) && !isAdminQuery;
+    let activeLiveFormSlug = validFormSlugs.includes(requestedFormParam) ? requestedFormParam : "stage1";
+
+    let state = {
+      title: "Roblox Blender Story — Crew & Cast Audition",
+      description: "We're producing a cinematic Roblox story animated in Blender! Complete this quick screening quiz for your role (Voice Actor, Body Actor, Script Writer, or Blender Animator). Passing candidates immediately unlock their role's Stage 2 audition form!",
+      passingThreshold: 75,
+      adminPasscode: "roblox2026",
+      questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
+      roleRouting: JSON.parse(JSON.stringify(DEFAULT_ROLE_ROUTING)),
+      submissions: [],
+      activeTab: isApplicantOnlyMode ? "form" : "builder",
+      roleFilter: "All",
+      minScoreFilter: 75,
+      failedAccordionOpen: false,
+      editingStage2Role: null,
+      // Runtime routing context for a candidate transitioning Stage 1 -> Stage 2
+      pendingTransition: null,
+      activeStage2Context: null
+    };
+
+    let routingCountdownTimer = null;
+
+    // =========================================================================
+    // 3. FIREBASE CLOUD SERVER INITIALIZATION
+    // =========================================================================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let configDocRef = null;
+    let submissionsColRef = null;
+    let saveConfigDebounce = null;
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "roblox-blender-casting-v2";
+
+    async function initCloudServer() {
+      const syncText = document.getElementById("sync-text");
+      const syncDot = document.getElementById("sync-dot");
+
+      try {
+        if (typeof __firebase_config === "undefined") {
+          throw new Error("Offline preview mode");
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) throw new Error("Auth failed");
+
+        configDocRef = doc(db, "artifacts", appId, "public", "data", "casting_config", "main");
+        submissionsColRef = collection(db, "artifacts", appId, "public", "data", "casting_submissions");
+
+        syncText.textContent = "Server Online";
+        syncDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+
+        // Listen to Form Configuration (Stage 1 + Stage 2 + Threshold + Passcode)
+        onSnapshot(configDocRef, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data.title) state.title = data.title;
+            if (data.description !== undefined) state.description = data.description;
+            if (typeof data.passingThreshold === "number") {
+              state.passingThreshold = data.passingThreshold;
+              state.minScoreFilter = data.passingThreshold;
+            }
+            if (data.adminPasscode) state.adminPasscode = data.adminPasscode;
+            if (Array.isArray(data.questions) && data.questions.length > 0) {
+              state.questions = data.questions;
+            }
+            if (data.roleRouting) {
+              state.roleRouting = { ...JSON.parse(JSON.stringify(DEFAULT_ROLE_ROUTING)), ...data.roleRouting };
+            }
+            renderAll();
+          } else {
+            // Seed initial server config on first run
+            persistConfigToServer();
+          }
+        }, (err) => {
+          console.error("Config snapshot error:", err);
+          syncText.textContent = "Sync Warning";
+        });
+
+        // Listen to All Submissions in Real Time
+        onSnapshot(submissionsColRef, (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            list.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          // Sort newest first in memory
+          list.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+          state.submissions = list;
+          renderResults();
+        }, (err) => {
+          console.error("Submissions snapshot error:", err);
+        });
+
+      } catch (e) {
+        console.warn("Running in local fallback mode:", e.message);
+        syncText.textContent = "Local Session";
+        syncDot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+        renderAll();
+      }
+    }
+
+    function persistConfigToServer() {
+      if (!db || !currentUser || !configDocRef) return;
+      clearTimeout(saveConfigDebounce);
+      saveConfigDebounce = setTimeout(async () => {
+        try {
+          await setDoc(configDocRef, {
+            title: state.title,
+            description: state.description,
+            passingThreshold: state.passingThreshold,
+            adminPasscode: state.adminPasscode,
+            questions: state.questions,
+            roleRouting: state.roleRouting,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          console.error("Failed to save config to server:", err);
+          showToast("Could not sync settings to server.", "error");
+        }
+      }, 350);
+    }
+
+    // =========================================================================
+    // 4. URL GENERATION & DIRECT SHARE LINKS
+    // =========================================================================
+    function getBasePageUrl() {
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.hash = "";
+      return url.toString();
+    }
+
+    function buildFormUrl(slug) {
+      const base = getBasePageUrl();
+      if (slug === "admin") return `${base}?mode=admin`;
+      return `${base}?form=${encodeURIComponent(slug)}`;
+    }
+
+    window.copyFormDirectLink = function(slug) {
+      const link = buildFormUrl(slug);
+      copyTextToClipboard(link, `Copied link for ${slug.toUpperCase()}!`);
+    };
+
+    window.openShareModal = function() {
+      const container = document.getElementById("share-links-container");
+      const items = [
+        {
+          slug: "stage1",
+          label: "Stage 1 — Main Auto-Graded Screening Form",
+          desc: "Everyone takes this first. Automatically grades answers and redirects passers to their chosen role's Stage 2 form.",
+          badge: "MAIN ENTRY",
+          badgeClass: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+          icon: "fa-clapperboard"
+        },
+        {
+          slug: "va",
+          label: "Voice Actor (VA) — Direct Audition Form",
+          desc: "Direct link to the Voice Actor vocal test & mic setup form (bypasses Stage 1).",
+          badge: "VOICE ACTOR",
+          badgeClass: "bg-purple-500/20 text-purple-300 border-purple-500/30",
+          icon: "fa-microphone-lines"
+        },
+        {
+          slug: "actor",
+          label: "Body / Rig Actor — Direct Audition Form",
+          desc: "Direct link to the Roblox in-game body acting & filming availability form.",
+          badge: "BODY ACTOR",
+          badgeClass: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+          icon: "fa-person-running"
+        },
+        {
+          slug: "writer",
+          label: "Script Writer — Direct Audition Form",
+          desc: "Direct link to the Script Writer scene sample & dialogue test form.",
+          badge: "WRITER",
+          badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+          icon: "fa-feather-pointed"
+        },
+        {
+          slug: "animator",
+          label: "Blender Animator — Direct Audition Form",
+          desc: "Direct link to the R6/R15 Blender rig & demo reel submission form.",
+          badge: "ANIMATOR",
+          badgeClass: "bg-orange-500/20 text-orange-300 border-orange-500/30",
+          icon: "fa-cubes"
+        },
+        {
+          slug: "admin",
+          label: "Creator Studio & Server Responses Dashboard",
+          desc: "Your private creator link to edit questions and view all submitted answers.",
+          badge: "CREATOR ONLY",
+          badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+          icon: "fa-shield-halved"
+        }
+      ];
+
+      container.innerHTML = items.map(item => {
+        const fullUrl = buildFormUrl(item.slug);
+        return `
+          <div class="p-4 rounded-xl bg-studio-bg border border-studio-border space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid ${item.icon} text-gray-300 text-xs"></i>
+                <span class="text-sm font-bold text-white">${item.label}</span>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded border ${item.badgeClass}">${item.badge}</span>
+            </div>
+            <p class="text-xs text-gray-400">${item.desc}</p>
+            <div class="flex items-center gap-2 pt-1">
+              <input type="text" readonly value="${escapeHtml(fullUrl)}" class="w-full text-xs font-mono bg-studio-panel border border-studio-border rounded-lg px-3 py-2 text-gray-300 focus:outline-none" />
+              <button type="button" onclick="copyTextToClipboard('${escapeJs(fullUrl)}', 'Copied ${escapeJs(item.badge)} link!')" class="shrink-0 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-regular fa-copy"></i> Copy
+              </button>
+              <a href="${escapeHtml(fullUrl)}" target="_blank" class="shrink-0 px-2.5 py-2 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-gray-300 text-xs font-semibold transition" title="Open in new tab">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const modal = document.getElementById("share-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeShareModal = function() {
+      const modal = document.getElementById("share-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    // =========================================================================
+    // 5. NAVIGATION, APPLICANT-ONLY LOCK & ADMIN UNLOCK
+    // =========================================================================
+    window.switchTab = function(tabName) {
+      if (isApplicantOnlyMode && tabName !== "form") {
+        openAdminModal();
+        return;
+      }
+      state.activeTab = tabName;
+
+      ["builder", "form", "results"].forEach(t => {
+        const el = document.getElementById(`view-${t}`);
+        if (el) el.classList.toggle("hidden", t !== tabName);
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle("text-sky-400", active);
+        btn.classList.toggle("border-sky-400", active);
+        btn.classList.toggle("font-semibold", active);
+        btn.classList.toggle("text-gray-400", !active);
+        btn.classList.toggle("border-transparent", !active);
+      });
+
+      if (tabName === "form") {
+        renderActiveLiveForm();
+      } else if (tabName === "results") {
+        renderResults();
+      } else {
+        renderBuilder();
+      }
+      document.getElementById("workspace-scroll").scrollTop = 0;
+    };
+
+    window.switchLiveFormTarget = function(slug) {
+      activeLiveFormSlug = slug;
+      state.activeStage2Context = null;
+      state.pendingTransition = null;
+      if (state.activeTab !== "form") {
+        switchTab("form");
+      } else {
+        renderActiveLiveForm();
+      }
+    };
+
+    window.openAdminModal = function() {
+      const m = document.getElementById("admin-unlock-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      setTimeout(() => document.getElementById("admin-passcode-input").focus(), 50);
+    };
+
+    window.closeAdminModal = function() {
+      const m = document.getElementById("admin-unlock-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    };
+
+    window.handleAdminUnlock = function(e) {
+      e.preventDefault();
+      const entered = document.getElementById("admin-passcode-input").value.trim();
+      if (entered === state.adminPasscode) {
+        isApplicantOnlyMode = false;
+        closeAdminModal();
+        applyChromeVisibility();
+        switchTab("results");
+        showToast("Admin Studio Unlocked!", "success");
+      } else {
+        showToast("Incorrect Admin Passcode.", "error");
+      }
+    };
+
+    function applyChromeVisibility() {
+      const tabs = document.getElementById("main-tabs");
+      const adminControls = document.getElementById("admin-header-controls");
+      const appBanner = document.getElementById("applicant-mode-banner");
+      const demoBar = document.getElementById("demo-fill-bar");
+      const viewResultsBtn = document.getElementById("view-results-after-submit-btn");
+
+      if (isApplicantOnlyMode) {
+        tabs.classList.add("hidden");
+        adminControls.classList.add("hidden");
+        appBanner.classList.remove("hidden");
+        if (demoBar) demoBar.classList.add("hidden");
+        if (viewResultsBtn) viewResultsBtn.classList.add("hidden");
+      } else {
+        tabs.classList.remove("hidden");
+        adminControls.classList.remove("hidden");
+        appBanner.classList.add("hidden");
+        if (demoBar) demoBar.classList.remove("hidden");
+        if (viewResultsBtn) viewResultsBtn.classList.remove("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 6. FORM BUILDER & STAGE 2 ROLE EDITOR
+    // =========================================================================
+    window.updateFormMeta = function(field, value) {
+      state[field] = value;
+      document.getElementById("nav-form-title").textContent = state.title || "Untitled Casting Form";
+      persistConfigToServer();
+    };
+
+    window.updatePassingThreshold = function(val) {
+      const num = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+      state.passingThreshold = num;
+      state.minScoreFilter = num;
+      document.getElementById("passing-threshold-input").value = num;
+      document.getElementById("score-filter-slider").value = num;
+      document.getElementById("slider-score-label").textContent = `${num}%`;
+      persistConfigToServer();
+      renderResults();
+    };
+
+    window.updateAdminPasscode = function(val) {
+      const clean = val.trim() || "roblox2026";
+      state.adminPasscode = clean;
+      document.getElementById("builder-passcode-input").value = clean;
+      persistConfigToServer();
+      showToast("Admin passcode updated on server.", "success");
+    };
+
+    window.updateRoleRoutingMode = function(role, mode) {
+      state.roleRouting[role].actionType = mode;
+      persistConfigToServer();
+      renderRoleRoutingPanel();
+    };
+
+    window.updateRoleRoutingUrl = function(role, url) {
+      state.roleRouting[role].externalUrl = url.trim();
+      persistConfigToServer();
+    };
+
+    function renderRoleRoutingPanel() {
+      const container = document.getElementById("role-routing-list");
+      container.innerHTML = ROLE_KEYS.map(role => {
+        const cfg = state.roleRouting[role] || DEFAULT_ROLE_ROUTING[role];
+        const slug = ROLE_TO_SLUG[role];
+        const isBuiltin = cfg.actionType !== "external";
+
+        return `
+          <div class="p-4 rounded-xl bg-studio-bg border border-studio-border space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-white">${escapeHtml(role)}</span>
+                <code class="text-[11px] px-2 py-0.5 rounded bg-studio-panel border border-studio-border text-sky-400">?form=${slug}</code>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="copyFormDirectLink('${slug}')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-semibold transition flex items-center gap-1">
+                  <i class="fa-regular fa-copy"></i> Copy Link
+                </button>
+                <button type="button" onclick="openStage2Editor('${escapeJs(role)}')" class="px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-[11px] font-semibold transition flex items-center gap-1">
+                  <i class="fa-solid fa-pen"></i> Edit Questions (${(cfg.stage2Form?.questions || []).length})
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+              <div class="sm:col-span-5">
+                <select onchange="updateRoleRoutingMode('${escapeJs(role)}', this.value)" class="w-full px-3 py-2 text-xs studio-input font-semibold">
+                  <option value="builtin" ${isBuiltin ? "selected" : ""}>Redirect to Built-In Stage 2 Form (?form=${slug})</option>
+                  <option value="external" ${!isBuiltin ? "selected" : ""}>Redirect to External Google Form / URL</option>
+                </select>
+              </div>
+              <div class="sm:col-span-7">
+                ${isBuiltin ? `
+                  <div class="text-xs text-gray-400 px-3 py-2 rounded-lg bg-studio-panel border border-studio-border truncate">
+                    Target: <strong class="text-gray-200">${escapeHtml(cfg.stage2Form?.title || role)}</strong>
+                  </div>
+                ` : `
+                  <input type="url" value="${escapeHtml(cfg.externalUrl || "")}" onchange="updateRoleRoutingUrl('${escapeJs(role)}', this.value)" placeholder="https://forms.gle/..." class="w-full px-3 py-2 text-xs studio-input font-mono" />
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Stage 2 Modal Editor
+    window.openStage2Editor = function(role) {
+      state.editingStage2Role = role;
+      const cfg = state.roleRouting[role];
+      document.getElementById("s2-modal-heading").textContent = `Edit Stage 2 Form — ${role}`;
+      document.getElementById("s2-edit-title").value = cfg.stage2Form.title || "";
+      document.getElementById("s2-edit-instructions").value = cfg.stage2Form.instructions || "";
+      renderStage2EditorQuestions();
+
+      const modal = document.getElementById("stage2-editor-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeStage2Editor = function() {
+      state.editingStage2Role = null;
+      const modal = document.getElementById("stage2-editor-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    function renderStage2EditorQuestions() {
+      const role = state.editingStage2Role;
+      if (!role) return;
+      const qs = state.roleRouting[role].stage2Form.questions;
+      const list = document.getElementById("s2-edit-questions-list");
+
+      list.innerHTML = qs.map((q, idx) => `
+        <div class="p-3.5 rounded-xl bg-studio-bg border border-studio-border space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-purple-400">Question ${idx + 1}</span>
+            <div class="flex items-center gap-2">
+              <select onchange="updateS2QuestionType(${idx}, this.value)" class="px-2 py-1 text-xs studio-input">
+                <option value="short_answer" ${q.type === "short_answer" ? "selected" : ""}>Short Answer</option>
+                <option value="paragraph" ${q.type === "paragraph" ? "selected" : ""}>Paragraph / Link</option>
+                <option value="multiple_choice" ${q.type === "multiple_choice" ? "selected" : ""}>Multiple Choice</option>
+              </select>
+              <button type="button" onclick="removeS2Question(${idx})" class="text-rose-400 hover:text-rose-300 px-2 py-1 text-xs">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+          <textarea rows="2" onchange="updateS2QuestionPrompt(${idx}, this.value)" class="w-full px-3 py-2 text-xs studio-input">${escapeHtml(q.prompt)}</textarea>
+          ${q.type === "multiple_choice" ? `
+            <div class="space-y-1.5 pl-2 border-l-2 border-purple-500/40">
+              <p class="text-[11px] text-gray-400">Options (one per line):</p>
+              <textarea rows="3" onchange="updateS2QuestionOptions(${idx}, this.value)" class="w-full px-2.5 py-1.5 text-xs studio-input">${escapeHtml((q.options || []).join("\n"))}</textarea>
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    window.addStage2Question = function() {
+      const role = state.editingStage2Role;
+      if (!role) return;
+      state.roleRouting[role].stage2Form.questions.push({
+        id: "s2_" + Date.now(),
+        type: "short_answer",
+        prompt: "New role-specific question:",
+        required: true,
+        options: ["Option A", "Option B"]
+      });
+      renderStage2EditorQuestions();
+    };
+
+    window.removeS2Question = function(idx) {
+      const role = state.editingStage2Role;
+      if (!role) return;
+      state.roleRouting[role].stage2Form.questions.splice(idx, 1);
+      renderStage2EditorQuestions();
+    };
+
+    window.updateS2QuestionType = function(idx, val) {
+      const role = state.editingStage2Role;
+      const q = state.roleRouting[role].stage2Form.questions[idx];
+      q.type = val;
+      if (val === "multiple_choice" && (!q.options || q.options.length === 0)) {
+        q.options = ["Yes", "No"];
+      }
+      renderStage2EditorQuestions();
+    };
+
+    window.updateS2QuestionPrompt = function(idx, val) {
+      const role = state.editingStage2Role;
+      state.roleRouting[role].stage2Form.questions[idx].prompt = val;
+    };
+
+    window.updateS2QuestionOptions = function(idx, val) {
+      const role = state.editingStage2Role;
+      state.roleRouting[role].stage2Form.questions[idx].options = val.split("\n").map(s => s.trim()).filter(Boolean);
+    };
+
+    window.saveStage2Editor = function() {
+      const role = state.editingStage2Role;
+      if (!role) return;
+      state.roleRouting[role].stage2Form.title = document.getElementById("s2-edit-title").value.trim() || `${role} Audition`;
+      state.roleRouting[role].stage2Form.instructions = document.getElementById("s2-edit-instructions").value;
+      persistConfigToServer();
+      renderRoleRoutingPanel();
+      closeStage2Editor();
+      showToast(`Saved ${role} Stage 2 form to server!`, "success");
+    };
+
+    // Stage 1 Question Builder CRUD
+    window.addQuestion = function(type) {
+      const newQ = {
+        id: "q_" + Date.now(),
+        type,
+        prompt: type === "portfolio"
+          ? "Paste a link to your demo reel, portfolio, or Roblox profile:"
+          : "Enter your screening question here:",
+        points: type === "portfolio" ? 0 : 25,
+        required: type !== "portfolio",
+        options: (type === "multiple_choice" || type === "checkbox") ? ["Correct Answer Option", "Distractor Option B"] : [],
+        correctOptionIndices: (type === "multiple_choice" || type === "checkbox") ? [0] : [],
+        keywords: type === "short_answer" ? ["blender", "roblox"] : []
+      };
+      state.questions.push(newQ);
+      persistConfigToServer();
+      renderBuilder();
+    };
+
+    window.deleteQuestion = function(idx) {
+      state.questions.splice(idx, 1);
+      persistConfigToServer();
+      renderBuilder();
+    };
+
+    window.updateQuestionField = function(idx, field, value) {
+      state.questions[idx][field] = value;
+      persistConfigToServer();
+      updateTotalPointsBadge();
+    };
+
+    window.toggleCorrectOption = function(qIdx, optIdx) {
+      const q = state.questions[qIdx];
+      if (q.type === "multiple_choice") {
+        q.correctOptionIndices = [optIdx];
+      } else {
+        const pos = q.correctOptionIndices.indexOf(optIdx);
+        if (pos >= 0) q.correctOptionIndices.splice(pos, 1);
+        else q.correctOptionIndices.push(optIdx);
+      }
+      persistConfigToServer();
+      renderBuilder();
+    };
+
+    window.updateOptionText = function(qIdx, optIdx, text) {
+      state.questions[qIdx].options[optIdx] = text;
+      persistConfigToServer();
+    };
+
+    window.addOption = function(qIdx) {
+      state.questions[qIdx].options.push(`Option ${state.questions[qIdx].options.length + 1}`);
+      persistConfigToServer();
+      renderBuilder();
+    };
+
+    window.removeOption = function(qIdx, optIdx) {
+      const q = state.questions[qIdx];
+      if (q.options.length <= 1) return;
+      q.options.splice(optIdx, 1);
+      q.correctOptionIndices = q.correctOptionIndices
+        .filter(i => i !== optIdx)
+        .map(i => (i > optIdx ? i - 1 : i));
+      persistConfigToServer();
+      renderBuilder();
+    };
+
+    window.updateKeywords = function(qIdx, rawText) {
+      state.questions[qIdx].keywords = rawText.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      persistConfigToServer();
+    };
+
+    function updateTotalPointsBadge() {
+      const total = state.questions.reduce((acc, q) => acc + (Number(q.points) || 0), 0);
+      document.getElementById("builder-total-points").textContent = `Stage 1 Points: ${total} pts`;
+    }
+
+    function renderBuilder() {
+      document.getElementById("builder-title-input").value = state.title;
+      document.getElementById("builder-desc-input").value = state.description;
+      document.getElementById("passing-threshold-input").value = state.passingThreshold;
+      document.getElementById("builder-passcode-input").value = state.adminPasscode;
+      document.getElementById("nav-form-title").textContent = state.title;
+
+      updateTotalPointsBadge();
+      renderRoleRoutingPanel();
+
+      const container = document.getElementById("builder-questions-list");
+      container.innerHTML = state.questions.map((q, qIdx) => {
+        const isChoice = q.type === "multiple_choice" || q.type === "checkbox";
+        return `
+          <div class="studio-card p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="flex-1 min-w-[220px]">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="text-xs font-bold text-sky-400">Q${qIdx + 1}</span>
+                  <span class="text-[11px] uppercase font-semibold px-2 py-0.5 rounded bg-studio-bg border border-studio-border text-gray-400">${q.type.replace("_", " ")}</span>
+                </div>
+                <input type="text" value="${escapeHtml(q.prompt)}" oninput="updateQuestionField(${qIdx}, 'prompt', this.value)" class="w-full px-3 py-2 text-sm font-semibold studio-input" />
+              </div>
+
+              <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 bg-studio-bg border border-studio-border rounded-lg px-2.5 py-1.5">
+                  <span class="text-[11px] text-gray-400">Pts:</span>
+                  <input type="number" min="0" max="100" value="${q.points}" onchange="updateQuestionField(${qIdx}, 'points', Number(this.value))" class="w-12 text-xs font-bold text-emerald-400 bg-transparent focus:outline-none" />
+                </div>
+                <button type="button" onclick="deleteQuestion(${qIdx})" class="p-2 rounded-lg text-gray-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Delete question">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+
+            ${isChoice ? `
+              <div class="space-y-2">
+                <p class="text-[11px] font-semibold text-gray-400">Answer Key (Green check = Correct Answer):</p>
+                ${q.options.map((opt, optIdx) => {
+                  const isCorrect = q.correctOptionIndices.includes(optIdx);
+                  return `
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="toggleCorrectOption(${qIdx}, ${optIdx})" class="w-7 h-7 rounded-lg flex items-center justify-center border transition shrink-0 ${isCorrect ? "bg-emerald-500/20 border-emerald-500 text-emerald-400" : "bg-studio-bg border-studio-border text-gray-500 hover:text-gray-300"}" title="Toggle correct answer">
+                        <i class="fa-solid fa-check text-xs"></i>
+                      </button>
+                      <input type="text" value="${escapeHtml(opt)}" oninput="updateOptionText(${qIdx}, ${optIdx}, this.value)" class="flex-1 px-3 py-1.5 text-xs studio-input ${isCorrect ? "border-emerald-500/50" : ""}" />
+                      <button type="button" onclick="removeOption(${qIdx}, ${optIdx})" class="text-gray-500 hover:text-rose-400 px-1.5 text-xs">
+                        <i class="fa-solid fa-xmark"></i>
+                      </button>
+                    </div>
+                  `;
+                }).join("")}
+                <button type="button" onclick="addOption(${qIdx})" class="text-xs font-semibold text-sky-400 hover:underline pt-1 inline-flex items-center gap-1">
+                  <i class="fa-solid fa-plus text-[10px]"></i> Add Option
+                </button>
+              </div>
+            ` : ""}
+
+            ${q.type === "short_answer" ? `
+              <div class="bg-studio-bg border border-studio-border rounded-xl p-3">
+                <label class="block text-[11px] font-bold text-emerald-400 mb-1">Auto-Grade Keywords (comma-separated — if applicant includes any keyword, they earn full points):</label>
+                <input type="text" value="${escapeHtml((q.keywords || []).join(", "))}" onchange="updateKeywords(${qIdx}, this.value)" placeholder="e.g. camera, shot, framing, angle" class="w-full px-3 py-1.5 text-xs studio-input font-mono" />
+              </div>
+            ` : ""}
+
+            ${q.type === "portfolio" ? `
+              <p class="text-xs text-amber-400/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
+                <i class="fa-solid fa-circle-info mr-1"></i> Portfolio links are saved on the server for you to click & review, and do not penalize the candidate's quiz score.
+              </p>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.resetToDefaultTemplate = function() {
+      showConfirmModal(
+        "Reset Form Template?",
+        "This will restore the default Roblox Blender Stage 1 questions and Stage 2 role forms on the server.",
+        () => {
+          state.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+          state.roleRouting = JSON.parse(JSON.stringify(DEFAULT_ROLE_ROUTING));
+          state.passingThreshold = 75;
+          persistConfigToServer();
+          renderBuilder();
+          showToast("Restored default casting template.", "success");
+        }
+      );
+    };
+
+    // =========================================================================
+    // 7. LIVE APPLICANT FORM RENDERING (STAGE 1 & DIRECT STAGE 2)
+    // =========================================================================
+    function renderActiveLiveForm() {
+      // Hide sub-views first
+      document.getElementById("routing-transition-screen").classList.add("hidden");
+      document.getElementById("applicant-success-screen").classList.add("hidden");
+
+      const switcher = document.getElementById("quick-form-switcher");
+      if (switcher) switcher.value = activeLiveFormSlug;
+
+      // If opened directly to a Stage 2 Role link (?form=va, ?form=actor, ?form=writer, ?form=animator)
+      if (SLUG_TO_ROLE[activeLiveFormSlug]) {
+        const directRole = SLUG_TO_ROLE[activeLiveFormSlug];
+        document.getElementById("live-applicant-form").classList.add("hidden");
+        const demoBar = document.getElementById("demo-fill-bar");
+        if (demoBar) demoBar.classList.add("hidden");
+
+        openStage2Form({
+          role: directRole,
+          isDirectEntry: true,
+          discord: "",
+          roblox: "",
+          stage1SubmissionId: null,
+          stage1ScorePercent: null
+        });
+        return;
+      }
+
+      // Otherwise render Stage 1 Main Screening Form
+      document.getElementById("stage2-role-form").classList.add("hidden");
+      document.getElementById("live-applicant-form").classList.remove("hidden");
+      if (!isApplicantOnlyMode) {
+        const demoBar = document.getElementById("demo-fill-bar");
+        if (demoBar) demoBar.classList.remove("hidden");
+      }
+
+      document.getElementById("live-form-title").textContent = state.title;
+      document.getElementById("live-form-desc").textContent = state.description;
+      const totalPts = state.questions.reduce((acc, q) => acc + (Number(q.points) || 0), 0);
+      document.getElementById("live-form-points-info").textContent = `Auto-Graded • ${totalPts} Total Points`;
+
+      const qContainer = document.getElementById("live-questions-container");
+      qContainer.innerHTML = state.questions.map((q, idx) => {
+        let inputHtml = "";
+        if (q.type === "multiple_choice") {
+          inputHtml = `<div class="space-y-2">` + q.options.map((opt, oIdx) => `
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-studio-bg border border-studio-border hover:border-sky-500/50 cursor-pointer transition">
+              <input type="radio" name="q_${q.id}" value="${oIdx}" ${q.required ? "required" : ""} class="accent-sky-500 w-4 h-4" />
+              <span class="text-sm text-gray-200">${escapeHtml(opt)}</span>
+            </label>
+          `).join("") + `</div>`;
+        } else if (q.type === "checkbox") {
+          inputHtml = `<div class="space-y-2">` + q.options.map((opt, oIdx) => `
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-studio-bg border border-studio-border hover:border-sky-500/50 cursor-pointer transition">
+              <input type="checkbox" name="q_${q.id}" value="${oIdx}" class="accent-sky-500 w-4 h-4 rounded" />
+              <span class="text-sm text-gray-200">${escapeHtml(opt)}</span>
+            </label>
+          `).join("") + `</div>`;
+        } else {
+          inputHtml = `
+            <input type="text" name="q_${q.id}" ${q.required ? "required" : ""} placeholder="${q.type === "portfolio" ? "https://youtube.com/... or https://drive.google.com/..." : "Type your answer..."}" class="w-full px-3.5 py-2.5 text-sm studio-input" />
+          `;
+        }
+
+        return `
+          <div class="studio-card p-6 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <label class="text-sm sm:text-base font-bold text-white leading-snug">
+                <span class="text-sky-400 mr-1">${idx + 2}.</span> ${escapeHtml(q.prompt)}
+                ${q.required ? `<span class="text-rose-400 ml-1">*</span>` : ""}
+              </label>
+              ${q.points > 0 ? `<span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded bg-studio-bg border border-studio-border text-gray-400">${q.points} pts</span>` : ""}
+            </div>
+            ${inputHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Demo Auto-Filler for Creator Testing
+    window.quickFillDemo = function(shouldPass, targetRole = "Voice Actor (VA)") {
+      const sampleNames = {
+        "Voice Actor (VA)": { discord: "VocalBlox#4410", roblox: "VoxStudioRBX" },
+        "Body / Rig Actor": { discord: "MocapNinja#1029", roblox: "RigActorPro" },
+        "Script Writer": { discord: "LoreCraft#8821", roblox: "ScriptedTale" },
+        "Blender Animator": { discord: "KeyFrameKing#3302", roblox: "CyclesRenderRBX" }
+      };
+      const identity = shouldPass ? sampleNames[targetRole] : { discord: "RandomTroller#0000", roblox: "NoobGuest99" };
+
+      document.getElementById("app-discord").value = identity.discord;
+      document.getElementById("app-roblox").value = identity.roblox;
+
+      const roleRadios = document.querySelectorAll('input[name="applicantRole"]');
+      roleRadios.forEach(r => {
+        r.checked = r.value === targetRole;
+      });
+
+      state.questions.forEach(q => {
+        if (q.type === "multiple_choice") {
+          const radios = document.querySelectorAll(`input[name="q_${q.id}"]`);
+          const targetIdx = shouldPass
+            ? (q.correctOptionIndices[0] ?? 0)
+            : (q.options.findIndex((_, idx) => !q.correctOptionIndices.includes(idx)));
+          radios.forEach((r, idx) => {
+            r.checked = idx === (targetIdx >= 0 ? targetIdx : 0);
+          });
+        } else if (q.type === "checkbox") {
+          const boxes = document.querySelectorAll(`input[name="q_${q.id}"]`);
+          boxes.forEach((b, idx) => {
+            b.checked = shouldPass ? q.correctOptionIndices.includes(idx) : !q.correctOptionIndices.includes(idx);
+          });
+        } else if (q.type === "short_answer") {
+          const inp = document.querySelector(`input[name="q_${q.id}"]`);
+          if (inp) {
+            inp.value = shouldPass
+              ? `We use ${q.keywords.slice(0, 3).join(", ")} cues so the animator knows exact framing.`
+              : "idk just record it";
+          }
+        } else if (q.type === "portfolio") {
+          const inp = document.querySelector(`input[name="q_${q.id}"]`);
+          if (inp) inp.value = shouldPass ? "https://youtube.com/@BloxBlenderDemo" : "";
+        }
+      });
+
+      showToast(shouldPass ? `Filled passing ${targetRole} test! Click Submit.` : "Filled failing test!", "info");
+    };
+
+    // =========================================================================
+    // 8. STAGE 1 GRADING, CLOUD SAVE & ROLE REDIRECTION
+    // =========================================================================
+    window.handleApplicantSubmit = async function(e) {
+      e.preventDefault();
+      const discord = document.getElementById("app-discord").value.trim();
+      const roblox = document.getElementById("app-roblox").value.trim();
+      const roleRadio = document.querySelector('input[name="applicantRole"]:checked');
+      const role = roleRadio ? roleRadio.value : "Voice Actor (VA)";
+
+      let earnedPoints = 0;
+      let totalPoints = 0;
+      let portfolioUrl = "";
+      const stage1Answers = [];
+
+      state.questions.forEach(q => {
+        const pts = Number(q.points) || 0;
+        totalPoints += pts;
+        let isCorrect = false;
+        let answerDisplay = "";
+
+        if (q.type === "multiple_choice") {
+          const checked = document.querySelector(`input[name="q_${q.id}"]:checked`);
+          const chosenIdx = checked ? Number(checked.value) : -1;
+          answerDisplay = chosenIdx >= 0 ? q.options[chosenIdx] : "(No selection)";
+          isCorrect = q.correctOptionIndices.includes(chosenIdx);
+          if (isCorrect) earnedPoints += pts;
+        } else if (q.type === "checkbox") {
+          const checkedBoxes = Array.from(document.querySelectorAll(`input[name="q_${q.id}"]:checked`)).map(el => Number(el.value));
+          answerDisplay = checkedBoxes.map(i => q.options[i]).join(", ") || "(None)";
+          const expected = [...q.correctOptionIndices].sort().join(",");
+          const actual = [...checkedBoxes].sort().join(",");
+          isCorrect = expected === actual && expected.length > 0;
+          if (isCorrect) earnedPoints += pts;
+        } else if (q.type === "short_answer") {
+          const inp = document.querySelector(`input[name="q_${q.id}"]`);
+          const val = inp ? inp.value.trim() : "";
+          answerDisplay = val;
+          const lower = val.toLowerCase();
+          isCorrect = (q.keywords || []).some(kw => lower.includes(kw.toLowerCase()));
+          if (isCorrect) earnedPoints += pts;
+        } else if (q.type === "portfolio") {
+          const inp = document.querySelector(`input[name="q_${q.id}"]`);
+          portfolioUrl = inp ? inp.value.trim() : "";
+          answerDisplay = portfolioUrl || "(None provided)";
+          isCorrect = true;
+        }
+
+        stage1Answers.push({
+          prompt: q.prompt,
+          answer: answerDisplay,
+          correct: isCorrect,
+          points: pts
+        });
+      });
+
+      const scorePercent = totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 100;
+      const passed = scorePercent >= state.passingThreshold;
+
+      const submissionPayload = {
+        discord,
+        roblox,
+        role,
+        entryType: "stage1",
+        earnedPoints,
+        totalPoints,
+        scorePercent,
+        passed,
+        portfolioUrl,
+        stage1Answers,
+        stage2Answers: [],
+        stage2Completed: false,
+        submittedAt: Date.now()
+      };
+
+      let savedDocId = "local_" + Date.now();
+      if (db && currentUser && submissionsColRef) {
+        try {
+          const docRef = await addDoc(submissionsColRef, submissionPayload);
+          savedDocId = docRef.id;
+        } catch (err) {
+          console.error("Error saving submission to server:", err);
+          showToast("Warning: Saved locally (server unreachable).", "error");
+        }
+      } else {
+        state.submissions.unshift({ id: savedDocId, ...submissionPayload });
+        renderResults();
+      }
+
+      document.getElementById("live-applicant-form").classList.add("hidden");
+      const demoBar = document.getElementById("demo-fill-bar");
+      if (demoBar) demoBar.classList.add("hidden");
+
+      if (passed) {
+        triggerPostPassRoleRouting({
+          submissionId: savedDocId,
+          discord,
+          roblox,
+          role,
+          scorePercent,
+          earnedPoints,
+          totalPoints
+        });
+      } else {
+        showFinalReceipt({
+          passed: false,
+          discord,
+          roblox,
+          role,
+          scorePercent,
+          earnedPoints,
+          totalPoints,
+          stage2Completed: false
+        });
+      }
+    };
+
+    function triggerPostPassRoleRouting(ctx) {
+      const routeCfg = state.roleRouting[ctx.role] || DEFAULT_ROLE_ROUTING[ctx.role];
+      state.pendingTransition = { ...ctx, routeCfg };
+
+      const screen = document.getElementById("routing-transition-screen");
+      screen.classList.remove("hidden");
+
+      document.getElementById("routing-score-pill").textContent = `Passed Stage 1 (${ctx.scorePercent}% — ${ctx.earnedPoints}/${ctx.totalPoints} pts)`;
+      document.getElementById("routing-headline").textContent = `Awesome! Routing you to the ${ctx.role} Audition Form...`;
+
+      let secondsLeft = 2;
+      document.getElementById("routing-countdown").textContent = secondsLeft;
+      const bar = document.getElementById("routing-progress-bar");
+      bar.style.width = "10%";
+      setTimeout(() => { bar.style.width = "100%"; }, 50);
+
+      clearInterval(routingCountdownTimer);
+      routingCountdownTimer = setInterval(() => {
+        secondsLeft -= 1;
+        if (secondsLeft <= 0) {
+          clearInterval(routingCountdownTimer);
+          executeImmediateRoute();
+        } else {
+          document.getElementById("routing-countdown").textContent = secondsLeft;
+        }
+      }, 1000);
+    }
+
+    window.executeImmediateRoute = function() {
+      clearInterval(routingCountdownTimer);
+      const pending = state.pendingTransition;
+      if (!pending) return;
+
+      document.getElementById("routing-transition-screen").classList.add("hidden");
+
+      if (pending.routeCfg.actionType === "external" && pending.routeCfg.externalUrl) {
+        window.open(pending.routeCfg.externalUrl, "_blank");
+        showFinalReceipt({
+          passed: true,
+          discord: pending.discord,
+          roblox: pending.roblox,
+          role: pending.role,
+          scorePercent: pending.scorePercent,
+          earnedPoints: pending.earnedPoints,
+          totalPoints: pending.totalPoints,
+          stage2Completed: false,
+          externalOpened: pending.routeCfg.externalUrl
+        });
+        return;
+      }
+
+      openStage2Form({
+        role: pending.role,
+        isDirectEntry: false,
+        discord: pending.discord,
+        roblox: pending.roblox,
+        stage1SubmissionId: pending.submissionId,
+        stage1ScorePercent: pending.scorePercent
+      });
+    };
+
+    // =========================================================================
+    // 9. STAGE 2 ROLE FORM (BOTH POST-PASS & DIRECT LINK ENTRY)
+    // =========================================================================
+    function openStage2Form(ctx) {
+      state.activeStage2Context = ctx;
+      const cfg = state.roleRouting[ctx.role] || DEFAULT_ROLE_ROUTING[ctx.role];
+      const s2 = cfg.stage2Form;
+
+      const formEl = document.getElementById("stage2-role-form");
+      formEl.classList.remove("hidden");
+
+      document.getElementById("stage2-role-badge").innerHTML = `<i class="fa-solid fa-star"></i> ${escapeHtml(ctx.role)} Audition`;
+      document.getElementById("stage2-form-title").textContent = s2.title;
+      document.getElementById("stage2-form-instructions").textContent = s2.instructions;
+
+      const badge = document.getElementById("stage2-applicant-badge");
+      const directCard = document.getElementById("stage2-direct-identity-card");
+      const skipBtn = document.getElementById("stage2-skip-btn");
+
+      if (ctx.isDirectEntry) {
+        badge.textContent = "Direct Role Audition Link";
+        directCard.classList.remove("hidden");
+        document.getElementById("s2-direct-discord").required = true;
+        document.getElementById("s2-direct-roblox").required = true;
+        skipBtn.classList.add("hidden");
+      } else {
+        badge.textContent = `Stage 1 Passed (${ctx.stage1ScorePercent}%) • ${ctx.discord}`;
+        directCard.classList.add("hidden");
+        document.getElementById("s2-direct-discord").required = false;
+        document.getElementById("s2-direct-roblox").required = false;
+        skipBtn.classList.remove("hidden");
+      }
+
+      const container = document.getElementById("stage2-questions-container");
+      container.innerHTML = (s2.questions || []).map((q, idx) => {
+        let fieldHtml = "";
+        if (q.type === "multiple_choice") {
+          fieldHtml = `<div class="space-y-2">` + (q.options || []).map(opt => `
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-studio-bg border border-studio-border hover:border-purple-500/50 cursor-pointer transition">
+              <input type="radio" name="s2_${q.id}" value="${escapeHtml(opt)}" ${q.required ? "required" : ""} class="accent-purple-500 w-4 h-4" />
+              <span class="text-sm text-gray-200">${escapeHtml(opt)}</span>
+            </label>
+          `).join("") + `</div>`;
+        } else if (q.type === "paragraph") {
+          fieldHtml = `
+            <textarea name="s2_${q.id}" rows="4" ${q.required ? "required" : ""} placeholder="Write your response or paste audition links here..." class="w-full px-3.5 py-2.5 text-sm studio-input"></textarea>
+          `;
+        } else {
+          fieldHtml = `
+            <input type="text" name="s2_${q.id}" ${q.required ? "required" : ""} placeholder="Type your answer..." class="w-full px-3.5 py-2.5 text-sm studio-input" />
+          `;
+        }
+
+        return `
+          <div class="studio-card p-6 space-y-3">
+            <label class="block text-sm font-bold text-white whitespace-pre-line leading-relaxed">
+              <span class="text-purple-400 mr-1">${idx + 1}.</span> ${escapeHtml(q.prompt)}
+              ${q.required ? `<span class="text-rose-400 ml-1">*</span>` : ""}
+            </label>
+            ${fieldHtml}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("workspace-scroll").scrollTop = 0;
+    }
+
+    window.handleStage2Submit = async function(e) {
+      e.preventDefault();
+      const ctx = state.activeStage2Context;
+      if (!ctx) return;
+
+      const cfg = state.roleRouting[ctx.role] || DEFAULT_ROLE_ROUTING[ctx.role];
+      const s2Questions = cfg.stage2Form.questions || [];
+
+      const stage2Answers = s2Questions.map(q => {
+        let ans = "";
+        if (q.type === "multiple_choice") {
+          const checked = document.querySelector(`input[name="s2_${q.id}"]:checked`);
+          ans = checked ? checked.value : "(No selection)";
+        } else {
+          const el = document.querySelector(`[name="s2_${q.id}"]`);
+          ans = el ? el.value.trim() : "";
+        }
+        return { prompt: q.prompt, answer: ans };
+      });
+
+      if (ctx.isDirectEntry) {
+        const discord = document.getElementById("s2-direct-discord").value.trim();
+        const roblox = document.getElementById("s2-direct-roblox").value.trim();
+
+        const payload = {
+          discord,
+          roblox,
+          role: ctx.role,
+          entryType: "direct_stage2",
+          earnedPoints: 0,
+          totalPoints: 0,
+          scorePercent: 100,
+          passed: true,
+          portfolioUrl: "",
+          stage1Answers: [],
+          stage2Answers,
+          stage2Completed: true,
+          submittedAt: Date.now()
+        };
+
+        if (db && currentUser && submissionsColRef) {
+          try {
+            await addDoc(submissionsColRef, payload);
+          } catch (err) {
+            console.error("Failed saving direct Stage 2:", err);
+          }
+        } else {
+          state.submissions.unshift({ id: "local_" + Date.now(), ...payload });
+          renderResults();
+        }
+
+        document.getElementById("stage2-role-form").classList.add("hidden");
+        showFinalReceipt({
+          passed: true,
+          discord,
+          roblox,
+          role: ctx.role,
+          scorePercent: null,
+          stage2Completed: true,
+          isDirectEntry: true
+        });
+      } else {
+        // Update existing Stage 1 submission with Stage 2 answers on server
+        if (db && currentUser && ctx.stage1SubmissionId && !ctx.stage1SubmissionId.startsWith("local_")) {
+          try {
+            const subRef = doc(db, "artifacts", appId, "public", "data", "casting_submissions", ctx.stage1SubmissionId);
+            await updateDoc(subRef, {
+              stage2Answers,
+              stage2Completed: true,
+              stage2SubmittedAt: Date.now()
+            });
+          } catch (err) {
+            console.error("Failed updating Stage 2 answers:", err);
+          }
+        } else {
+          const localItem = state.submissions.find(s => s.id === ctx.stage1SubmissionId);
+          if (localItem) {
+            localItem.stage2Answers = stage2Answers;
+            localItem.stage2Completed = true;
+          }
+          renderResults();
+        }
+
+        document.getElementById("stage2-role-form").classList.add("hidden");
+        showFinalReceipt({
+          passed: true,
+          discord: ctx.discord,
+          roblox: ctx.roblox,
+          role: ctx.role,
+          scorePercent: ctx.stage1ScorePercent,
+          stage2Completed: true
+        });
+      }
+    };
+
+    window.skipStage2ToReceipt = function() {
+      const ctx = state.activeStage2Context;
+      document.getElementById("stage2-role-form").classList.add("hidden");
+      showFinalReceipt({
+        passed: true,
+        discord: ctx?.discord || "Applicant",
+        roblox: ctx?.roblox || "",
+        role: ctx?.role || "Crew",
+        scorePercent: ctx?.stage1ScorePercent ?? 100,
+        stage2Completed: false
+      });
+    };
+
+    function showFinalReceipt(info) {
+      const screen = document.getElementById("applicant-success-screen");
+      screen.classList.remove("hidden");
+
+      const iconWrap = document.getElementById("receipt-icon-wrap");
+      const titleEl = document.getElementById("receipt-title");
+      const subEl = document.getElementById("receipt-subtitle");
+      const box = document.getElementById("applicant-score-receipt");
+
+      if (info.passed) {
+        iconWrap.className = "w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4 text-3xl";
+        iconWrap.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+        titleEl.textContent = info.stage2Completed ? "Full Audition Sent to Server!" : "Stage 1 Passed & Recorded!";
+        subEl.textContent = `Thank you, ${info.discord}! Your ${info.role} application is now live in the creator's server dashboard.`;
+      } else {
+        iconWrap.className = "w-16 h-16 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center mx-auto mb-4 text-3xl";
+        iconWrap.innerHTML = `<i class="fa-solid fa-clipboard-check"></i>`;
+        titleEl.textContent = "Screening Complete";
+        subEl.textContent = `Thanks for applying, ${info.discord}. Your score (${info.scorePercent}%) did not meet the ${state.passingThreshold}% threshold for Stage 2.`;
+      }
+
+      box.innerHTML = `
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between"><span class="text-gray-400">Discord:</span> <strong class="text-white font-mono">${escapeHtml(info.discord)}</strong></div>
+          <div class="flex justify-between"><span class="text-gray-400">Role:</span> <strong class="text-sky-400">${escapeHtml(info.role)}</strong></div>
+          ${info.scorePercent !== null && info.scorePercent !== undefined ? `
+            <div class="flex justify-between"><span class="text-gray-400">Stage 1 Score:</span> <strong class="${info.passed ? "text-emerald-400" : "text-rose-400"}">${info.scorePercent}%</strong></div>
+          ` : ""}
+          <div class="flex justify-between"><span class="text-gray-400">Stage 2 Role Form:</span> <strong class="${info.stage2Completed ? "text-purple-400" : "text-gray-400"}">${info.stage2Completed ? "Completed ✓" : "Not Submitted"}</strong></div>
+        </div>
+      `;
+    }
+
+    window.resetApplicantForm = function() {
+      document.getElementById("live-applicant-form").reset();
+      document.getElementById("stage2-role-form").reset();
+      state.activeStage2Context = null;
+      state.pendingTransition = null;
+      renderActiveLiveForm();
+    };
+
+    // =========================================================================
+    // 10. SERVER RESPONSES & QUALIFIED APPLICANTS DASHBOARD
+    // =========================================================================
+    window.setRoleFilter = function(role) {
+      state.roleFilter = role;
+      document.querySelectorAll(".role-pill").forEach(btn => {
+        const active = btn.dataset.role === role;
+        btn.className = active
+          ? "role-pill px-3 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white transition"
+          : "role-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-studio-card text-gray-300 hover:bg-studio-hover transition";
+      });
+      renderResults();
+    };
+
+    window.updateScoreSlider = function(val) {
+      state.minScoreFilter = Number(val);
+      document.getElementById("slider-score-label").textContent = `${val}%`;
+      renderResults();
+    };
+
+    window.toggleFailedAccordion = function() {
+      state.failedAccordionOpen = !state.failedAccordionOpen;
+      const panel = document.getElementById("failed-applicants-panel");
+      const icon = document.getElementById("failed-accordion-icon");
+      panel.classList.toggle("hidden", !state.failedAccordionOpen);
+      icon.style.transform = state.failedAccordionOpen ? "rotate(90deg)" : "rotate(0deg)";
+    };
+
+    window.deleteSingleSubmission = function(id) {
+      showConfirmModal("Delete Response?", "Remove this applicant's submission from the server permanently?", async () => {
+        if (db && currentUser && !id.startsWith("local_")) {
+          try {
+            await deleteDoc(doc(db, "artifacts", appId, "public", "data", "casting_submissions", id));
+            showToast("Response deleted from server.", "success");
+          } catch (err) {
+            showToast("Failed to delete response.", "error");
+          }
+        } else {
+          state.submissions = state.submissions.filter(s => s.id !== id);
+          renderResults();
+        }
+      });
+    };
+
+    window.confirmClearSubmissions = function() {
+      showConfirmModal("Clear All Server Responses?", "This will permanently delete all applicant responses from the database.", async () => {
+        if (db && currentUser && submissionsColRef) {
+          try {
+            const snap = await getDocs(submissionsColRef);
+            const promises = [];
+            snap.forEach(d => promises.push(deleteDoc(d.ref)));
+            await Promise.all(promises);
+            showToast("All server responses cleared.", "success");
+          } catch (err) {
+            showToast("Error clearing server responses.", "error");
+          }
+        } else {
+          state.submissions = [];
+          renderResults();
+        }
+      });
+    };
+
+    function renderResults() {
+      const all = state.submissions;
+      const roleFiltered = state.roleFilter === "All"
+        ? all
+        : all.filter(s => s.role === state.roleFilter);
+
+      const passedList = roleFiltered.filter(s => s.entryType === "direct_stage2" || s.scorePercent >= state.minScoreFilter);
+      const failedList = roleFiltered.filter(s => s.entryType !== "direct_stage2" && s.scorePercent < state.minScoreFilter);
+
+      document.getElementById("stat-total").textContent = all.length;
+      document.getElementById("stat-passed").textContent = all.filter(s => s.entryType === "direct_stage2" || s.scorePercent >= state.minScoreFilter).length;
+      document.getElementById("stat-failed").textContent = all.filter(s => s.entryType !== "direct_stage2" && s.scorePercent < state.minScoreFilter).length;
+      document.getElementById("stat-threshold").textContent = `${state.passingThreshold}%`;
+      document.getElementById("qualified-count-badge").textContent = passedList.length;
+      document.getElementById("passed-list-count").textContent = passedList.length;
+      document.getElementById("failed-list-count").textContent = failedList.length;
+
+      const passedContainer = document.getElementById("passed-applicants-list");
+      if (passedList.length === 0) {
+        passedContainer.innerHTML = `
+          <div class="studio-card p-8 text-center text-gray-400 text-sm">
+            <i class="fa-solid fa-inbox text-2xl text-gray-600 mb-2 block"></i>
+            No qualified applicants match this filter yet. Share your form links to start receiving auditions!
+          </div>
+        `;
+      } else {
+        passedContainer.innerHTML = passedList.map(s => renderApplicantCard(s, true)).join("");
+      }
+
+      const failedContainer = document.getElementById("failed-applicants-panel");
+      if (failedList.length === 0) {
+        failedContainer.innerHTML = `<p class="text-xs text-gray-500 text-center py-2">No filtered-out submissions.</p>`;
+      } else {
+        failedContainer.innerHTML = failedList.map(s => renderApplicantCard(s, false)).join("");
+      }
+    }
+
+    function renderApplicantCard(s, isQualified) {
+      const dateStr = s.submittedAt ? new Date(s.submittedAt).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "Just now";
+      const isDirect = s.entryType === "direct_stage2";
+
+      const stage2Block = (s.stage2Answers && s.stage2Answers.length > 0) ? `
+        <div class="mt-3 pt-3 border-t border-studio-border space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-purple-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-star"></i> Stage 2 Role Audition Answers (${escapeHtml(s.role)})
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            ${s.stage2Answers.map(a => `
+              <div class="p-2.5 rounded-lg bg-studio-bg border border-studio-border text-xs">
+                <div class="text-gray-400 font-semibold mb-1">${escapeHtml(a.prompt)}</div>
+                <div class="text-gray-100 whitespace-pre-line break-words">${linkifyText(escapeHtml(a.answer || "(Empty)"))}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      const stage1DetailsBlock = (s.stage1Answers && s.stage1Answers.length > 0) ? `
+        <details class="mt-3 pt-2 border-t border-studio-border/60">
+          <summary class="text-[11px] font-semibold text-gray-400 hover:text-gray-200 cursor-pointer select-none">
+            View Stage 1 Screening Breakdown (${s.earnedPoints}/${s.totalPoints} pts)
+          </summary>
+          <div class="mt-2 space-y-1.5">
+            ${s.stage1Answers.map(a => `
+              <div class="text-xs p-2 rounded bg-studio-bg/80 border border-studio-border flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-gray-400">${escapeHtml(a.prompt)}</span>
+                  <div class="text-gray-200 font-medium mt-0.5">${escapeHtml(a.answer)}</div>
+                </div>
+                <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded ${a.correct ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}">
+                  ${a.correct ? "PASS" : "MISS"}
+                </span>
+              </div>
+            `).join("")}
+          </div>
+        </details>
+      ` : "";
+
+      return `
+        <div class="studio-card p-5 ${isQualified ? "border-l-4 border-l-emerald-500" : "opacity-75"}">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-base font-bold text-white font-mono">${escapeHtml(s.discord)}</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">${escapeHtml(s.role)}</span>
+                ${isDirect
+                  ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-bold">Direct Role Link</span>`
+                  : `<span class="text-[11px] px-2 py-0.5 rounded-full ${isQualified ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30" : "bg-rose-500/20 text-rose-300 border-rose-500/30"} border font-bold">Stage 1: ${s.scorePercent}%</span>`
+                }
+                ${s.stage2Completed ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-semibold">Stage 2 Complete ✓</span>` : ""}
+              </div>
+              <div class="text-xs text-gray-400 flex flex-wrap items-center gap-3">
+                <span><i class="fa-solid fa-cube text-gray-500 mr-1"></i> Roblox: <strong class="text-gray-200">${escapeHtml(s.roblox || "N/A")}</strong></span>
+                <span><i class="fa-regular fa-clock text-gray-500 mr-1"></i> ${dateStr}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              ${s.portfolioUrl ? `
+                <a href="${escapeHtml(s.portfolioUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> Portfolio
+                </a>
+              ` : ""}
+              <button type="button" onclick="copyTextToClipboard('${escapeJs(s.discord)}', 'Copied Discord: ${escapeJs(s.discord)}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                <i class="fa-brands fa-discord"></i> Copy Discord
+              </button>
+              <button type="button" onclick="deleteSingleSubmission('${escapeJs(s.id)}')" class="p-1.5 rounded-lg text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Delete submission">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          ${stage2Block}
+          ${stage1DetailsBlock}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. CSV / JSON EXPORTS & UTILITIES
+    // =========================================================================
+    window.exportPassedCSV = function() {
+      const qualified = state.submissions.filter(s => s.entryType === "direct_stage2" || s.scorePercent >= state.minScoreFilter);
+      if (qualified.length === 0) {
+        showToast("No qualified applicants to export.", "error");
+        return;
+      }
+      const headers = ["Discord", "Roblox", "Role", "EntryType", "Stage1Score%", "Stage2Completed", "Portfolio", "Stage2Summary"];
+      const rows = qualified.map(s => [
+        s.discord,
+        s.roblox,
+        s.role,
+        s.entryType || "stage1",
+        s.scorePercent,
+        s.stage2Completed ? "Yes" : "No",
+        s.portfolioUrl || "",
+        (s.stage2Answers || []).map(a => `${a.prompt}: ${a.answer}`).join(" | ")
+      ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+
+      downloadBlob([headers.join(","), ...rows].join("\n"), "qualified_roblox_crew.csv", "text/csv");
+    };
+
+    window.exportPassedJSON = function() {
+      const qualified = state.submissions.filter(s => s.entryType === "direct_stage2" || s.scorePercent >= state.minScoreFilter);
+      downloadBlob(JSON.stringify(qualified, null, 2), "qualified_roblox_crew.json", "application/json");
+    };
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.copyTextToClipboard = function(text, successMsg = "Copied!") {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg, "success");
+      } catch (err) {
+        showToast("Unable to copy automatically.", "error");
+      }
+      document.body.removeChild(ta);
+    };
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        success: "bg-emerald-950/95 border-emerald-500/50 text-emerald-200",
+        error: "bg-rose-950/95 border-rose-500/50 text-rose-200",
+        info: "bg-studio-panel/95 border-sky-500/50 text-sky-200"
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${type === "success" ? "fa-circle-check text-emerald-400" : type === "error" ? "fa-circle-exclamation text-rose-400" : "fa-circle-info text-sky-400"}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function showConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById("confirm-modal");
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      const okBtn = document.getElementById("confirm-ok-btn");
+      const cancelBtn = document.getElementById("confirm-cancel-btn");
+
+      const cleanup = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      };
+
+      okBtn.onclick = () => { cleanup(); onConfirm(); };
+      cancelBtn.onclick = cleanup;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeJs(str) {
+      return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function linkifyText(escapedStr) {
+      return escapedStr.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline hover:text-sky-300">$1</a>');
+    }
+
+    function renderAll() {
+      renderBuilder();
+      renderActiveLiveForm();
+      renderResults();
+    }
+
+    // Boot App
+    applyChromeVisibility();
+    switchTab(state.activeTab);
+    initCloudServer();
+  </script>
+</body>
+</html>
