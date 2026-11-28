@@ -1,33 +1,29 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BloxStudio Casting — Cloud Crew & Talent Portal</title>
+  <title>BloxStudio Casting — 2-Stage Screening &amp; Auditions</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
+            sans: ["Inter", "system-ui", "-apple-system", "sans-serif"]
           },
           colors: {
             studio: {
-              bg: '#121316',
-              panel: '#1b1d23',
-              card: '#22252d',
-              border: '#2f333f',
-              hover: '#2a2e38',
-              accent: '#00a2ff',
-              purple: '#7c3aed',
-              blender: '#ea7600'
+              bg: "#121316",
+              panel: "#1b1d23",
+              card: "#23262f",
+              hover: "#2b2f3a",
+              border: "#323643",
+              accent: "#00a2ff"
             }
           }
         }
@@ -35,1766 +31,1425 @@
     };
   </script>
   <style>
-    html, body {
-      height: 100%;
-      overflow: hidden;
+    body {
       background-color: #121316;
-      color: #e4e6eb;
-      -webkit-font-smoothing: antialiased;
-    }
-    .studio-card {
-      background: #1b1d23;
-      border: 1px solid #2f333f;
-      border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .studio-card:focus-within {
-      border-color: #00a2ff;
-    }
-    .studio-header-card {
-      background: #1b1d23;
-      border: 1px solid #2f333f;
-      border-top: 6px solid #00a2ff;
-      border-radius: 12px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      color: #f3f4f6;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
     }
     .studio-input {
-      background: #121316;
-      border: 1px solid #2f333f;
+      background-color: #121316;
+      border: 1px solid #323643;
+      border-radius: 0.65rem;
       color: #f3f4f6;
-      border-radius: 8px;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .studio-input:focus {
       outline: none;
       border-color: #00a2ff;
       box-shadow: 0 0 0 2px rgba(0, 162, 255, 0.2);
     }
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: #121316; }
-    ::-webkit-scrollbar-thumb { background: #353945; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #00a2ff; }
   </style>
 </head>
-<body class="h-screen w-screen flex flex-col overflow-hidden bg-studio-bg text-gray-100">
+<body class="min-h-screen bg-studio-bg text-gray-100 flex flex-col">
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Confirmation Modal -->
-  <div id="confirm-modal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
-    <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-md w-full p-6 shadow-2xl">
-      <div class="flex items-center gap-3 mb-3">
-        <div class="w-10 h-10 rounded-full bg-amber-500/15 text-amber-400 flex items-center justify-center border border-amber-500/30">
-          <i class="fa-solid fa-triangle-exclamation"></i>
+  <!-- Top Navigation Bar -->
+  <header class="h-14 bg-studio-panel border-b border-studio-border px-4 flex items-center justify-between shrink-0 z-30">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/20 shrink-0">
+        <i class="fa-solid fa-clapperboard"></i>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 id="top-portal-title" class="text-sm sm:text-base font-bold text-white truncate">BloxStudio Casting</h1>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-400 border border-sky-500/30">CREW &amp; TALENT</span>
         </div>
-        <h3 id="confirm-title" class="text-lg font-bold text-white">Confirm Action</h3>
-      </div>
-      <p id="confirm-message" class="text-sm text-gray-300 mb-6">Are you sure you want to proceed?</p>
-      <div class="flex justify-end gap-3">
-        <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-300 hover:bg-studio-hover transition">Cancel</button>
-        <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-sky-600 hover:bg-sky-500 transition">Confirm</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Share Links Modal -->
-  <div id="share-modal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
-    <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-studio-border shrink-0">
-        <div class="flex items-center gap-3">
-          <span class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center"><i class="fa-solid fa-link"></i></span>
-          <div>
-            <h3 class="text-lg font-bold text-white">Direct Form Share Links</h3>
-            <p class="text-xs text-gray-400">Send applicants to Stage 1 Screening or directly to a Role Audition</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeShareModal()" class="text-gray-400 hover:text-white p-2 rounded-lg"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <div id="share-links-container" class="p-6 overflow-y-auto space-y-3 flex-1"></div>
-      <div class="px-6 py-3.5 border-t border-studio-border bg-studio-bg/60 rounded-b-2xl flex items-center justify-between shrink-0">
-        <span class="text-[11px] text-gray-400"><i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1"></i> Syncs with your cloud server</span>
-        <button type="button" onclick="closeShareModal()" class="px-4 py-2 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-white text-xs font-semibold transition">Done</button>
+        <p class="text-[11px] text-gray-400 truncate hidden sm:block">2-Stage Screening, Role Auditions &amp; Manual Link Point Review</p>
       </div>
     </div>
-  </div>
 
-  <!-- Supabase Connection & SQL Setup Modal -->
-  <div id="supabase-modal" class="fixed inset-0 bg-black/75 z-[60] hidden items-center justify-center p-4" onclick="if (event.target === this) closeSupabaseModal()">
-    <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-studio-border shrink-0">
-        <div class="flex items-center gap-3">
-          <span class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
-            <i class="fa-solid fa-bolt"></i>
-          </span>
-          <div>
-            <h3 class="text-base font-bold text-white">Supabase Server Connection</h3>
-            <p class="text-xs text-gray-400">Connect your Supabase project to store submissions & form config in the cloud</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeSupabaseModal()" class="text-gray-400 hover:text-white p-2 rounded-lg"><i class="fa-solid fa-xmark"></i></button>
-      </div>
+    <div id="admin-header-actions" class="flex items-center gap-2 shrink-0">
+      <button type="button" onclick="openShareModal()" class="px-3 py-1.5 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-semibold text-gray-200 flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-share-nodes text-sky-400"></i>
+        <span class="hidden sm:inline">Share Links</span>
+      </button>
 
-      <div class="p-6 overflow-y-auto space-y-5 flex-1">
-        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-studio-bg border border-studio-border">
-          <div class="flex items-center gap-2 text-xs">
-            <span id="sb-modal-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-            <span id="sb-modal-status-text" class="font-semibold text-gray-200">Local / Fallback Storage</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="testSupabaseConnection()" id="sb-test-btn" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5">
-              <i class="fa-solid fa-plug"></i> Test Connection
-            </button>
-            <button type="button" onclick="disconnectSupabase()" class="px-3 py-1.5 rounded-lg bg-studio-card hover:bg-rose-500/20 border border-studio-border hover:border-rose-500/40 text-gray-300 hover:text-rose-300 text-xs font-semibold transition">
-              Clear / Local Only
-            </button>
-          </div>
-        </div>
-
-        <div class="space-y-4">
-          <div>
-            <label for="sb-url-input" class="block text-xs font-bold uppercase text-gray-400 mb-1">Supabase Project URL</label>
-            <input id="sb-url-input" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full px-3.5 py-2 text-xs font-mono studio-input" />
-          </div>
-          <div>
-            <label for="sb-key-input" class="block text-xs font-bold uppercase text-gray-400 mb-1">Supabase Anon / Public Key</label>
-            <input id="sb-key-input" type="password" placeholder="eyJhbGciOi..." class="w-full px-3.5 py-2 text-xs font-mono studio-input" />
-          </div>
-          <div>
-            <label for="sb-table-input" class="block text-xs font-bold uppercase text-gray-400 mb-1">Submissions Table Name</label>
-            <input id="sb-table-input" type="text" value="casting_submissions" placeholder="casting_submissions" class="w-full px-3.5 py-2 text-xs font-mono studio-input" />
-          </div>
-        </div>
-
-        <div class="pt-3 border-t border-studio-border space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label class="text-xs font-bold uppercase text-emerald-400 flex items-center gap-1.5">
-              <i class="fa-solid fa-code"></i> SQL Setup (Table + RLS Policies)
-            </label>
-            <button type="button" onclick="copySupabaseSql()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold transition flex items-center gap-1">
-              <i class="fa-regular fa-copy"></i> Copy SQL
-            </button>
-          </div>
-          <pre id="sb-sql-snippet" class="p-3.5 rounded-xl bg-studio-bg border border-studio-border text-[11px] font-mono text-gray-200 overflow-x-auto leading-relaxed select-all"></pre>
-        </div>
-      </div>
-
-      <div class="px-6 py-3.5 border-t border-studio-border bg-studio-bg/60 rounded-b-2xl flex items-center justify-end gap-2 shrink-0">
-        <button type="button" onclick="closeSupabaseModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white">Cancel</button>
-        <button type="button" onclick="saveSupabaseSettings()" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5">
-          <i class="fa-solid fa-floppy-disk"></i> Save & Connect
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- FIXED TOP BAR -->
-  <header class="bg-studio-panel border-b border-studio-border shrink-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 pt-3">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 via-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-md">
-            <i class="fa-solid fa-clapperboard text-base"></i>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 id="nav-form-title" class="font-bold text-white text-sm sm:text-base leading-tight truncate max-w-[210px] sm:max-w-md">
-                Roblox Blender Story — Crew & Cast Audition
-              </h1>
-            </div>
-            <p class="text-[11px] text-gray-400 hidden sm:block">Cloud-Synced Auto-Graded Casting & Role Routing System</p>
-          </div>
-        </div>
-
-        <div id="admin-header-controls" class="flex items-center gap-2 relative z-40">
-          <button id="open-supabase-btn" type="button" onclick="window.openSupabaseModal && window.openSupabaseModal()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer pointer-events-auto">
-            <i class="fa-solid fa-database"></i>
-            <span>Supabase</span>
-          </button>
-          <button type="button" onclick="openShareModal()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5 cursor-pointer pointer-events-auto">
-            <i class="fa-solid fa-share-nodes"></i>
-            <span>Share Links</span>
-          </button>
-        </div>
-      </div>
-
-      <nav id="main-tabs" class="flex items-center justify-center gap-2 sm:gap-6 -mb-px">
-        <button type="button" data-tab="builder" onclick="switchTab('builder')" class="tab-btn relative px-3.5 py-2 text-xs sm:text-sm font-semibold text-sky-400 border-b-[3px] border-sky-400 transition flex items-center gap-2">
-          <i class="fa-solid fa-sliders text-xs"></i>
-          <span>Form Builder & Routing</span>
-        </button>
-        <button type="button" data-tab="form" onclick="switchTab('form')" class="tab-btn relative px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-400 hover:text-white border-b-[3px] border-transparent transition flex items-center gap-2">
-          <i class="fa-solid fa-file-signature text-xs"></i>
-          <span>Live Applicant Form</span>
-        </button>
-        <button type="button" data-tab="results" onclick="switchTab('results')" class="tab-btn relative px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-400 hover:text-white border-b-[3px] border-transparent transition flex items-center gap-2">
-          <i class="fa-solid fa-database text-xs"></i>
-          <span>Server Responses</span>
-          <span id="qualified-count-badge" class="ml-1 px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
-          <span id="pending-review-count-badge" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">0 review</span>
-        </button>
-      </nav>
+      <button type="button" id="supabase-header-btn" onclick="openSupabaseModal()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs font-semibold text-emerald-300 flex items-center gap-1.5 transition">
+        <span id="sb-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span>Supabase</span>
+      </button>
     </div>
   </header>
 
-  <!-- SCROLLABLE WORKSPACE -->
-  <main id="workspace-scroll" class="flex-1 overflow-y-auto px-4 py-6">
-    <div class="max-w-3xl mx-auto pb-12">
+  <!-- Sub-Navigation Tabs -->
+  <nav id="admin-subnav" class="bg-studio-panel/80 border-b border-studio-border px-4 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto">
+      <button type="button" id="nav-tab-builder" onclick="switchTab('builder')" class="px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-sky-400 text-sky-400 flex items-center gap-2 transition whitespace-nowrap">
+        <i class="fa-solid fa-sliders"></i>
+        <span>Form Builder &amp; Routing</span>
+      </button>
+      <button type="button" id="nav-tab-live" onclick="switchTab('live')" class="px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center gap-2 transition whitespace-nowrap">
+        <i class="fa-solid fa-file-signature"></i>
+        <span>Live Applicant Form</span>
+      </button>
+      <button type="button" id="nav-tab-results" onclick="switchTab('results')" class="px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center gap-2 transition whitespace-nowrap">
+        <i class="fa-solid fa-inbox"></i>
+        <span>Submissions &amp; Grading</span>
+        <span id="sub-count-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-studio-card text-sky-400 border border-studio-border">0</span>
+        <span id="pending-links-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">0 review</span>
+      </button>
+    </div>
+  </nav>
 
-      <!-- TAB 1: FORM BUILDER & ROLES -->
-      <section id="view-builder" class="space-y-5">
-        <div class="studio-card p-4 sm:p-5 bg-gradient-to-r from-studio-panel via-studio-panel to-sky-950/30">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30 text-[11px] font-bold uppercase tracking-wide">Builder & Routing</span>
-                <span id="builder-total-points" class="text-xs font-semibold text-gray-300">Stage 1 Points: 0 pts</span>
-              </div>
-              <p class="text-xs text-gray-400 mt-1.5">Add or delete roles, open any role to edit its Stage 2 form just like Stage 1, and hold link points until manually reviewed.</p>
-            </div>
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
 
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-              <div class="bg-studio-bg border border-studio-border rounded-xl px-3 py-2">
-                <label for="passing-threshold-input" class="block text-[10px] font-bold text-gray-400 uppercase">Pass Score %</label>
-                <div class="flex items-center gap-1 mt-0.5">
-                  <input id="passing-threshold-input" type="number" min="0" max="100" value="75" onchange="updatePassingThreshold(this.value)" class="w-14 font-bold text-sky-400 text-sm bg-transparent border-b border-studio-border focus:outline-none focus:border-sky-400" />
-                  <span class="text-xs font-bold text-gray-500">%</span>
-                </div>
-              </div>
-
-              <button type="button" onclick="resetToDefaultTemplate()" class="px-3 py-2.5 rounded-xl bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-semibold text-gray-300 transition" title="Reset template">
-                <i class="fa-solid fa-rotate-left"></i>
-              </button>
-            </div>
+    <!-- =======================================================================
+         TAB 1: FORM BUILDER & ROUTING
+    ======================================================================== -->
+    <section id="view-builder" class="space-y-6">
+      <!-- Portal Settings Card -->
+      <div class="rounded-2xl bg-studio-panel border border-studio-border border-t-4 border-t-sky-500 p-5 sm:p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-semibold text-gray-400 mb-1.5">Portal Title</label>
+            <input id="builder-title" type="text" class="w-full px-3.5 py-2.5 text-base font-bold studio-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 mb-1.5">Stage 1 Pass Score (%)</label>
+            <input id="builder-pass-score" type="number" min="0" max="100" class="w-full px-3.5 py-2.5 text-base font-bold text-sky-400 studio-input text-center" />
           </div>
         </div>
-
-        <!-- Stage 1 Title & Description -->
-        <div class="studio-header-card p-6">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-400">
-              <i class="fa-solid fa-cube"></i>
-              <span>Stage 1 — General Screening Quiz</span>
-            </div>
-            <button type="button" onclick="copyFormDirectLink('stage1')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-semibold transition flex items-center gap-1.5">
-              <i class="fa-regular fa-copy"></i> Copy Stage 1 Link
-            </button>
-          </div>
-          <input id="builder-title-input" type="text" value="Roblox Blender Story — Crew & Cast Audition" oninput="updateFormMeta('title', this.value)" placeholder="Form Title" class="w-full text-xl sm:text-2xl font-bold text-white studio-input px-3.5 py-2 mb-3" />
-          <textarea id="builder-desc-input" rows="2" oninput="updateFormMeta('description', this.value)" placeholder="Story synopsis, server rules, or audition details..." class="w-full text-sm text-gray-300 studio-input px-3.5 py-2 resize-none"></textarea>
+        <div>
+          <label class="block text-xs font-semibold text-gray-400 mb-1.5">Portal Description</label>
+          <textarea id="builder-desc" rows="2" class="w-full px-3.5 py-2 text-sm text-gray-200 studio-input resize-none"></textarea>
         </div>
+      </div>
 
-        <!-- Roles Management & Inline Stage 2 Editor -->
-        <div class="studio-card p-5 sm:p-6 border-l-4 border-l-purple-500 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-studio-border">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="w-7 h-7 rounded-lg bg-purple-500/15 text-purple-400 border border-purple-500/30 flex items-center justify-center text-xs">
-                  <i class="fa-solid fa-users-gear"></i>
-                </span>
-                <h3 class="text-base font-bold text-white">Roles & Stage 2 Form Editor</h3>
-              </div>
-              <p class="text-xs text-gray-400 mt-1">Add or delete roles, and click <strong>Open & Edit</strong> on any role to edit its Stage 2 form directly below just like Stage 1.</p>
-            </div>
-
-            <div class="flex items-center gap-2 shrink-0">
-              <input id="new-role-name-input" type="text" placeholder="New role name..." onkeydown="if (event.key === 'Enter') { event.preventDefault(); addNewRole(); }" class="px-3 py-1.5 text-xs studio-input w-40 sm:w-48" />
-              <button type="button" onclick="addNewRole()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition flex items-center gap-1.5">
-                <i class="fa-solid fa-plus"></i>
-                <span>Add Role</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="role-routing-list" class="space-y-3"></div>
-          <div id="inline-role-editor-panel" class="hidden pt-2"></div>
-        </div>
-
-        <!-- Stage 1 Questions -->
-        <div class="flex items-center justify-between pt-1">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-gray-400">Stage 1 Questions</h3>
-          <span class="text-xs text-gray-500">Link Review holds points at 0 until graded</span>
-        </div>
-
-        <div id="builder-questions-list" class="space-y-4"></div>
-
-        <!-- Add Stage 1 Question Toolbar -->
-        <div class="studio-card p-4 flex flex-wrap items-center justify-between gap-3 border-dashed border-2 border-studio-border">
-          <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-300">
-            <i class="fa-solid fa-circle-plus text-sky-400 text-base"></i>
-            <span>Add Stage 1 Question:</span>
+      <!-- Casting Roles & Stage 2 Audition Forms -->
+      <div class="rounded-2xl bg-studio-panel border border-studio-border p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-masks-theater text-sky-400"></i>
+              <span>Casting Roles &amp; Stage 2 Audition Forms</span>
+            </h2>
+            <p class="text-xs text-gray-400 mt-0.5">Add roles, customize Stage 2 instructions, or copy/open standalone <code class="text-sky-400">?role=&lt;slug&gt;</code> links.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="addQuestion('multiple_choice')" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold transition flex items-center gap-1.5">
-              <i class="fa-regular fa-circle-dot"></i> Multiple Choice
+            <button type="button" onclick="copyMainFormLink()" class="px-3 py-1.5 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-semibold text-sky-400 transition flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> Copy Main Form Link
             </button>
-            <button type="button" onclick="addQuestion('checkbox')" class="px-3 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-xs font-semibold transition flex items-center gap-1.5">
-              <i class="fa-regular fa-square-check"></i> Checkboxes
-            </button>
-            <button type="button" onclick="addQuestion('short_answer')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition flex items-center gap-1.5">
-              <i class="fa-solid fa-font"></i> Short Answer
-            </button>
-            <button type="button" onclick="addQuestion('link_review')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition flex items-center gap-1.5">
-              <i class="fa-solid fa-link"></i> Link Review (Manual Pts)
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: LIVE APPLICANT FORM -->
-      <section id="view-form" class="hidden space-y-5">
-        <div id="routing-transition-screen" class="hidden studio-header-card p-8 text-center border-t-emerald-500">
-          <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4 text-3xl">
-            <i class="fa-solid fa-circle-check"></i>
-          </div>
-          <span id="routing-score-pill" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-extrabold mb-3">
-            Passed Screening!
-          </span>
-          <h2 id="routing-headline" class="text-2xl font-bold text-white mb-2">
-            Routing you to your Role Audition Form...
-          </h2>
-          <p id="routing-subtext" class="text-sm text-gray-400 max-w-md mx-auto mb-5">
-            Redirecting in <span id="routing-countdown" class="font-bold text-sky-400">2</span> seconds...
-          </p>
-          <button type="button" onclick="executeImmediateRoute()" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-lg transition inline-flex items-center gap-2">
-            <span>Continue to Role Form Now</span>
-            <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </div>
-
-        <form id="stage2-role-form" onsubmit="handleStage2Submit(event)" class="hidden space-y-4">
-          <div class="studio-header-card p-6 border-t-purple-500">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span id="stage2-role-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-bold">
-                <i class="fa-solid fa-star"></i> Role Audition
-              </span>
-              <span id="stage2-applicant-badge" class="text-xs font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
-                Stage 1 Verified
-              </span>
-            </div>
-            <h2 id="stage2-form-title" class="text-2xl font-bold text-white mb-2">Role Audition Form</h2>
-            <p id="stage2-form-instructions" class="text-sm text-gray-300 whitespace-pre-line leading-relaxed"></p>
-          </div>
-
-          <div id="stage2-direct-identity-card" class="hidden studio-card p-6 space-y-4 border-l-4 border-l-sky-500">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-id-card text-sky-400"></i>
-              <span>Your Creator Details</span>
-            </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Discord Username <span class="text-rose-400">*</span></label>
-                <input id="s2-direct-discord" type="text" placeholder="e.g. voiceactor#0001" class="w-full px-3.5 py-2.5 text-sm studio-input" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Roblox Username <span class="text-rose-400">*</span></label>
-                <input id="s2-direct-roblox" type="text" placeholder="e.g. RobloxCreator" class="w-full px-3.5 py-2.5 text-sm studio-input" />
-              </div>
-            </div>
-          </div>
-
-          <div id="stage2-questions-container" class="space-y-4"></div>
-
-          <div class="flex items-center justify-between pt-2 pb-6">
-            <button type="submit" class="px-7 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm shadow-lg transition flex items-center gap-2">
-              <span>Submit Role Audition</span>
-              <i class="fa-solid fa-cloud-arrow-up"></i>
-            </button>
-            <button id="stage2-skip-btn" type="button" onclick="skipStage2ToReceipt()" class="text-xs font-semibold text-gray-400 hover:text-white px-3 py-2">
-              Skip Stage 2
-            </button>
-          </div>
-        </form>
-
-        <div id="applicant-success-screen" class="hidden studio-header-card p-8 text-center">
-          <div id="receipt-icon-wrap" class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4 text-3xl">
-            <i class="fa-solid fa-circle-check"></i>
-          </div>
-          <h2 id="receipt-title" class="text-2xl font-bold text-white mb-2">Application Saved!</h2>
-          <p id="receipt-subtitle" class="text-sm text-gray-400 max-w-md mx-auto mb-6"></p>
-          <div id="applicant-score-receipt" class="max-w-md mx-auto bg-studio-bg border border-studio-border rounded-xl p-4 mb-6 text-left"></div>
-          <div class="flex flex-wrap items-center justify-center gap-3">
-            <button type="button" onclick="resetApplicantForm()" class="px-5 py-2.5 rounded-lg border border-studio-border bg-studio-card hover:bg-studio-hover text-gray-200 text-sm font-semibold transition">
-              Submit Another Response
-            </button>
-            <button type="button" id="view-results-after-submit-btn" onclick="switchTab('results')" class="px-5 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold transition flex items-center gap-2">
-              <span>View Server Responses</span>
-              <i class="fa-solid fa-arrow-right"></i>
+            <a href="?role=stage1" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-semibold text-gray-200 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-up-right-from-square text-sky-400"></i> Open Main Form
+            </a>
+            <input id="add-role-name" type="text" placeholder="e.g. Thumbnail Designer" onkeydown="if (event.key === 'Enter') { event.preventDefault(); addCastingRole(); }" class="px-3 py-1.5 text-xs studio-input w-44 sm:w-56" />
+            <button type="button" onclick="addCastingRole()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Add Role
             </button>
           </div>
         </div>
 
-        <form id="live-applicant-form" onsubmit="handleApplicantSubmit(event)" class="space-y-4">
-          <div class="studio-header-card p-6">
-            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-400 mb-2">
-              <i class="fa-solid fa-clapperboard"></i>
-              <span>Stage 1 — Official Casting & Crew Screening</span>
-            </div>
-            <h2 id="live-form-title" class="text-2xl sm:text-3xl font-bold text-white mb-2">Roblox Blender Story — Crew & Cast Audition</h2>
-            <p id="live-form-desc" class="text-sm text-gray-300 whitespace-pre-line leading-relaxed"></p>
-            <div class="mt-4 pt-3 border-t border-studio-border flex items-center justify-between text-xs text-rose-400 font-medium">
-              <span>* Required question</span>
-              <span id="live-form-points-info" class="text-gray-400"></span>
-            </div>
-          </div>
+        <div id="builder-roles-list" class="space-y-3"></div>
+      </div>
 
-          <div class="studio-card p-6 space-y-5">
-            <h3 class="text-base font-bold text-white flex items-center gap-2">
-              <span class="w-6 h-6 rounded-md bg-sky-500/20 text-sky-400 border border-sky-500/30 text-xs flex items-center justify-center font-bold">1</span>
-              Creator Identity & Desired Role
-            </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Discord Username <span class="text-rose-400">*</span></label>
-                <input id="app-discord" type="text" required placeholder="e.g. bloxanimator or User#1234" class="w-full px-3.5 py-2.5 text-sm studio-input" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Roblox Username <span class="text-rose-400">*</span></label>
-                <input id="app-roblox" type="text" required placeholder="e.g. Builderman" class="w-full px-3.5 py-2.5 text-sm studio-input" />
-              </div>
+      <!-- Stage 1 Screening Questions -->
+      <div class="rounded-2xl bg-studio-panel border border-studio-border p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-sky-400"></i>
+              <span>Stage 1 Screening Questions</span>
+            </h2>
+            <p class="text-xs text-gray-400 mt-0.5">Multiple-choice &amp; keyword questions auto-grade; Link questions stay at 0 credited points until manually reviewed.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="addStage1Question('multiple_choice')" class="px-3 py-1.5 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-semibold text-gray-200 transition">
+              + Multiple Choice
+            </button>
+            <button type="button" onclick="addStage1Question('short_answer')" class="px-3 py-1.5 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-semibold text-gray-200 transition">
+              + Keyword Text
+            </button>
+            <button type="button" onclick="addStage1Question('link_review')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-semibold text-amber-300 transition">
+              + Manual Review Link
+            </button>
+          </div>
+        </div>
+
+        <div id="builder-questions-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: LIVE APPLICANT FORM (STAGE 1 -> LOCKED STAGE 2)
+    ======================================================================== -->
+    <section id="view-live" class="hidden space-y-5 max-w-3xl mx-auto">
+      <div class="rounded-2xl bg-studio-panel border border-studio-border px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-gray-400 font-semibold">Route:</span>
+          <select id="live-route-select" onchange="handleLiveRouteSelect(this.value)" class="px-2.5 py-1.5 text-xs studio-input text-sky-400 font-semibold"></select>
+        </div>
+        <span id="live-stage-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">
+          Stage 1 Screening
+        </span>
+      </div>
+
+      <!-- Stage 1 Form -->
+      <form id="live-stage1-form" onsubmit="submitStage1Form(event)" class="space-y-4">
+        <div class="rounded-2xl bg-studio-panel border border-studio-border border-t-4 border-t-sky-500 p-5 sm:p-6">
+          <h2 id="live-title-display" class="text-xl sm:text-2xl font-bold text-white">BloxStudio Casting</h2>
+          <p id="live-desc-display" class="text-sm text-gray-300 mt-2 whitespace-pre-line"></p>
+        </div>
+
+        <div class="rounded-2xl bg-studio-panel border border-studio-border p-5 sm:p-6 space-y-4">
+          <h3 class="text-sm font-bold text-white">Applicant Details</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1">Discord Username <span class="text-rose-400">*</span></label>
+              <input id="live-discord" type="text" required placeholder="e.g. voice_alex" class="w-full px-3.5 py-2 text-sm studio-input" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-300 mb-2">Role Applying For <span class="text-rose-400">*</span></label>
-              <div id="live-role-radios" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1">Roblox Username <span class="text-rose-400">*</span></label>
+              <input id="live-roblox" type="text" required placeholder="e.g. AlexBlox" class="w-full px-3.5 py-2 text-sm studio-input" />
             </div>
           </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Role Applying For <span class="text-rose-400">*</span></label>
+            <select id="live-role-choice" required class="w-full px-3.5 py-2 text-sm studio-input"></select>
+          </div>
+        </div>
 
-          <div id="live-questions-container" class="space-y-4"></div>
+        <div id="live-stage1-questions" class="space-y-4"></div>
 
-          <div class="flex items-center justify-between pt-2 pb-6">
-            <button type="submit" class="px-7 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-lg transition flex items-center gap-2">
-              <span>Submit Stage 1</span>
-              <i class="fa-solid fa-paper-plane"></i>
+        <div class="flex items-center justify-between pt-2">
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold shadow-lg shadow-sky-600/20 transition">
+            Submit Stage 1
+          </button>
+          <button type="button" onclick="resetLiveForm()" class="px-3.5 py-2 text-xs font-semibold text-gray-400 hover:text-white transition">
+            Clear Form
+          </button>
+        </div>
+      </form>
+
+      <!-- Stage 2 Locked / Unlocked Container -->
+      <div id="live-stage2-wrapper" class="hidden space-y-4">
+        <div id="live-stage2-locked" class="rounded-2xl bg-studio-panel border border-studio-border border-t-4 border-t-amber-500 p-6 flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <div class="space-y-1">
+            <h3 id="live-stage2-lock-title" class="text-base font-bold text-white">Stage 2 Locked</h3>
+            <p id="live-stage2-lock-msg" class="text-xs sm:text-sm text-gray-300"></p>
+          </div>
+        </div>
+
+        <form id="live-stage2-form" onsubmit="submitStage2Form(event)" class="hidden space-y-4">
+          <div class="rounded-2xl bg-studio-panel border border-studio-border border-t-4 border-t-emerald-500 p-5 sm:p-6 space-y-2">
+            <span id="live-stage2-role-tag" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"></span>
+            <p id="live-stage2-instructions" class="text-sm text-gray-200 whitespace-pre-line"></p>
+          </div>
+
+          <div id="live-stage2-questions" class="space-y-4"></div>
+
+          <div class="flex items-center justify-between pt-2">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg shadow-emerald-600/20 transition">
+              Submit Stage 2 Audition
             </button>
-            <button type="button" onclick="resetApplicantForm()" class="text-xs font-semibold text-gray-400 hover:text-white px-3 py-2">
-              Clear Form
+            <button type="button" onclick="resetLiveForm()" class="px-3.5 py-2 text-xs font-semibold text-gray-400 hover:text-white transition">
+              Start Over
             </button>
           </div>
         </form>
-      </section>
+      </div>
 
-      <!-- TAB 3: SERVER RESPONSES & MANUAL LINK POINT GRADING -->
-      <section id="view-results" class="hidden space-y-5">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="studio-card p-4">
-            <p class="text-xs font-semibold text-gray-400">Submissions</p>
-            <p id="stat-total" class="text-2xl font-extrabold text-white mt-1">0</p>
-          </div>
-          <div class="studio-card p-4 border-l-4 border-l-emerald-500">
-            <p class="text-xs font-semibold text-emerald-400">Qualified / Direct</p>
-            <p id="stat-passed" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
-          </div>
-          <div class="studio-card p-4">
-            <p class="text-xs font-semibold text-gray-400">Filtered Out</p>
-            <p id="stat-failed" class="text-2xl font-extrabold text-gray-500 mt-1">0</p>
-          </div>
-          <div class="studio-card p-4">
-            <p class="text-xs font-semibold text-sky-400">Pass Threshold</p>
-            <p id="stat-threshold" class="text-2xl font-extrabold text-sky-400 mt-1">75%</p>
-          </div>
+      <!-- Receipt Card -->
+      <div id="live-receipt" class="hidden rounded-2xl bg-studio-panel border border-studio-border border-t-4 border-t-sky-500 p-6 space-y-4 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center mx-auto text-lg">
+          <i class="fa-solid fa-circle-check"></i>
         </div>
+        <div>
+          <h3 id="receipt-heading" class="text-xl font-bold text-white">Application Recorded</h3>
+          <p id="receipt-subtext" class="text-xs sm:text-sm text-gray-300 mt-1"></p>
+        </div>
+        <div id="receipt-items" class="text-left rounded-xl bg-studio-bg border border-studio-border p-4 space-y-2.5 text-xs"></div>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button type="button" onclick="resetLiveForm()" class="px-4 py-2 rounded-xl bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-semibold text-gray-200 transition">
+            Submit Another Application
+          </button>
+          <button type="button" onclick="switchTab('results')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">
+            Review &amp; Grade Links
+          </button>
+        </div>
+      </div>
+    </section>
 
-        <div class="studio-card p-4 flex flex-wrap items-center justify-between gap-3">
-          <div id="role-filter-pills" class="flex flex-wrap items-center gap-1.5"></div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="exportPassedCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
-              <i class="fa-solid fa-file-csv"></i> Export CSV
-            </button>
-            <button type="button" onclick="confirmClearSubmissions()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">
-              Delete All
-            </button>
-          </div>
+    <!-- =======================================================================
+         TAB 3: SUBMISSIONS & MANUAL LINK GRADING
+    ======================================================================== -->
+    <section id="view-results" class="hidden space-y-4">
+      <div class="rounded-2xl bg-studio-panel border border-studio-border p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Applicant Submissions &amp; Manual Link Review</h2>
+          <p class="text-xs text-gray-400 mt-0.5">All link answers remain at <strong class="text-amber-300">0 credited points</strong> until watched/inspected and manually saved below.</p>
         </div>
+        <div class="flex items-center gap-2">
+          <select id="results-role-filter" onchange="renderResults()" class="px-3 py-1.5 text-xs studio-input">
+            <option value="ALL">All Roles</option>
+          </select>
+          <button type="button" onclick="clearAllSubmissions()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-semibold text-rose-300 transition">
+            Clear All
+          </button>
+        </div>
+      </div>
+
+      <div id="results-submissions-list" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       SHARE LINKS MODAL
+  ========================================================================== -->
+  <div id="share-modal" onclick="closeShareModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-lg rounded-2xl bg-studio-panel border border-studio-border p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-studio-border pb-3">
+        <h3 class="text-base font-bold text-white">Share Direct Form Links</h3>
+        <button type="button" onclick="closeShareModal()" class="text-gray-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-gray-400">Each link opens as a standalone applicant form in its own tab without exposing the builder or grading tabs.</p>
+      <div id="share-links-container" class="space-y-2.5 max-h-80 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SUPABASE CONNECTION MODAL
+  ========================================================================== -->
+  <div id="supabase-modal" onclick="closeSupabaseModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-lg rounded-2xl bg-studio-panel border border-studio-border p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-studio-border pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white">Supabase Cloud Sync</h3>
+          <p id="sb-modal-status" class="text-xs text-gray-400">Local browser mode</p>
+        </div>
+        <button type="button" onclick="closeSupabaseModal()" class="text-gray-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1">Project URL</label>
+          <input id="sb-url" type="url" placeholder="https://your-project.supabase.co" class="w-full px-3.5 py-2 text-xs studio-input" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1">Anon Public Key</label>
+          <input id="sb-anon-key" type="password" placeholder="eyJhbGciOi..." class="w-full px-3.5 py-2 text-xs studio-input font-mono" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="saveAndConnectSupabase()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+            Save &amp; Sync
+          </button>
+          <button type="button" onclick="syncFromSupabase(true)" class="px-3.5 py-2 rounded-xl bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-semibold text-gray-200 transition">
+            Pull Now
+          </button>
+        </div>
+        <button type="button" onclick="copySupabaseSql()" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-xs font-semibold text-sky-300 transition">
+          <i class="fa-regular fa-copy mr-1"></i> Copy Setup SQL
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    // Ensure Supabase modal opens/closes reliably even before or alongside module scripts
-    window.openSupabaseModal = function() {
-      const modal = document.getElementById("supabase-modal");
-      if (!modal) return;
-      try {
-        const raw = localStorage.getItem("bloxstudio_supabase_config_v1");
-        if (raw) {
-          const cfg = JSON.parse(raw);
-          const urlEl = document.getElementById("sb-url-input");
-          const keyEl = document.getElementById("sb-key-input");
-          const tblEl = document.getElementById("sb-table-input");
-          if (urlEl && !urlEl.value) urlEl.value = cfg.url || "";
-          if (keyEl && !keyEl.value) keyEl.value = cfg.anonKey || "";
-          if (tblEl && !tblEl.value) tblEl.value = cfg.tableName || "casting_submissions";
-        }
-      } catch (_) {}
-      const sqlEl = document.getElementById("sb-sql-snippet");
-      const tblVal = (document.getElementById("sb-table-input")?.value || "casting_submissions").replace(/[^a-zA-Z0-9_]/g, "_") || "casting_submissions";
-      if (sqlEl) {
-        sqlEl.textContent = `create table if not exists public.${tblVal} (\n  id text primary key,\n  submitted_at bigint not null default 0,\n  payload jsonb not null\n);\n\ncreate table if not exists public.casting_config (\n  id text primary key,\n  updated_at bigint not null default 0,\n  config jsonb not null\n);\n\nalter table public.${tblVal} enable row level security;\nalter table public.casting_config enable row level security;\n\ncreate policy "Public ${tblVal} access" on public.${tblVal} for all to anon, authenticated using (true) with check (true);\ncreate policy "Public config access" on public.casting_config for all to anon, authenticated using (true) with check (true);`;
-      }
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      modal.style.display = "flex";
+    const STATE_KEY = "bloxstudio_casting_state_v1";
+    const SB_KEY = "bloxstudio_casting_sb_v1";
+    const CONFIG_ID = "main_portal_config";
+
+    const SETUP_SQL = `CREATE TABLE IF NOT EXISTS public.casting_config (
+  id text PRIMARY KEY,
+  payload jsonb NOT NULL DEFAULT '{}'::jsonb,
+  updated_at bigint NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS public.casting_submissions (
+  id text PRIMARY KEY,
+  payload jsonb NOT NULL DEFAULT '{}'::jsonb,
+  submitted_at bigint NOT NULL DEFAULT 0
+);
+
+ALTER TABLE public.casting_config ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.casting_submissions ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow all config" ON public.casting_config;
+CREATE POLICY "Allow all config" ON public.casting_config FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow all submissions" ON public.casting_submissions;
+CREATE POLICY "Allow all submissions" ON public.casting_submissions FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);`;
+
+    function getDefaultState() {
+      return {
+        title: "BloxStudio Casting",
+        description: "Complete Stage 1 screening to unlock your role audition. Portfolio and reel links remain at 0 credited points until manually watched and graded.",
+        passScore: 70,
+        updatedAt: Date.now(),
+        roles: [
+          {
+            id: "role_va",
+            name: "Voice Actor",
+            slug: "va",
+            stage2Prompt: "Paste your Vocaroo, Google Drive, or YouTube audition reel below.",
+            stage2Questions: [
+              {
+                id: "q_va_reel",
+                type: "link_review",
+                prompt: "Voice Audition Reel Link (0 pts until watched & manually graded)",
+                points: 50,
+                required: true,
+                options: [],
+                correctAnswers: [],
+                keywords: []
+              }
+            ]
+          },
+          {
+            id: "role_animator",
+            name: "Blender Animator",
+            slug: "animator",
+            stage2Prompt: "Share a link to your Roblox animation or rig showcase.",
+            stage2Questions: [
+              {
+                id: "q_anim_reel",
+                type: "link_review",
+                prompt: "Animation Showcase Link (0 pts until watched & manually graded)",
+                points: 50,
+                required: true,
+                options: [],
+                correctAnswers: [],
+                keywords: []
+              }
+            ]
+          }
+        ],
+        questions: [
+          {
+            id: "s1_q1",
+            type: "multiple_choice",
+            prompt: "How do you handle creative direction and revision notes?",
+            points: 40,
+            required: true,
+            options: [
+              "Apply revisions promptly and communicate progress",
+              "Ignore feedback and keep the first draft"
+            ],
+            correctAnswers: ["Apply revisions promptly and communicate progress"],
+            keywords: []
+          },
+          {
+            id: "s1_q2",
+            type: "short_answer",
+            prompt: "Describe your availability and ability to meet production deadlines.",
+            points: 30,
+            required: true,
+            options: [],
+            correctAnswers: [],
+            keywords: ["deadline", "reliable", "available", "consistent", "on time", "discord"]
+          },
+          {
+            id: "s1_q3",
+            type: "link_review",
+            prompt: "Optional Portfolio / Sample Link (Starts at 0 pts until manually graded)",
+            points: 30,
+            required: false,
+            options: [],
+            correctAnswers: [],
+            keywords: []
+          }
+        ],
+        submissions: []
+      };
+    }
+
+    let state = loadState();
+    let sbCreds = loadSbCreds();
+    let activeSession = {
+      passed: false,
+      score: 0,
+      submissionId: null,
+      roleName: ""
     };
 
-    window.closeSupabaseModal = function() {
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : def.roles,
+          questions: Array.isArray(parsed.questions) ? parsed.questions : def.questions,
+          submissions: Array.isArray(parsed.submissions) ? parsed.submissions : []
+        };
+      } catch (_) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      } catch (_) {}
+      updateBadges();
+    }
+
+    function loadSbCreds() {
+      try {
+        const raw = localStorage.getItem(SB_KEY);
+        if (!raw) return { url: "", key: "" };
+        const parsed = JSON.parse(raw);
+        return {
+          url: (parsed.url || "").trim().replace(/\/+$/, ""),
+          key: (parsed.key || "").trim()
+        };
+      } catch (_) {
+        return { url: "", key: "" };
+      }
+    }
+
+    function hasSb() {
+      return Boolean(sbCreds.url && sbCreds.key);
+    }
+
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toast-container");
+      if (!box) return;
+      const item = document.createElement("div");
+      const styles = type === "error"
+        ? "bg-rose-950/95 border-rose-500/50 text-rose-200"
+        : type === "success"
+          ? "bg-emerald-950/95 border-emerald-500/50 text-emerald-200"
+          : "bg-studio-card border-studio-border text-gray-100";
+      item.className = `px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl pointer-events-auto ${styles}`;
+      item.textContent = msg;
+      box.appendChild(item);
+      setTimeout(() => {
+        item.style.opacity = "0";
+        item.style.transition = "opacity 0.25s ease";
+        setTimeout(() => item.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // MODALS (SUPABASE & SHARE LINKS)
+    // =========================================================================
+    window.openSupabaseModal = function () {
+      const modal = document.getElementById("supabase-modal");
+      if (!modal) return;
+      const urlEl = document.getElementById("sb-url");
+      const keyEl = document.getElementById("sb-anon-key");
+      if (urlEl) urlEl.value = sbCreds.url || "";
+      if (keyEl) keyEl.value = sbCreds.key || "";
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeSupabaseModal = function () {
       const modal = document.getElementById("supabase-modal");
       if (!modal) return;
       modal.classList.add("hidden");
       modal.classList.remove("flex");
-      modal.style.display = "none";
     };
 
-    function bindSupabaseTrigger() {
-      const sbBtn = document.getElementById("open-supabase-btn");
-      if (sbBtn && !sbBtn.dataset.sbBound) {
-        sbBtn.dataset.sbBound = "1";
-        sbBtn.addEventListener("click", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          window.openSupabaseModal();
-        });
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", bindSupabaseTrigger);
-    window.addEventListener("load", bindSupabaseTrigger);
-    bindSupabaseTrigger();
-  </script>
-
-  <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
-    // =========================================================================
-    // DEFAULT ROLES & QUESTIONS
-    // =========================================================================
-    function buildDefaultRoleRouting() {
-      return {
-        "Voice Actor (VA)": {
-          slug: "va",
-          actionType: "builtin",
-          externalUrl: "",
-          stage2Form: {
-            title: "Voice Actor (VA) — Stage 2 Vocal Audition",
-            instructions: "Paste your audition link below. Points stay 0 / pending review until we watch/listen and assign points.",
-            questions: [
-              {
-                id: "s2_va_link",
-                type: "link_review",
-                prompt: "Voice Audition Link (YouTube, Google Drive, Vocaroo, SoundCloud)",
-                points: 50,
-                required: true,
-                options: [],
-                correctOptionIndices: [],
-                keywords: []
-              },
-              {
-                id: "s2_va_mic",
-                type: "short_answer",
-                prompt: "What microphone & recording software do you use?",
-                points: 20,
-                required: true,
-                options: [],
-                correctOptionIndices: [],
-                keywords: ["mic", "yeti", "fifine", "rode", "shure", "audacity", "obs", "reaper"]
-              }
-            ]
-          }
-        },
-        "Body / Rig Actor": {
-          slug: "actor",
-          actionType: "builtin",
-          externalUrl: "",
-          stage2Form: {
-            title: "Body / Rig Actor — Stage 2 Filming Form",
-            instructions: "Share your Roblox filming setup and acting clip link if available.",
-            questions: [
-              {
-                id: "s2_act_link",
-                type: "link_review",
-                prompt: "Optional Acting / Filming Clip Link (Points stay 0 until reviewed)",
-                points: 40,
-                required: false,
-                options: [],
-                correctOptionIndices: [],
-                keywords: []
-              },
-              {
-                id: "s2_act_rig",
-                type: "multiple_choice",
-                prompt: "Which Roblox rig style are you ready to film with?",
-                points: 25,
-                required: true,
-                options: ["R6 & R15 Rigs", "R6 Only", "R15 Only"],
-                correctOptionIndices: [0],
-                keywords: []
-              }
-            ]
-          }
-        },
-        "Script Writer": {
-          slug: "writer",
-          actionType: "builtin",
-          externalUrl: "",
-          stage2Form: {
-            title: "Script Writer — Stage 2 Writing Sample",
-            instructions: "Paste a link to a writing sample or scene doc for manual review.",
-            questions: [
-              {
-                id: "s2_wr_link",
-                type: "link_review",
-                prompt: "Writing Sample / Google Doc Link (Points stay 0 until reviewed)",
-                points: 50,
-                required: true,
-                options: [],
-                correctOptionIndices: [],
-                keywords: []
-              }
-            ]
-          }
-        },
-        "Blender Animator": {
-          slug: "animator",
-          actionType: "builtin",
-          externalUrl: "",
-          stage2Form: {
-            title: "Blender Animator — Stage 2 Rig & Reel Check",
-            instructions: "Paste your animation / rig test link so we can watch it before awarding points.",
-            questions: [
-              {
-                id: "s2_anim_link",
-                type: "link_review",
-                prompt: "Blender Animation / Rig Link (Points stay 0 until watched & graded)",
-                points: 60,
-                required: true,
-                options: [],
-                correctOptionIndices: [],
-                keywords: []
-              }
-            ]
-          }
-        }
-      };
-    }
-
-    const DEFAULT_QUESTIONS = [
-      {
-        id: "q_pipeline",
-        type: "multiple_choice",
-        prompt: "When exporting a Roblox rig into Blender, which format preserves rig parts cleanly?",
-        points: 25,
-        required: true,
-        options: [".OBJ / .FBX rig export", ".TXT file", ".MP3 audio"],
-        correctOptionIndices: [0],
-        keywords: []
-      },
-      {
-        id: "q_habits",
-        type: "checkbox",
-        prompt: "Which crew habits keep production on track?",
-        points: 25,
-        required: true,
-        options: ["Communicating early on Discord", "Meeting deadlines", "Ghosting mid-scene"],
-        correctOptionIndices: [0, 1],
-        keywords: []
-      },
-      {
-        id: "q_cues",
-        type: "short_answer",
-        prompt: "Why do scripts include [CAMERA] or [SHOT] cues?",
-        points: 25,
-        required: true,
-        options: [],
-        correctOptionIndices: [],
-        keywords: ["camera", "shot", "angle", "framing", "scene", "animate"]
-      },
-      {
-        id: "q_link_check",
-        type: "link_review",
-        prompt: "Audition / Reel Link (Points stay 0 / pending review until watched & manually graded)",
-        points: 25,
-        required: false,
-        options: [],
-        correctOptionIndices: [],
-        keywords: []
-      }
-    ];
-
-    // =========================================================================
-    // STATE & STORAGE
-    // =========================================================================
-    const SUPABASE_STORAGE_KEY = "bloxstudio_supabase_config_v1";
-    const LOCAL_FALLBACK_KEY = "bloxstudio_local_fallback_v1";
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const requestedFormParam = (urlParams.get("form") || "").toLowerCase();
-    const isDirectFormLink = Boolean(requestedFormParam);
-
-    let state = {
-      title: "Roblox Blender Story — Crew & Cast Audition",
-      description: "Complete Stage 1 screening to unlock your role's Stage 2 audition form. Submitted links stay at 0 points until watched and manually graded.",
-      passingThreshold: 75,
-      questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
-      roleRouting: buildDefaultRoleRouting(),
-      submissions: [],
-      activeTab: isDirectFormLink ? "form" : "builder",
-      openedInlineRole: null,
-      roleFilter: "All",
-      failedAccordionOpen: false,
-      pendingTransition: null,
-      activeStage2Context: null
-    };
-
-    let supabaseConfig = loadSavedSupabaseConfig();
-    let supabaseClient = null;
-    let supabaseConnected = false;
-    let routingCountdownTimer = null;
-    let isUserTyping = false;
-    let typingReleaseTimer = null;
-
-    function markUserTyping() {
-      isUserTyping = true;
-      clearTimeout(typingReleaseTimer);
-      typingReleaseTimer = setTimeout(() => {
-        isUserTyping = false;
-      }, 700);
-    }
-
-    function saveLocalFallback() {
-      try {
-        localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify({
-          config: {
-            title: state.title,
-            description: state.description,
-            passingThreshold: state.passingThreshold,
-            adminPasscode: state.adminPasscode,
-            questions: state.questions,
-            roleRouting: state.roleRouting
-          },
-          submissions: state.submissions
-        }));
-      } catch (err) {
-        console.warn("Local save failed:", err);
-      }
-    }
-
-    function loadLocalFallback() {
-      try {
-        const raw = localStorage.getItem(LOCAL_FALLBACK_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed.config) {
-          if (parsed.config.title) state.title = parsed.config.title;
-          if (parsed.config.description !== undefined) state.description = parsed.config.description;
-          if (typeof parsed.config.passingThreshold === "number") state.passingThreshold = parsed.config.passingThreshold;
-          if (Array.isArray(parsed.config.questions) && parsed.config.questions.length > 0) state.questions = parsed.config.questions;
-          if (parsed.config.roleRouting && Object.keys(parsed.config.roleRouting).length > 0) {
-            state.roleRouting = parsed.config.roleRouting;
-          }
-        }
-        if (Array.isArray(parsed.submissions)) {
-          state.submissions = parsed.submissions;
-        }
-      } catch (err) {
-        console.warn("Local load failed:", err);
-      }
-    }
-
-    function loadSavedSupabaseConfig() {
-      try {
-        const raw = localStorage.getItem(SUPABASE_STORAGE_KEY);
-        if (raw) {
-          const p = JSON.parse(raw);
-          return {
-            url: (p.url || "").trim(),
-            anonKey: (p.anonKey || "").trim(),
-            tableName: (p.tableName || "casting_submissions").trim() || "casting_submissions"
-          };
-        }
-      } catch (_) {}
-      return { url: "", anonKey: "", tableName: "casting_submissions" };
-    }
-
-    function persistConfigToServer() {
-      saveLocalFallback();
-      if (supabaseConnected && supabaseClient) {
-        pushConfigToSupabase();
-      }
-    }
-
-    // =========================================================================
-    // ROLE HELPERS (DYNAMIC ADD / DELETE / INLINE STAGE 2 EDITING)
-    // =========================================================================
-    function getRoleNames() {
-      return Object.keys(state.roleRouting || {});
-    }
-
-    function slugifyRoleName(name) {
-      return String(name || "role")
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "") || "role";
-    }
-
-    function findRoleBySlug(slug) {
-      const clean = String(slug || "").toLowerCase();
-      return getRoleNames().find((r) => (state.roleRouting[r]?.slug || slugifyRoleName(r)) === clean) || null;
-    }
-
-    window.addNewRole = function() {
-      const inp = document.getElementById("new-role-name-input");
-      const rawName = (inp?.value || "").trim();
-      if (!rawName) {
-        showToast("Enter a role name first.", "info");
-        return;
-      }
-      if (state.roleRouting[rawName]) {
-        showToast("That role already exists.", "error");
-        return;
-      }
-      const baseSlug = slugifyRoleName(rawName);
-      let slug = baseSlug;
-      let i = 2;
-      const usedSlugs = new Set(getRoleNames().map((r) => state.roleRouting[r]?.slug || slugifyRoleName(r)));
-      while (usedSlugs.has(slug)) slug = `${baseSlug}-${i++}`;
-
-      state.roleRouting[rawName] = {
-        slug,
-        actionType: "builtin",
-        externalUrl: "",
-        stage2Form: {
-          title: `${rawName} — Stage 2 Audition Form`,
-          instructions: `Complete the ${rawName} audition below. Link submissions stay at 0 points until watched and manually graded.`,
-          questions: [
-            {
-              id: `s2_${Date.now()}_link`,
-              type: "link_review",
-              prompt: `${rawName} Audition / Sample Link (0 pts until reviewed)`,
-              points: 50,
-              required: true,
-              options: [],
-              correctOptionIndices: [],
-              keywords: []
-            }
-          ]
-        }
-      };
-
-      inp.value = "";
-      state.openedInlineRole = rawName;
-      persistConfigToServer();
-      renderBuilder();
-      renderLiveApplicantForm();
-      renderResults();
-      showToast(`Added "${rawName}" and opened its Stage 2 editor.`, "success");
-    };
-
-    window.deleteRole = function(roleName) {
-      const names = getRoleNames();
-      if (names.length <= 1) {
-        showToast("Keep at least one role.", "info");
-        return;
-      }
-      showConfirmModal(
-        `Delete "${roleName}"?`,
-        `Remove the ${roleName} role and its Stage 2 form?`,
-        () => {
-          delete state.roleRouting[roleName];
-          if (state.openedInlineRole === roleName) {
-            state.openedInlineRole = null;
-          }
-          persistConfigToServer();
-          renderBuilder();
-          renderLiveApplicantForm();
-          renderResults();
-          showToast(`Deleted "${roleName}".`, "success");
-        }
-      );
-    };
-
-    window.toggleInlineRoleEditor = function(roleName) {
-      state.openedInlineRole = state.openedInlineRole === roleName ? null : roleName;
-      renderRoleRoutingPanel();
-      renderInlineRoleEditor();
-    };
-
-    window.updateRoleActionType = function(roleName, actionType) {
-      if (!state.roleRouting[roleName]) return;
-      state.roleRouting[roleName].actionType = actionType;
-      persistConfigToServer();
-      renderRoleRoutingPanel();
-    };
-
-    window.updateRoleExternalUrl = function(roleName, url) {
-      markUserTyping();
-      if (!state.roleRouting[roleName]) return;
-      state.roleRouting[roleName].externalUrl = url.trim();
-      persistConfigToServer();
-    };
-
-    window.updateInlineRoleField = function(roleName, field, val) {
-      markUserTyping();
-      if (!state.roleRouting[roleName]) return;
-      state.roleRouting[roleName].stage2Form[field] = val;
-      persistConfigToServer();
-    };
-
-    window.addInlineRoleQuestion = function(roleName, qType = "link_review") {
-      if (!state.roleRouting[roleName]) return;
-      state.roleRouting[roleName].stage2Form.questions.push({
-        id: `s2q_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-        type: qType,
-        prompt: qType === "link_review"
-          ? `${roleName} Submission Link (0 pts until reviewed)`
-          : "Role-specific question:",
-        points: 50,
-        required: true,
-        options: qType === "multiple_choice" ? ["Option A", "Option B"] : [],
-        correctOptionIndices: qType === "multiple_choice" ? [0] : [],
-        keywords: qType === "short_answer" ? ["blender", "roblox"] : []
-      });
-      persistConfigToServer();
-      renderInlineRoleEditor();
-      renderRoleRoutingPanel();
-    };
-
-    window.deleteInlineRoleQuestion = function(roleName, qIdx) {
-      if (!state.roleRouting[roleName]) return;
-      state.roleRouting[roleName].stage2Form.questions.splice(qIdx, 1);
-      persistConfigToServer();
-      renderInlineRoleEditor();
-      renderRoleRoutingPanel();
-    };
-
-    window.updateInlineRoleQuestionField = function(roleName, qIdx, field, val) {
-      markUserTyping();
-      const q = state.roleRouting[roleName]?.stage2Form?.questions?.[qIdx];
-      if (!q) return;
-      q[field] = field === "points" ? Math.max(0, Number(val) || 0) : val;
-      persistConfigToServer();
-    };
-
-    window.changeInlineRoleQuestionType = function(roleName, qIdx, newType) {
-      const q = state.roleRouting[roleName]?.stage2Form?.questions?.[qIdx];
-      if (!q) return;
-      q.type = newType;
-      if (newType === "multiple_choice" && (!q.options || q.options.length === 0)) {
-        q.options = ["Option A", "Option B"];
-        q.correctOptionIndices = [0];
-      }
-      if (newType === "short_answer" && (!q.keywords || q.keywords.length === 0)) {
-        q.keywords = ["keyword"];
-      }
-      persistConfigToServer();
-      renderInlineRoleEditor();
-    };
-
-    function renderRoleRoutingPanel() {
-      const container = document.getElementById("role-routing-list");
-      if (!container) return;
-      const roles = getRoleNames();
-
-      container.innerHTML = roles.map((role) => {
-        const cfg = state.roleRouting[role];
-        const slug = cfg.slug || slugifyRoleName(role);
-        const isOpen = state.openedInlineRole === role;
-        const isExternal = cfg.actionType === "external";
-        const qCount = (cfg.stage2Form?.questions || []).length;
-
-        return `
-          <div class="p-4 rounded-xl bg-studio-bg border ${isOpen ? "border-purple-500" : "border-studio-border"} space-y-3 transition">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-bold text-white">${escapeHtml(role)}</span>
-                <code class="text-[11px] px-2 py-0.5 rounded bg-studio-panel border border-studio-border text-sky-400">?form=${escapeHtml(slug)}</code>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="toggleInlineRoleEditor('${escapeJs(role)}')" class="px-2.5 py-1 rounded-lg ${isOpen ? "bg-purple-600 text-white" : "bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30"} text-[11px] font-semibold transition flex items-center gap-1">
-                  <i class="fa-solid ${isOpen ? "fa-chevron-up" : "fa-pen-to-square"}"></i>
-                  <span>${isOpen ? "Close Editor" : `Open & Edit (${qCount})`}</span>
-                </button>
-                <button type="button" onclick="copyFormDirectLink('${escapeJs(slug)}')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-semibold transition flex items-center gap-1">
-                  <i class="fa-regular fa-copy"></i> Copy Link
-                </button>
-                <button type="button" onclick="deleteRole('${escapeJs(role)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px] font-semibold transition flex items-center gap-1">
-                  <i class="fa-solid fa-trash"></i> Delete
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-              <div class="sm:col-span-5">
-                <select onchange="updateRoleActionType('${escapeJs(role)}', this.value)" class="w-full px-3 py-2 text-xs studio-input font-semibold">
-                  <option value="builtin" ${!isExternal ? "selected" : ""}>Built-in Stage 2 Form (?form=${escapeHtml(slug)})</option>
-                  <option value="external" ${isExternal ? "selected" : ""}>External URL Redirect</option>
-                </select>
-              </div>
-              <div class="sm:col-span-7">
-                ${!isExternal ? `
-                  <div class="text-xs text-gray-400 px-3 py-2 rounded-lg bg-studio-panel border border-studio-border truncate">
-                    Form: <strong class="text-gray-200">${escapeHtml(cfg.stage2Form?.title || role)}</strong>
-                  </div>
-                ` : `
-                  <input type="url" value="${escapeHtml(cfg.externalUrl || "")}" onchange="updateRoleExternalUrl('${escapeJs(role)}', this.value)" placeholder="https://..." class="w-full px-3 py-2 text-xs studio-input font-mono" />
-                `}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderInlineRoleEditor() {
-      const panel = document.getElementById("inline-role-editor-panel");
-      if (!panel) return;
-      const role = state.openedInlineRole;
-      if (!role || !state.roleRouting[role]) {
-        panel.classList.add("hidden");
-        panel.innerHTML = "";
-        return;
-      }
-
-      const s2 = state.roleRouting[role].stage2Form;
-      const qs = s2.questions || [];
-      panel.classList.remove("hidden");
-
-      panel.innerHTML = `
-        <div class="p-5 rounded-xl bg-studio-card border-2 border-purple-500/60 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-studio-border">
-            <span class="text-xs font-bold uppercase tracking-wider text-purple-300">
-              <i class="fa-solid fa-sliders mr-1"></i> Editing Stage 2 Form — ${escapeHtml(role)}
-            </span>
-            <button type="button" onclick="toggleInlineRoleEditor('${escapeJs(role)}')" class="text-xs text-gray-400 hover:text-white">
-              Done
-            </button>
-          </div>
-
-          <div class="space-y-3">
-            <div>
-              <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Stage 2 Form Title</label>
-              <input type="text" value="${escapeHtml(s2.title || "")}" oninput="updateInlineRoleField('${escapeJs(role)}', 'title', this.value)" class="w-full px-3 py-2 text-sm font-bold studio-input" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Instructions</label>
-              <textarea rows="2" oninput="updateInlineRoleField('${escapeJs(role)}', 'instructions', this.value)" class="w-full px-3 py-2 text-xs studio-input resize-none">${escapeHtml(s2.instructions || "")}</textarea>
-            </div>
-          </div>
-
-          <div class="space-y-3">
-            ${qs.map((q, idx) => `
-              <div class="p-4 rounded-xl bg-studio-bg border border-studio-border space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-purple-400">Role Q${idx + 1}</span>
-                  <div class="flex items-center gap-2">
-                    <select onchange="changeInlineRoleQuestionType('${escapeJs(role)}', ${idx}, this.value)" class="px-2.5 py-1 text-xs studio-input">
-                      <option value="link_review" ${q.type === "link_review" ? "selected" : ""}>Link Review (Manual Pts)</option>
-                      <option value="short_answer" ${q.type === "short_answer" ? "selected" : ""}>Short Answer (Keywords)</option>
-                      <option value="multiple_choice" ${q.type === "multiple_choice" ? "selected" : ""}>Multiple Choice</option>
-                    </select>
-                    <div class="flex items-center gap-1 bg-studio-panel border border-studio-border rounded-lg px-2 py-1">
-                      <span class="text-[11px] text-gray-400">Pts:</span>
-                      <input type="number" min="0" max="500" value="${Number(q.points) || 0}" onchange="updateInlineRoleQuestionField('${escapeJs(role)}', ${idx}, 'points', this.value)" class="w-12 text-xs font-bold text-emerald-400 bg-transparent focus:outline-none" />
-                    </div>
-                    <button type="button" onclick="deleteInlineRoleQuestion('${escapeJs(role)}', ${idx})" class="text-rose-400 hover:text-rose-300 px-1.5 py-1 text-xs">
-                      <i class="fa-solid fa-trash"></i>
-                    </button>
-                  </div>
-                </div>
-                <input type="text" value="${escapeHtml(q.prompt || "")}" oninput="updateInlineRoleQuestionField('${escapeJs(role)}', ${idx}, 'prompt', this.value)" class="w-full px-3 py-2 text-xs font-semibold studio-input" />
-                ${q.type === "link_review" ? `
-                  <p class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-1.5">
-                    Points stay at <strong>0</strong> until you watch/inspect the submitted link in <strong>Server Responses</strong> and save points.
-                  </p>
-                ` : ""}
-              </div>
-            `).join("")}
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" onclick="addInlineRoleQuestion('${escapeJs(role)}', 'link_review')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition">
-              + Add Link Review
-            </button>
-            <button type="button" onclick="addInlineRoleQuestion('${escapeJs(role)}', 'short_answer')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition">
-              + Add Short Answer
-            </button>
-            <button type="button" onclick="addInlineRoleQuestion('${escapeJs(role)}', 'multiple_choice')" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold transition">
-              + Add Multiple Choice
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // STAGE 1 QUESTION BUILDER
-    // =========================================================================
-    window.addQuestion = function(type) {
-      state.questions.push({
-        id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-        type,
-        prompt: type === "link_review"
-          ? "Paste Link for Manual Review (0 pts until watched & graded):"
-          : "Enter screening question:",
-        points: 25,
-        required: type !== "link_review",
-        options: (type === "multiple_choice" || type === "checkbox") ? ["Correct Option", "Other Option"] : [],
-        correctOptionIndices: (type === "multiple_choice" || type === "checkbox") ? [0] : [],
-        keywords: type === "short_answer" ? ["blender", "roblox"] : []
-      });
-      persistConfigToServer();
-      renderBuilder();
-    };
-
-    window.deleteQuestion = function(idx) {
-      state.questions.splice(idx, 1);
-      persistConfigToServer();
-      renderBuilder();
-    };
-
-    window.updateQuestionField = function(idx, field, val) {
-      markUserTyping();
-      state.questions[idx][field] = field === "points" ? Math.max(0, Number(val) || 0) : val;
-      persistConfigToServer();
-      updateTotalPointsBadge();
-    };
-
-    window.toggleCorrectOption = function(qIdx, optIdx) {
-      const q = state.questions[qIdx];
-      if (!q) return;
-      if (q.type === "multiple_choice") {
-        q.correctOptionIndices = [optIdx];
-      } else {
-        const pos = q.correctOptionIndices.indexOf(optIdx);
-        if (pos >= 0) q.correctOptionIndices.splice(pos, 1);
-        else q.correctOptionIndices.push(optIdx);
-      }
-      persistConfigToServer();
-      renderBuilder();
-    };
-
-    window.updateOptionText = function(qIdx, optIdx, text) {
-      markUserTyping();
-      state.questions[qIdx].options[optIdx] = text;
-      persistConfigToServer();
-    };
-
-    window.addOption = function(qIdx) {
-      state.questions[qIdx].options.push(`Option ${state.questions[qIdx].options.length + 1}`);
-      persistConfigToServer();
-      renderBuilder();
-    };
-
-    window.removeOption = function(qIdx, optIdx) {
-      const q = state.questions[qIdx];
-      if (!q || q.options.length <= 1) return;
-      q.options.splice(optIdx, 1);
-      q.correctOptionIndices = q.correctOptionIndices.filter((i) => i !== optIdx).map((i) => (i > optIdx ? i - 1 : i));
-      persistConfigToServer();
-      renderBuilder();
-    };
-
-    window.updateKeywords = function(qIdx, rawText) {
-      markUserTyping();
-      state.questions[qIdx].keywords = rawText.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-      persistConfigToServer();
-    };
-
-    function updateTotalPointsBadge() {
-      const total = state.questions.reduce((acc, q) => acc + (Number(q.points) || 0), 0);
-      const el = document.getElementById("builder-total-points");
-      if (el) el.textContent = `Stage 1 Points: ${total} pts`;
-    }
-
-    function renderBuilder() {
-      const titleInput = document.getElementById("builder-title-input");
-      if (titleInput && document.activeElement !== titleInput) titleInput.value = state.title;
-      const descInput = document.getElementById("builder-desc-input");
-      if (descInput && document.activeElement !== descInput) descInput.value = state.description;
-      const threshInput = document.getElementById("passing-threshold-input");
-      if (threshInput && document.activeElement !== threshInput) threshInput.value = state.passingThreshold;
-
-      document.getElementById("nav-form-title").textContent = state.title;
-      updateTotalPointsBadge();
-      renderRoleRoutingPanel();
-      renderInlineRoleEditor();
-
-      const container = document.getElementById("builder-questions-list");
-      if (!container) return;
-
-      container.innerHTML = state.questions.map((q, qIdx) => {
-        const isChoice = q.type === "multiple_choice" || q.type === "checkbox";
-        return `
-          <div class="studio-card p-5 space-y-4">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div class="flex-1 min-w-[220px]">
-                <div class="flex items-center gap-2 mb-1.5">
-                  <span class="text-xs font-bold text-sky-400">Q${qIdx + 1}</span>
-                  <span class="text-[11px] uppercase font-semibold px-2 py-0.5 rounded bg-studio-bg border border-studio-border text-gray-400">${escapeHtml(q.type.replace("_", " "))}</span>
-                </div>
-                <input type="text" value="${escapeHtml(q.prompt)}" oninput="updateQuestionField(${qIdx}, 'prompt', this.value)" class="w-full px-3 py-2 text-sm font-semibold studio-input" />
-              </div>
-
-              <div class="flex items-center gap-2">
-                <div class="flex items-center gap-1.5 bg-studio-bg border border-studio-border rounded-lg px-2.5 py-1.5">
-                  <span class="text-[11px] text-gray-400">Pts:</span>
-                  <input type="number" min="0" max="500" value="${Number(q.points) || 0}" onchange="updateQuestionField(${qIdx}, 'points', this.value)" class="w-12 text-xs font-bold text-emerald-400 bg-transparent focus:outline-none" />
-                </div>
-                <button type="button" onclick="deleteQuestion(${qIdx})" class="p-2 rounded-lg text-gray-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Delete question">
-                  <i class="fa-solid fa-trash-can"></i>
-                </button>
-              </div>
-            </div>
-
-            ${isChoice ? `
-              <div class="space-y-2">
-                <p class="text-[11px] font-semibold text-gray-400">Answer Key (Green check = Correct):</p>
-                ${(q.options || []).map((opt, optIdx) => {
-                  const isCorrect = (q.correctOptionIndices || []).includes(optIdx);
-                  return `
-                    <div class="flex items-center gap-2">
-                      <button type="button" onclick="toggleCorrectOption(${qIdx}, ${optIdx})" class="w-7 h-7 rounded-lg flex items-center justify-center border transition shrink-0 ${isCorrect ? "bg-emerald-500/20 border-emerald-500 text-emerald-400" : "bg-studio-bg border-studio-border text-gray-500 hover:text-gray-300"}">
-                        <i class="fa-solid fa-check text-xs"></i>
-                      </button>
-                      <input type="text" value="${escapeHtml(opt)}" oninput="updateOptionText(${qIdx}, ${optIdx}, this.value)" class="flex-1 px-3 py-1.5 text-xs studio-input" />
-                      <button type="button" onclick="removeOption(${qIdx}, ${optIdx})" class="text-gray-500 hover:text-rose-400 px-1.5 text-xs">
-                        <i class="fa-solid fa-xmark"></i>
-                      </button>
-                    </div>
-                  `;
-                }).join("")}
-                <button type="button" onclick="addOption(${qIdx})" class="text-xs font-semibold text-sky-400 hover:underline pt-1 inline-flex items-center gap-1">
-                  <i class="fa-solid fa-plus text-[10px]"></i> Add Option
-                </button>
-              </div>
-            ` : ""}
-
-            ${q.type === "short_answer" ? `
-              <div class="bg-studio-bg border border-studio-border rounded-xl p-3">
-                <label class="block text-[11px] font-bold text-emerald-400 mb-1">Auto-Grade Keywords (comma-separated):</label>
-                <input type="text" value="${escapeHtml((q.keywords || []).join(", "))}" oninput="updateKeywords(${qIdx}, this.value)" class="w-full px-3 py-1.5 text-xs studio-input font-mono" />
-              </div>
-            ` : ""}
-
-            ${q.type === "link_review" ? `
-              <p class="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
-                <i class="fa-solid fa-eye mr-1"></i> Link submissions stay at <strong>0 credited points</strong> until you watch/inspect the link in <strong>Server Responses</strong> and save points.
-              </p>
-            ` : ""}
-          </div>
-        `;
-      }).join("");
-    }
-
-    // =========================================================================
-    // LIVE FORM, MANUAL LINK POINT HOLDING & STAGE 1 -> STAGE 2 ROUTING
-    // =========================================================================
-    function renderLiveApplicantForm() {
-      const routingScreen = document.getElementById("routing-transition-screen");
-      const successScreen = document.getElementById("applicant-success-screen");
-      if (routingScreen) routingScreen.classList.add("hidden");
-      if (successScreen) successScreen.classList.add("hidden");
-
-      const directRole = findRoleBySlug(requestedFormParam);
-      if (directRole && requestedFormParam !== "stage1") {
-        const liveForm = document.getElementById("live-applicant-form");
-        if (liveForm) liveForm.classList.add("hidden");
-        openStage2Form({
-          role: directRole,
-          isDirectEntry: true,
-          discord: "",
-          roblox: "",
-          stage1SubmissionId: null,
-          stage1ScorePercent: null
-        });
-        return;
-      }
-
-      const stage2Form = document.getElementById("stage2-role-form");
-      const liveForm = document.getElementById("live-applicant-form");
-      const liveTitle = document.getElementById("live-form-title");
-      const liveDesc = document.getElementById("live-form-desc");
-      if (stage2Form) stage2Form.classList.add("hidden");
-      if (liveForm) liveForm.classList.remove("hidden");
-      if (liveTitle) liveTitle.textContent = state.title;
-      if (liveDesc) liveDesc.textContent = state.description;
-
-      const totalPts = state.questions.reduce((acc, q) => acc + (Number(q.points) || 0), 0);
-      const ptsInfo = document.getElementById("live-form-points-info");
-      if (ptsInfo) ptsInfo.textContent = `${totalPts} Total Points (Link points held until reviewed)`;
-
-      const roles = getRoleNames();
-      const radiosContainer = document.getElementById("live-role-radios");
-      if (radiosContainer) {
-        radiosContainer.innerHTML = roles.map((role, idx) => `
-          <label class="cursor-pointer">
-            <input type="radio" name="applicantRole" value="${escapeAttr(role)}" ${idx === 0 ? "checked" : ""} required class="peer sr-only" />
-            <div class="p-3.5 rounded-xl border-2 border-studio-border bg-studio-bg peer-checked:border-purple-500 peer-checked:bg-purple-500/10 hover:border-gray-600 transition flex items-center gap-3">
-              <span class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center text-sm shrink-0">
-                <i class="fa-solid fa-star"></i>
-              </span>
-              <span class="text-sm font-bold text-white">${escapeHtml(role)}</span>
-            </div>
-          </label>
-        `).join("");
-      }
-
-      const qContainer = document.getElementById("live-questions-container");
-      if (qContainer) {
-        qContainer.innerHTML = state.questions.map((q, idx) => renderApplicantQuestionCard(q, idx, "s1")).join("");
-      }
-    }
-    function renderResults() {
-      const roles = getRoleNames();
-      const pillsEl = document.getElementById("role-filter-pills");
-      if (pillsEl) {
-        const pillItems = ["All", ...roles];
-        pillsEl.innerHTML = pillItems.map((r) => {
-          const active = state.roleFilter === r;
-          return `<button type="button" onclick="setRoleFilter('${escapeJs(r)}')" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${active ? "bg-sky-600 text-white" : "bg-studio-card text-gray-300 hover:bg-studio-hover"}">${escapeHtml(r)}</button>`;
-        }).join("");
-      }
-
-      const all = state.submissions;
-      const roleFiltered = state.roleFilter === "All" ? all : all.filter((s) => s.role === state.roleFilter);
-      const passedList = roleFiltered.filter((s) => s.entryType === "direct_stage2" || s.scorePercent >= state.passingThreshold);
-      const failedList = roleFiltered.filter((s) => s.entryType !== "direct_stage2" && s.scorePercent < state.passingThreshold);
-
-      const statTotal = document.getElementById("stat-total");
-      const statPassed = document.getElementById("stat-passed");
-      const statFailed = document.getElementById("stat-failed");
-      const statThreshold = document.getElementById("stat-threshold");
-      const qualBadge = document.getElementById("qualified-count-badge");
-      const failedCountEl = document.getElementById("failed-list-count");
-
-      if (statTotal) statTotal.textContent = all.length;
-      if (statPassed) statPassed.textContent = all.filter((s) => s.entryType === "direct_stage2" || s.scorePercent >= state.passingThreshold).length;
-      if (statFailed) statFailed.textContent = all.filter((s) => s.entryType !== "direct_stage2" && s.scorePercent < state.passingThreshold).length;
-      if (statThreshold) statThreshold.textContent = `${state.passingThreshold}%`;
-      if (qualBadge) qualBadge.textContent = passedList.length;
-      if (failedCountEl) failedCountEl.textContent = failedList.length;
-
-      let pendingCount = 0;
-      for (const s of all) {
-        for (const a of [...(s.stage1Answers || []), ...(s.stage2Answers || [])]) {
-          if (a.pendingReview) pendingCount += 1;
-        }
-      }
-      const pendBadge = document.getElementById("pending-review-count-badge");
-      if (pendBadge) {
-        pendBadge.textContent = `${pendingCount} review`;
-        pendBadge.classList.toggle("hidden", pendingCount === 0);
-      }
-
-      const passedContainer = document.getElementById("passed-applicants-list");
-      if (passedContainer) {
-        passedContainer.innerHTML = passedList.length === 0
-          ? `<div class="studio-card p-8 text-center text-gray-400 text-sm">No submissions yet.</div>`
-          : passedList.map((s) => renderSubmissionCard(s, true)).join("");
-      }
-
-      const failedContainer = document.getElementById("failed-applicants-panel");
-      if (failedContainer) {
-        failedContainer.innerHTML = failedList.length === 0
-          ? `<p class="text-xs text-gray-500 text-center py-2">No filtered-out submissions.</p>`
-          : failedList.map((s) => renderSubmissionCard(s, false)).join("");
-      }
-    }
-
-    async function updateSubmissionInSupabase(docId, updates) {
-      if (!supabaseClient || !supabaseConnected) return false;
-      const tbl = supabaseConfig.tableName || "casting_submissions";
-      const existing = state.submissions.find((s) => s.id === docId) || {};
-      const merged = { ...existing, ...updates, id: docId };
-      const subMs = parseTimestampValue(merged.submittedAt) || Date.now();
-      merged.submittedAt = subMs;
-      try {
-        await upsertWithTimestampFallback(tbl, { id: docId, payload: merged }, "submitted_at", subMs);
-        return true;
-      } catch (err) {
-        console.warn("Supabase update error:", err.message);
-        return false;
-      }
-    }
-
-    async function deleteSubmissionFromSupabase(docId) {
-      if (!supabaseClient || !supabaseConnected) return false;
-      const tbl = supabaseConfig.tableName || "casting_submissions";
-      try {
-        const { error } = await supabaseClient.from(tbl).delete().eq("id", docId);
-        return !error;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    async function clearAllSubmissionsInSupabase() {
-      if (!supabaseClient || !supabaseConnected) return false;
-      const tbl = supabaseConfig.tableName || "casting_submissions";
-      try {
-        const { error } = await supabaseClient.from(tbl).delete().neq("id", "");
-        return !error;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    async function syncFromSupabase() {
-      if (!supabaseClient) return;
-      const tbl = supabaseConfig.tableName || "casting_submissions";
-
-      const { data: cfgRows, error: cfgErr } = await supabaseClient
-        .from("casting_config")
-        .select("config")
-        .eq("id", "main")
-        .limit(1);
-
-      if (cfgErr && !String(cfgErr.message || "").toLowerCase().includes("does not exist")) {
-        console.warn("Supabase config read warning:", cfgErr.message);
-      }
-
-      if (!cfgErr && Array.isArray(cfgRows) && cfgRows.length > 0 && cfgRows[0].config && !isUserTyping) {
-        const c = cfgRows[0].config;
-        if (c.title) state.title = c.title;
-        if (c.description !== undefined) state.description = c.description;
-        if (typeof c.passingThreshold === "number") state.passingThreshold = c.passingThreshold;
-        if (Array.isArray(c.questions) && c.questions.length > 0) state.questions = c.questions;
-        if (c.roleRouting && Object.keys(c.roleRouting).length > 0) state.roleRouting = c.roleRouting;
-        saveLocalFallback();
-        if (state.activeTab === "builder") renderBuilder();
-        if (state.activeTab === "form") renderLiveApplicantForm();
-      }
-
-      const { data: subRows, error: subErr } = await supabaseClient
-        .from(tbl)
-        .select("id, payload, submitted_at")
-        .order("submitted_at", { ascending: false });
-
-      if (subErr) {
-        throw new Error(subErr.message);
-      }
-
-      if (Array.isArray(subRows)) {
-        state.submissions = subRows.map((row) => {
-          const p = row.payload && typeof row.payload === "object" ? row.payload : {};
-          return {
-            id: row.id || p.id,
-            ...p,
-            submittedAt: parseTimestampValue(p.submittedAt || row.submitted_at) || Date.now()
-          };
-        });
-        saveLocalFallback();
-        renderResults();
-      }
-    }
-
-    const baseOpenSupabaseModal = window.openSupabaseModal;
-    window.openSupabaseModal = function() {
-      const urlEl = document.getElementById("sb-url-input");
-      const keyEl = document.getElementById("sb-key-input");
-      const tblEl = document.getElementById("sb-table-input");
-      if (urlEl) urlEl.value = supabaseConfig.url || "";
-      if (keyEl) keyEl.value = supabaseConfig.anonKey || "";
-      if (tblEl) tblEl.value = supabaseConfig.tableName || "casting_submissions";
-      const sqlEl = document.getElementById("sb-sql-snippet");
-      if (sqlEl && typeof getSupabaseSqlText === "function") {
-        sqlEl.textContent = getSupabaseSqlText();
-      }
-      if (typeof baseOpenSupabaseModal === "function") {
-        baseOpenSupabaseModal();
-      } else {
-        const modal = document.getElementById("supabase-modal");
-        if (modal) {
-          modal.classList.remove("hidden");
-          modal.classList.add("flex");
-          modal.style.display = "flex";
-        }
-      }
-    };
-
-    window.testSupabaseConnection = async function() {
-      const url = (document.getElementById("sb-url-input")?.value || "").trim().replace(/\/+$/, "");
-      const anonKey = (document.getElementById("sb-key-input")?.value || "").trim();
-      const tbl = ((document.getElementById("sb-table-input")?.value || "casting_submissions").trim()) || "casting_submissions";
-      if (!url || !anonKey) {
-        showToast("Enter both Supabase URL and Anon Key first.", "error");
-        return;
-      }
-      try {
-        const testClient = createClient(url, anonKey);
-        const { error } = await testClient.from(tbl).select("id").limit(1);
-        if (error) throw new Error(error.message);
-        showToast(`Connected to "${tbl}"!`, "success");
-      } catch (err) {
-        showToast(`Connection failed: ${err.message}`, "error");
-      }
-    };
-
-    window.saveSupabaseSettings = async function() {
-      const url = document.getElementById("sb-url-input").value.trim();
-      const anonKey = document.getElementById("sb-key-input").value.trim();
-      const tbl = (document.getElementById("sb-table-input").value || "casting_submissions").trim() || "casting_submissions";
-      supabaseConfig = { url, anonKey, tableName: tbl };
-      try { localStorage.setItem(SUPABASE_STORAGE_KEY, JSON.stringify(supabaseConfig)); } catch (_) {}
-
-      if (!url || !anonKey) {
-        disconnectSupabase();
-        return;
-      }
-
-      try {
-        supabaseClient = createClient(url, anonKey);
-        const { error } = await supabaseClient.from(tbl).select("id").limit(1);
-        if (error) throw new Error(error.message);
-        supabaseConnected = true;
-        updateSyncBadge(`Supabase: ${tbl}`, "supabase");
-        await syncFromSupabase();
-        closeSupabaseModal();
-        showToast("Supabase connected!", "success");
-      } catch (err) {
-        supabaseConnected = false;
-        updateSyncBadge("Local Session", "local");
-        showToast(`Could not connect: ${err.message}`, "error");
-      }
-    };
-
-    window.disconnectSupabase = function() {
-      supabaseConfig = { url: "", anonKey: "", tableName: "casting_submissions" };
-      supabaseClient = null;
-      supabaseConnected = false;
-      try { localStorage.removeItem(SUPABASE_STORAGE_KEY); } catch (_) {}
-      updateSyncBadge("Local Session", "local");
-      closeSupabaseModal();
-      showToast("Switched to local storage.", "info");
-    };
-
-    // =========================================================================
-    // NAVIGATION, SHARE LINKS, EXPORTS & UTILITIES
-    // =========================================================================
-    window.switchTab = function(tabName) {
-      state.activeTab = tabName;
-      ["builder", "form", "results"].forEach((t) => {
-        const el = document.getElementById(`view-${t}`);
-        if (el) el.classList.toggle("hidden", t !== tabName);
-      });
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        const active = btn.dataset.tab === tabName;
-        btn.classList.toggle("text-sky-400", active);
-        btn.classList.toggle("border-sky-400", active);
-        btn.classList.toggle("font-semibold", active);
-        btn.classList.toggle("text-gray-400", !active);
-        btn.classList.toggle("border-transparent", !active);
-      });
-      if (tabName === "form") renderLiveApplicantForm();
-      if (tabName === "results") renderResults();
-      if (tabName === "builder") renderBuilder();
-      document.getElementById("workspace-scroll").scrollTop = 0;
-    };
-
-    window.updateFormMeta = function(field, value) {
-      markUserTyping();
-      state[field] = value;
-      if (field === "title") document.getElementById("nav-form-title").textContent = value || "Casting Form";
-      persistConfigToServer();
-    };
-
-    window.updatePassingThreshold = function(val) {
-      state.passingThreshold = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
-      persistConfigToServer();
-      renderResults();
-    };
-
-    window.resetToDefaultTemplate = function() {
-      showConfirmModal("Reset Template?", "Restore default roles and questions?", () => {
-        state.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
-        state.roleRouting = buildDefaultRoleRouting();
-        state.passingThreshold = 75;
-        state.openedInlineRole = null;
-        persistConfigToServer();
-        renderBuilder();
-        renderLiveApplicantForm();
-        renderResults();
-        showToast("Restored default template.", "success");
-      });
+    window.closeShareModal = function () {
+      const modal = document.getElementById("share-modal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     };
 
     function buildFormUrl(slug) {
-      const url = new URL(window.location.href);
-      url.search = "";
-      url.hash = "";
-      const cleanSlug = encodeURIComponent(slug);
-      return `${url.toString()}?form=${cleanSlug}#form=${cleanSlug}`;
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?role=${encodeURIComponent(slug)}`;
     }
 
-    window.copyFormDirectLink = function(slug) {
-      copyTextToClipboard(buildFormUrl(slug), `Copied ${slug} link!`);
+    window.copyMainFormLink = function () {
+      copyTextValue(buildFormUrl("stage1"), "Copied main form link!");
     };
 
-    window.openShareModal = function() {
+    window.openShareModal = function () {
+      const modal = document.getElementById("share-modal");
       const container = document.getElementById("share-links-container");
-      const roleLinks = getRoleNames().map((role) => {
-        const slug = state.roleRouting[role]?.slug || slugifyRoleName(role);
-        return { slug, label: `${role} — Stage 2 Form`, url: buildFormUrl(slug) };
-      });
-      const allLinks = [
-        { slug: "stage1", label: "Stage 1 — Main Screening Form", url: buildFormUrl("stage1") },
-        ...roleLinks
+      if (!modal || !container) return;
+
+      const rows = [
+        { label: "Main Screening Form (Stage 1)", slug: "stage1" },
+        ...state.roles.map((r) => ({ label: `Role Form — ${r.name}`, slug: r.slug }))
       ];
 
-      container.innerHTML = allLinks.map((item) => `
-        <div class="p-3.5 rounded-xl bg-studio-bg border border-studio-border space-y-2">
-          <div class="text-xs font-bold text-white">${escapeHtml(item.label)}</div>
-          <div class="flex items-center gap-2">
-            <input type="text" readonly value="${escapeHtml(item.url)}" class="w-full text-xs font-mono bg-studio-panel border border-studio-border rounded-lg px-3 py-1.5 text-gray-300" />
-            <button type="button" onclick="copyTextToClipboard('${escapeJs(item.url)}', 'Copied link!')" class="shrink-0 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
-              Copy
-            </button>
+      container.innerHTML = rows.map((item) => {
+        const url = buildFormUrl(item.slug);
+        return `
+          <div class="p-3.5 rounded-xl bg-studio-bg border border-studio-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white">${escapeHtml(item.label)}</div>
+              <div class="text-[11px] font-mono text-sky-400 truncate">${escapeHtml(url)}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-gray-200 text-xs font-semibold transition">
+                Open Site
+              </a>
+              <button type="button" onclick="copyTextValue('${escapeAttr(url)}', 'Link copied!')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">
+                Copy Link
+              </button>
+            </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
-      const modal = document.getElementById("share-modal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     };
 
-    window.closeShareModal = function() {
-      const modal = document.getElementById("share-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    };
-
-    window.openAdminModal = function() {
-      const m = document.getElementById("admin-unlock-modal");
-      m.classList.remove("hidden");
-      m.classList.add("flex");
-    };
-
-    window.closeAdminModal = function() {
-      const m = document.getElementById("admin-unlock-modal");
-      m.classList.add("hidden");
-      m.classList.remove("flex");
-    };
-
-    window.handleAdminUnlock = function(e) {
-      e.preventDefault();
-      const entered = document.getElementById("admin-passcode-input").value.trim();
-      if (entered === state.adminPasscode) {
-        isApplicantOnlyMode = false;
-        closeAdminModal();
-        applyChromeVisibility();
-        switchTab("results");
-        showToast("Admin unlocked!", "success");
-      } else {
-        showToast("Wrong passcode.", "error");
-      }
-    };
-
-    function applyChromeVisibility() {
-      document.getElementById("main-tabs").classList.toggle("hidden", isApplicantOnlyMode);
-      document.getElementById("admin-header-controls").classList.toggle("hidden", isApplicantOnlyMode);
-      document.getElementById("applicant-mode-banner").classList.toggle("hidden", !isApplicantOnlyMode);
-      const resBtn = document.getElementById("view-results-after-submit-btn");
-      if (resBtn) resBtn.classList.toggle("hidden", isApplicantOnlyMode);
-    }
-
-    window.exportPassedCSV = function() {
-      const headers = ["Discord", "Roblox", "Role", "Stage1Score%", "ManualPoints", "Stage2Completed", "Portfolio"];
-      const rows = state.submissions.map((s) => [
-        s.discord,
-        s.roblox,
-        s.role,
-        s.scorePercent,
-        s.manualPoints || 0,
-        s.stage2Completed ? "Yes" : "No",
-        s.portfolioUrl || ""
-      ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
-      const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "casting_submissions.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-    };
-
-    window.copyTextToClipboard = function(text, msg = "Copied!") {
+    window.copyTextValue = function (text, toastMsg = "Copied!") {
       const ta = document.createElement("textarea");
       ta.value = text;
       ta.style.position = "fixed";
-      ta.style.left = "-9999px";
+      ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
       try {
         document.execCommand("copy");
-        showToast(msg, "success");
+        showToast(toastMsg, "success");
       } catch (_) {
-        showToast("Copy failed.", "error");
+        showToast("Could not copy automatically.", "error");
       }
       document.body.removeChild(ta);
     };
 
-    function showToast(message, type = "info") {
-      const container = document.getElementById("toast-container");
-      const toast = document.createElement("div");
-      const styles = {
-        success: "bg-emerald-950/95 border-emerald-500/50 text-emerald-200",
-        error: "bg-rose-950/95 border-rose-500/50 text-rose-200",
-        info: "bg-studio-panel/95 border-sky-500/50 text-sky-200"
-      };
-      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold ${styles[type] || styles.info}`;
-      toast.textContent = message;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = "0";
-        setTimeout(() => toast.remove(), 250);
-      }, 2500);
+    window.copySupabaseSql = function () {
+      copyTextValue(SETUP_SQL, "Copied Supabase SQL!");
+    };
+
+    // =========================================================================
+    // SUPABASE REST SYNC
+    // =========================================================================
+    function updateSbStatus(mode, text) {
+      const dot = document.getElementById("sb-status-dot");
+      const modalText = document.getElementById("sb-modal-status");
+      if (dot) {
+        dot.className = mode === "connected"
+          ? "w-2 h-2 rounded-full bg-emerald-400"
+          : mode === "error"
+            ? "w-2 h-2 rounded-full bg-rose-400"
+            : "w-2 h-2 rounded-full bg-amber-400";
+      }
+      if (modalText && text) modalText.textContent = text;
     }
 
-    function showConfirmModal(title, message, onConfirm) {
-      const modal = document.getElementById("confirm-modal");
-      document.getElementById("confirm-title").textContent = title;
-      document.getElementById("confirm-message").textContent = message;
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      document.getElementById("confirm-ok-btn").onclick = () => {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-        onConfirm();
+    async function sbUpsert(table, row, tsCol, epochMs) {
+      const headers = {
+        apikey: sbCreds.key,
+        Authorization: `Bearer ${sbCreds.key}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=representation"
       };
-      document.getElementById("confirm-cancel-btn").onclick = () => {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
+      const send = async (tsVal) => {
+        const body = { ...row, [tsCol]: tsVal };
+        const res = await fetch(`${sbCreds.url}/rest/v1/${table}?on_conflict=id`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+          const msg = await res.text();
+          throw new Error(msg || `HTTP ${res.status}`);
+        }
+        return res.json().catch(() => null);
       };
+      try {
+        return await send(Number(epochMs));
+      } catch (err) {
+        if (String(err.message).toLowerCase().includes("timestamp") || String(err.message).includes("22008")) {
+          return await send(new Date(Number(epochMs)).toISOString());
+        }
+        throw err;
+      }
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
+    async function pushConfigToSupabase() {
+      if (!hasSb()) return;
+      const now = Date.now();
+      await sbUpsert("casting_config", {
+        id: CONFIG_ID,
+        payload: {
+          title: state.title,
+          description: state.description,
+          passScore: state.passScore,
+          roles: state.roles,
+          questions: state.questions,
+          updatedAt: now
+        }
+      }, "updated_at", now);
+    }
+
+    async function insertSubmissionToSupabase(sub) {
+      if (!hasSb()) return;
+      await sbUpsert("casting_submissions", { id: sub.id, payload: sub }, "submitted_at", sub.submittedAt || Date.now());
+    }
+
+    async function syncFromSupabase(notify = true) {
+      if (!hasSb()) {
+        if (notify) showToast("Enter Supabase URL & Anon Key first.", "info");
+        return;
+      }
+      try {
+        const headers = { apikey: sbCreds.key, Authorization: `Bearer ${sbCreds.key}` };
+        const [cfgRes, subRes] = await Promise.all([
+          fetch(`${sbCreds.url}/rest/v1/casting_config?id=eq.${CONFIG_ID}&select=payload`, { headers }),
+          fetch(`${sbCreds.url}/rest/v1/casting_submissions?select=payload&order=submitted_at.desc`, { headers })
+        ]);
+        if (!cfgRes.ok) throw new Error(await cfgRes.text());
+        if (!subRes.ok) throw new Error(await subRes.text());
+
+        const cfgRows = await cfgRes.json();
+        const subRows = await subRes.json();
+
+        if (Array.isArray(cfgRows) && cfgRows[0]?.payload) {
+          const p = cfgRows[0].payload;
+          state.title = p.title || state.title;
+          state.description = p.description ?? state.description;
+          state.passScore = typeof p.passScore === "number" ? p.passScore : state.passScore;
+          if (Array.isArray(p.roles) && p.roles.length) state.roles = p.roles;
+          if (Array.isArray(p.questions)) state.questions = p.questions;
+        }
+        if (Array.isArray(subRows)) {
+          state.submissions = subRows.map((r) => r.payload).filter((s) => s && s.id);
+        }
+        saveState();
+        renderAll();
+        updateSbStatus("connected", "Connected & synced");
+        if (notify) showToast("Synced with Supabase!", "success");
+      } catch (err) {
+        updateSbStatus("error", `Error: ${err.message}`);
+        if (notify) showToast(`Could not connect: ${err.message}`, "error");
+      }
+    }
+
+    window.saveAndConnectSupabase = async function () {
+      sbCreds = {
+        url: (document.getElementById("sb-url")?.value || "").trim().replace(/\/+$/, ""),
+        key: (document.getElementById("sb-anon-key")?.value || "").trim()
+      };
+      try {
+        localStorage.setItem(SB_KEY, JSON.stringify(sbCreds));
+      } catch (_) {}
+
+      if (!hasSb()) {
+        updateSbStatus("local", "Local browser mode");
+        showToast("Cleared Supabase credentials.", "info");
+        return;
+      }
+
+      try {
+        await pushConfigToSupabase();
+        await syncFromSupabase(true);
+        closeSupabaseModal();
+      } catch (err) {
+        updateSbStatus("error", `Error: ${err.message}`);
+        showToast(`Could not connect: ${err.message}`, "error");
+      }
+    };
+
+    // =========================================================================
+    // TAB SWITCHING & BUILDER ACTIONS
+    // =========================================================================
+    window.switchTab = function (tab) {
+      ["builder", "live", "results"].forEach((t) => {
+        const view = document.getElementById(`view-${t}`);
+        const nav = document.getElementById(`nav-tab-${t}`);
+        const active = t === tab;
+        if (view) view.classList.toggle("hidden", !active);
+        if (nav) {
+          nav.className = active
+            ? "px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-sky-400 text-sky-400 flex items-center gap-2 transition whitespace-nowrap"
+            : "px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center gap-2 transition whitespace-nowrap";
+        }
+      });
+      if (tab === "live") renderLiveApplicantForm();
+      if (tab === "results") renderResults();
+    };
+
+    function slugify(str) {
+      return (str || "role").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "role";
+    }
+
+    window.addCastingRole = function () {
+      const inp = document.getElementById("add-role-name");
+      const name = (inp?.value || "").trim();
+      if (!name) return showToast("Enter a role name first.", "info");
+      let slug = slugify(name);
+      let n = 2;
+      while (state.roles.some((r) => r.slug === slug)) slug = `${slugify(name)}-${n++}`;
+
+      state.roles.push({
+        id: `role_${Date.now()}`,
+        name,
+        slug,
+        stage2Prompt: `Submit your ${name} audition link or sample below.`,
+        stage2Questions: [
+          {
+            id: `s2_${Date.now()}`,
+            type: "link_review",
+            prompt: `${name} Audition Link (0 pts until watched & manually graded)`,
+            points: 50,
+            required: true,
+            options: [],
+            correctAnswers: [],
+            keywords: []
+          }
+        ]
+      });
+      inp.value = "";
+      saveState();
+      renderBuilder();
+      showToast(`Added role "${name}".`, "success");
+    };
+
+    window.removeCastingRole = function (roleId) {
+      if (state.roles.length <= 1) return showToast("Keep at least one role.", "info");
+      state.roles = state.roles.filter((r) => r.id !== roleId);
+      saveState();
+      renderBuilder();
+      showToast("Role deleted.", "info");
+    };
+
+    window.updateRoleField = function (roleId, field, value) {
+      const role = state.roles.find((r) => r.id === roleId);
+      if (!role) return;
+      role[field] = value;
+      saveState();
+    };
+
+    window.addStage1Question = function (type) {
+      state.questions.push({
+        id: `q_${Date.now()}`,
+        type,
+        prompt: type === "link_review"
+          ? "Portfolio / Audition Link (0 pts until manually reviewed)"
+          : "New Screening Question",
+        points: type === "link_review" ? 40 : 25,
+        required: type !== "link_review",
+        options: type === "multiple_choice" ? ["Option A", "Option B"] : [],
+        correctAnswers: type === "multiple_choice" ? ["Option A"] : [],
+        keywords: type === "short_answer" ? ["reliable", "deadline"] : []
+      });
+      saveState();
+      renderBuilder();
+    };
+
+    window.removeStage1Question = function (qId) {
+      state.questions = state.questions.filter((q) => q.id !== qId);
+      saveState();
+      renderBuilder();
+    };
+
+    window.updateQuestionField = function (qId, field, value) {
+      const q = state.questions.find((item) => item.id === qId);
+      if (!q) return;
+      q[field] = value;
+      saveState();
+    };
+
+    window.addOptionToQuestion = function (qId) {
+      const q = state.questions.find((item) => item.id === qId);
+      if (!q) return;
+      q.options = q.options || [];
+      q.options.push(`Option ${q.options.length + 1}`);
+      saveState();
+      renderBuilder();
+    };
+
+    window.updateOptionText = function (qId, idx, val) {
+      const q = state.questions.find((item) => item.id === qId);
+      if (!q || !q.options) return;
+      const prev = q.options[idx];
+      q.options[idx] = val;
+      q.correctAnswers = (q.correctAnswers || []).map((c) => (c === prev ? val : c));
+      saveState();
+    };
+
+    window.toggleOptionCorrect = function (qId, idx, checked) {
+      const q = state.questions.find((item) => item.id === qId);
+      if (!q || !q.options) return;
+      const opt = q.options[idx];
+      q.correctAnswers = q.correctAnswers || [];
+      if (checked && !q.correctAnswers.includes(opt)) q.correctAnswers.push(opt);
+      if (!checked) q.correctAnswers = q.correctAnswers.filter((c) => c !== opt);
+      saveState();
+    };
+
+    function renderBuilder() {
+      const titleInp = document.getElementById("builder-title");
+      const descInp = document.getElementById("builder-desc");
+      const passInp = document.getElementById("builder-pass-score");
+      if (titleInp && document.activeElement !== titleInp) titleInp.value = state.title || "";
+      if (descInp && document.activeElement !== descInp) descInp.value = state.description || "";
+      if (passInp && document.activeElement !== passInp) passInp.value = Number(state.passScore) || 70;
+
+      const rolesList = document.getElementById("builder-roles-list");
+      if (rolesList) {
+        rolesList.innerHTML = state.roles.map((r) => {
+          const shareUrl = buildFormUrl(r.slug);
+          return `
+            <div class="p-4 rounded-xl bg-studio-bg border border-studio-border space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                  <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30 text-[11px] font-mono">?role=${escapeHtml(r.slug)}</span>
+                  <input type="text" value="${escapeAttr(r.name)}" oninput="updateRoleField('${escapeAttr(r.id)}', 'name', this.value)" class="flex-1 px-2.5 py-1 text-xs font-bold studio-input" />
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <a href="${escapeAttr(shareUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-semibold text-gray-200 transition">
+                    <i class="fa-solid fa-arrow-up-right-from-square mr-1 text-sky-400"></i> Open
+                  </a>
+                  <button type="button" onclick="copyTextValue('${escapeAttr(shareUrl)}', 'Copied role link!')" class="px-2.5 py-1 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-semibold text-sky-400 transition">
+                    <i class="fa-regular fa-copy mr-1"></i> Copy Link
+                  </button>
+                  <button type="button" onclick="removeCastingRole('${escapeAttr(r.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-300 transition">
+                    Delete
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-400 mb-1">Stage 2 Audition Instructions</label>
+                <input type="text" value="${escapeAttr(r.stage2Prompt || "")}" oninput="updateRoleField('${escapeAttr(r.id)}', 'stage2Prompt', this.value)" class="w-full px-3 py-1.5 text-xs studio-input" />
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const qList = document.getElementById("builder-questions-list");
+      if (qList) {
+        qList.innerHTML = state.questions.map((q, idx) => {
+          let extra = "";
+          if (q.type === "multiple_choice") {
+            extra = `
+              <div class="space-y-1.5 pt-1">
+                ${(q.options || []).map((opt, oIdx) => `
+                  <div class="flex items-center gap-2">
+                    <input type="checkbox" ${(q.correctAnswers || []).includes(opt) ? "checked" : ""} onchange="toggleOptionCorrect('${escapeAttr(q.id)}', ${oIdx}, this.checked)" class="accent-sky-500" />
+                    <input type="text" value="${escapeAttr(opt)}" oninput="updateOptionText('${escapeAttr(q.id)}', ${oIdx}, this.value)" class="flex-1 px-2.5 py-1 text-xs studio-input" />
+                  </div>
+                `).join("")}
+                <button type="button" onclick="addOptionToQuestion('${escapeAttr(q.id)}')" class="text-xs font-semibold text-sky-400 hover:underline pt-1">+ Add Option</button>
+              </div>
+            `;
+          } else if (q.type === "link_review") {
+            extra = `<p class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2">Manual Review Link: Starts at 0 credited points until watched and manually assigned in Submissions.</p>`;
+          } else {
+            extra = `
+              <div>
+                <label class="block text-[11px] text-gray-400 mb-1">Auto-grade keywords (comma-separated)</label>
+                <input type="text" value="${escapeAttr((q.keywords || []).join(", "))}" oninput="updateQuestionField('${escapeAttr(q.id)}', 'keywords', this.value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean))" class="w-full px-2.5 py-1 text-xs studio-input" />
+              </div>
+            `;
+          }
+
+          return `
+            <div class="p-4 rounded-xl bg-studio-bg border border-studio-border space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                  <span class="text-xs font-bold text-sky-400">Q${idx + 1}</span>
+                  <input type="text" value="${escapeAttr(q.prompt)}" oninput="updateQuestionField('${escapeAttr(q.id)}', 'prompt', this.value)" class="flex-1 px-2.5 py-1 text-xs font-semibold studio-input" />
+                </div>
+                <div class="flex items-center gap-2">
+                  <input type="number" min="0" value="${Number(q.points) || 0}" oninput="updateQuestionField('${escapeAttr(q.id)}', 'points', Number(this.value) || 0)" class="w-16 px-2 py-1 text-xs font-bold text-sky-400 studio-input text-center" />
+                  <span class="text-[11px] text-gray-400">pts</span>
+                  <button type="button" onclick="removeStage1Question('${escapeAttr(q.id)}')" class="px-2 py-1 rounded bg-rose-500/10 text-rose-300 text-xs font-semibold">Remove</button>
+                </div>
+              </div>
+              ${extra}
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    // =========================================================================
+    // LIVE APPLICANT FORM & STAGE 1 -> STAGE 2 PROGRESSION
+    // =========================================================================
+    function renderLiveApplicantForm() {
+      const titleEl = document.getElementById("live-title-display");
+      const descEl = document.getElementById("live-desc-display");
+      const roleSelect = document.getElementById("live-role-choice");
+      const routeSelect = document.getElementById("live-route-select");
+      const qBox = document.getElementById("live-stage1-questions");
+
+      if (titleEl) titleEl.textContent = state.title || "BloxStudio Casting";
+      if (descEl) descEl.textContent = state.description || "";
+      if (roleSelect) {
+        const prev = roleSelect.value;
+        roleSelect.innerHTML = state.roles.map((r) => `<option value="${escapeAttr(r.name)}">${escapeHtml(r.name)}</option>`).join("");
+        if (prev && state.roles.some((r) => r.name === prev)) roleSelect.value = prev;
+      }
+      if (routeSelect) {
+        routeSelect.innerHTML = [
+          `<option value="stage1">Stage 1 — Main Screening</option>`,
+          ...state.roles.map((r) => `<option value="${escapeAttr(r.slug)}">Stage 2 — ${escapeHtml(r.name)}</option>`)
+        ].join("");
+      }
+      if (qBox) {
+        qBox.innerHTML = state.questions.map((q, idx) => renderLiveQuestionCard(q, idx, "s1")).join("");
+      }
+    }
+
+    function renderLiveQuestionCard(q, idx, prefix) {
+      const req = q.required ? `<span class="text-rose-400">*</span>` : "";
+      const tag = q.type === "link_review"
+        ? `${q.points} pts (0 until reviewed)`
+        : `${q.points} pts`;
+
+      let inputHtml = "";
+      if (q.type === "multiple_choice") {
+        inputHtml = (q.options || []).map((opt, oIdx) => `
+          <label class="flex items-center gap-2.5 text-sm text-gray-200 py-1 cursor-pointer">
+            <input type="radio" name="${prefix}_${escapeAttr(q.id)}" value="${escapeAttr(opt)}" ${q.required && oIdx === 0 ? "required" : ""} class="accent-sky-500" />
+            <span>${escapeHtml(opt)}</span>
+          </label>
+        `).join("");
+      } else if (q.type === "link_review") {
+        inputHtml = `<input type="url" name="${prefix}_${escapeAttr(q.id)}" ${q.required ? "required" : ""} placeholder="https://..." class="w-full px-3.5 py-2 text-sm studio-input" />`;
+      } else {
+        inputHtml = `<input type="text" name="${prefix}_${escapeAttr(q.id)}" ${q.required ? "required" : ""} placeholder="Type your answer..." class="w-full px-3.5 py-2 text-sm studio-input" />`;
+      }
+
+      return `
+        <div class="rounded-2xl bg-studio-panel border border-studio-border p-5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <label class="text-sm font-semibold text-white">${idx + 1}. ${escapeHtml(q.prompt)} ${req}</label>
+            <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 text-[11px] font-semibold shrink-0">${escapeHtml(tag)}</span>
+          </div>
+          <div>${inputHtml}</div>
+        </div>
+      `;
+    }
+
+    window.handleLiveRouteSelect = function (slug) {
+      const s1Form = document.getElementById("live-stage1-form");
+      const s2Wrap = document.getElementById("live-stage2-wrapper");
+      const receipt = document.getElementById("live-receipt");
+      if (receipt) receipt.classList.add("hidden");
+
+      if (slug === "stage1") {
+        if (s1Form) s1Form.classList.remove("hidden");
+        if (s2Wrap) s2Wrap.classList.add("hidden");
+        const badge = document.getElementById("live-stage-badge");
+        if (badge) badge.textContent = "Stage 1 Screening";
+        return;
+      }
+
+      const role = state.roles.find((r) => r.slug === slug);
+      if (!role) return;
+      if (!activeSession.passed) {
+        if (s1Form) s1Form.classList.add("hidden");
+        if (s2Wrap) s2Wrap.classList.remove("hidden");
+        document.getElementById("live-stage2-locked")?.classList.remove("hidden");
+        document.getElementById("live-stage2-form")?.classList.add("hidden");
+        const lockTitle = document.getElementById("live-stage2-lock-title");
+        const lockMsg = document.getElementById("live-stage2-lock-msg");
+        if (lockTitle) lockTitle.textContent = `${role.name} — Stage 2 Locked`;
+        if (lockMsg) lockMsg.textContent = `Pass Stage 1 with at least ${state.passScore}% to unlock the ${role.name} audition form.`;
+      } else {
+        openStage2ForRole(role);
+      }
+    };
+
+    function evaluateQuestions(questions, formEl, prefix) {
+      let earned = 0;
+      let maxAuto = 0;
+      const items = [];
+
+      for (const q of questions) {
+        const pts = Number(q.points) || 0;
+        let val = "";
+        if (q.type === "multiple_choice") {
+          const picked = formEl.querySelector(`input[name="${prefix}_${CSS.escape(q.id)}"]:checked`);
+          val = picked ? picked.value : "";
+        } else {
+          const inp = formEl.querySelector(`[name="${prefix}_${CSS.escape(q.id)}"]`);
+          val = inp ? (inp.value || "").trim() : "";
+        }
+
+        if (q.type === "link_review") {
+          items.push({
+            questionId: q.id,
+            prompt: q.prompt,
+            type: "link_review",
+            answer: val || "(No link submitted)",
+            maxPoints: pts,
+            awardedPoints: 0,
+            pendingReview: Boolean(val) && pts > 0
+          });
+          continue;
+        }
+
+        maxAuto += pts;
+        let qEarned = 0;
+        if (q.type === "multiple_choice") {
+          if ((q.correctAnswers || []).includes(val)) qEarned = pts;
+        } else {
+          const kws = (q.keywords || []).filter(Boolean);
+          const low = val.toLowerCase();
+          if (kws.length === 0) {
+            qEarned = val ? pts : 0;
+          } else {
+            const hits = kws.filter((k) => low.includes(k)).length;
+            qEarned = Math.round((hits / kws.length) * pts);
+          }
+        }
+        earned += qEarned;
+        items.push({
+          questionId: q.id,
+          prompt: q.prompt,
+          type: q.type,
+          answer: val,
+          maxPoints: pts,
+          awardedPoints: qEarned,
+          pendingReview: false
+        });
+      }
+
+      const percent = maxAuto > 0 ? Math.round((earned / maxAuto) * 100) : 100;
+      return { earned, maxAuto, percent, items };
+    }
+
+    window.submitStage1Form = async function (e) {
+      e.preventDefault();
+      const formEl = e.currentTarget;
+      const discord = (document.getElementById("live-discord")?.value || "").trim();
+      const roblox = (document.getElementById("live-roblox")?.value || "").trim();
+      const roleName = document.getElementById("live-role-choice")?.value || "";
+
+      const res = evaluateQuestions(state.questions, formEl, "s1");
+      const passed = res.percent >= (Number(state.passScore) || 70);
+      const sub = {
+        id: `sub_${Date.now()}`,
+        submittedAt: Date.now(),
+        discord,
+        roblox,
+        roleName,
+        stage1Percent: res.percent,
+        stage1Passed: passed,
+        stage1Items: res.items,
+        stage2Completed: false,
+        stage2Items: [],
+        manualPointsAwarded: 0
+      };
+
+      state.submissions.unshift(sub);
+      saveState();
+      if (hasSb()) insertSubmissionToSupabase(sub).catch(() => {});
+
+      activeSession = { passed, score: res.percent, submissionId: sub.id, roleName };
+      if (passed) {
+        const role = state.roles.find((r) => r.name === roleName) || state.roles[0];
+        showToast(`Passed Stage 1 (${res.percent}%)! Stage 2 unlocked.`, "success");
+        openStage2ForRole(role);
+      } else {
+        showReceipt(sub, false);
+      }
+    };
+
+    function openStage2ForRole(role) {
+      document.getElementById("live-stage1-form")?.classList.add("hidden");
+      document.getElementById("live-receipt")?.classList.add("hidden");
+      document.getElementById("live-stage2-wrapper")?.classList.remove("hidden");
+      document.getElementById("live-stage2-locked")?.classList.add("hidden");
+      const s2Form = document.getElementById("live-stage2-form");
+      if (s2Form) {
+        s2Form.classList.remove("hidden");
+        s2Form.dataset.roleId = role.id;
+      }
+      const badge = document.getElementById("live-stage-badge");
+      if (badge) badge.textContent = "Stage 2 Unlocked";
+      const tag = document.getElementById("live-stage2-role-tag");
+      if (tag) tag.textContent = `Stage 2 Audition — ${role.name}`;
+      const inst = document.getElementById("live-stage2-instructions");
+      if (inst) inst.textContent = role.stage2Prompt || "";
+      const qBox = document.getElementById("live-stage2-questions");
+      if (qBox) {
+        qBox.innerHTML = (role.stage2Questions || []).map((q, idx) => renderLiveQuestionCard(q, idx, "s2")).join("");
+      }
+    }
+
+    window.submitStage2Form = async function (e) {
+      e.preventDefault();
+      const s2Form = e.currentTarget;
+      const role = state.roles.find((r) => r.id === s2Form.dataset.roleId) || state.roles[0];
+      const res = evaluateQuestions(role.stage2Questions || [], s2Form, "s2");
+      const sub = state.submissions.find((s) => s.id === activeSession.submissionId);
+      if (sub) {
+        sub.stage2Completed = true;
+        sub.stage2Items = res.items;
+        sub.submittedAt = Date.now();
+        saveState();
+        if (hasSb()) insertSubmissionToSupabase(sub).catch(() => {});
+        showReceipt(sub, true);
+      }
+    };
+
+    function showReceipt(sub, stage2Done) {
+      document.getElementById("live-stage1-form")?.classList.add("hidden");
+      document.getElementById("live-stage2-wrapper")?.classList.add("hidden");
+      const receipt = document.getElementById("live-receipt");
+      if (receipt) receipt.classList.remove("hidden");
+
+      const heading = document.getElementById("receipt-heading");
+      const subtext = document.getElementById("receipt-subtext");
+      const itemsBox = document.getElementById("receipt-items");
+      if (heading) heading.textContent = stage2Done ? "Stage 1 & Stage 2 Submitted!" : "Stage 1 Submitted";
+      if (subtext) subtext.textContent = `${sub.discord} (${sub.roblox}) • ${sub.roleName} • Stage 1 Score: ${sub.stage1Percent}%`;
+
+      const all = [...(sub.stage1Items || []), ...(sub.stage2Items || [])];
+      if (itemsBox) {
+        itemsBox.innerHTML = all.map((it) => `
+          <div class="flex items-start justify-between gap-2 border-b border-studio-border pb-2 last:border-b-0 last:pb-0">
+            <div class="min-w-0">
+              <div class="font-semibold text-white truncate">${escapeHtml(it.prompt)}</div>
+              <div class="text-gray-400 break-all">${escapeHtml(it.answer)}</div>
+            </div>
+            <div class="shrink-0 font-bold ${it.pendingReview ? "text-amber-300" : "text-sky-400"}">
+              ${it.pendingReview ? `0 / ${it.maxPoints} pts (Pending Review)` : `${it.awardedPoints} / ${it.maxPoints} pts`}
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    window.resetLiveForm = function () {
+      activeSession = { passed: false, score: 0, submissionId: null, roleName: "" };
+      document.getElementById("live-stage1-form")?.reset();
+      document.getElementById("live-stage2-form")?.reset();
+      document.getElementById("live-receipt")?.classList.add("hidden");
+      document.getElementById("live-stage2-wrapper")?.classList.add("hidden");
+      document.getElementById("live-stage1-form")?.classList.remove("hidden");
+      renderLiveApplicantForm();
+    };
+
+    // =========================================================================
+    // RESULTS & MANUAL LINK POINT GRADING
+    // =========================================================================
+    function renderResults() {
+      const list = document.getElementById("results-submissions-list");
+      const filterEl = document.getElementById("results-role-filter");
+      if (!list) return;
+
+      if (filterEl) {
+        const cur = filterEl.value || "ALL";
+        filterEl.innerHTML = `<option value="ALL">All Roles</option>` +
+          state.roles.map((r) => `<option value="${escapeAttr(r.name)}">${escapeHtml(r.name)}</option>`).join("");
+        filterEl.value = cur;
+      }
+
+      const roleFilter = filterEl ? filterEl.value : "ALL";
+      const rows = state.submissions.filter((s) => roleFilter === "ALL" || s.roleName === roleFilter);
+      if (rows.length === 0) {
+        list.innerHTML = `<div class="rounded-2xl bg-studio-panel border border-studio-border p-8 text-center text-xs text-gray-400">No submissions recorded yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = rows.map((sub) => {
+        const all = [
+          ...(sub.stage1Items || []).map((it, i) => ({ ...it, stageKey: "stage1Items", idx: i })),
+          ...(sub.stage2Items || []).map((it, i) => ({ ...it, stageKey: "stage2Items", idx: i }))
+        ];
+        const totalCredited = all.reduce((sum, it) => sum + (Number(it.awardedPoints) || 0), 0);
+
+        const itemsHtml = all.map((it) => {
+          if (it.type === "link_review") {
+            const href = /^https?:\/\//i.test(it.answer || "") ? it.answer : "";
+            const linkHtml = href
+              ? `<a href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline break-all">${escapeHtml(it.answer)}</a>`
+              : `<span class="text-gray-400">${escapeHtml(it.answer)}</span>`;
+
+            return `
+              <div class="p-3 rounded-xl bg-studio-bg border border-studio-border space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-white">${escapeHtml(it.prompt)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${it.pendingReview ? "bg-amber-500/15 text-amber-300 border border-amber-500/30" : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"}">
+                    ${it.pendingReview ? "0 pts — Pending Review" : `${it.awardedPoints} / ${it.maxPoints} pts`}
+                  </span>
+                </div>
+                <div class="text-xs">${linkHtml}</div>
+                <div class="flex items-center gap-2 pt-1">
+                  <input id="grade-${escapeAttr(sub.id)}-${it.stageKey}-${it.idx}" type="number" min="0" max="${Math.max(it.maxPoints, 500)}" value="${Number(it.awardedPoints) || 0}" class="w-20 px-2 py-1 text-xs font-bold studio-input text-center" />
+                  <button type="button" onclick="saveManualLinkGrade('${escapeAttr(sub.id)}', '${it.stageKey}', ${it.idx})" class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">
+                    Save Points
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="flex items-start justify-between gap-2 text-xs py-1.5 border-b border-studio-border last:border-b-0">
+              <div>
+                <div class="font-semibold text-gray-200">${escapeHtml(it.prompt)}</div>
+                <div class="text-gray-400">${escapeHtml(it.answer || "(blank)")}</div>
+              </div>
+              <span class="font-bold text-sky-400 shrink-0">${it.awardedPoints} / ${it.maxPoints} pts</span>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="rounded-2xl bg-studio-panel border border-studio-border p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-studio-border pb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-white">${escapeHtml(sub.discord)}</span>
+                  <span class="text-xs text-gray-400">(${escapeHtml(sub.roblox)})</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-400">${escapeHtml(sub.roleName)}</span>
+                </div>
+                <div class="text-[11px] text-gray-400 mt-0.5">Stage 1: ${sub.stage1Percent}% (${sub.stage1Passed ? "Passed" : "Failed"})</div>
+              </div>
+              <div class="text-sm font-bold text-sky-400">${totalCredited} pts credited</div>
+            </div>
+            <div class="space-y-2">${itemsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.saveManualLinkGrade = function (subId, stageKey, idx) {
+      const sub = state.submissions.find((s) => s.id === subId);
+      if (!sub || !sub[stageKey]?.[idx]) return;
+      const inp = document.getElementById(`grade-${subId}-${stageKey}-${idx}`);
+      const pts = Math.max(0, Number(inp?.value) || 0);
+      sub[stageKey][idx].awardedPoints = pts;
+      sub[stageKey][idx].pendingReview = false;
+      saveState();
+      renderResults();
+      if (hasSb()) insertSubmissionToSupabase(sub).catch(() => {});
+      showToast(`Saved ${pts} points after link review.`, "success");
+    };
+
+    window.clearAllSubmissions = function () {
+      state.submissions = [];
+      saveState();
+      renderResults();
+      showToast("Cleared all submissions.", "info");
+    };
+
+    function updateBadges() {
+      const subBadge = document.getElementById("sub-count-badge");
+      const pendBadge = document.getElementById("pending-links-badge");
+      if (subBadge) subBadge.textContent = String(state.submissions.length);
+
+      let pending = 0;
+      for (const s of state.submissions) {
+        const all = [...(s.stage1Items || []), ...(s.stage2Items || [])];
+        pending += all.filter((i) => i.pendingReview).length;
+      }
+      if (pendBadge) {
+        pendBadge.textContent = `${pending} review`;
+        pendBadge.classList.toggle("hidden", pending === 0);
+      }
+    }
+
+    function renderAll() {
+      const topTitle = document.getElementById("top-portal-title");
+      if (topTitle) topTitle.textContent = state.title || "BloxStudio Casting";
+      renderBuilder();
+      renderLiveApplicantForm();
+      updateBadges();
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+    function escapeAttr(s) {
+      return escapeHtml(s);
     }
 
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/'/g, "&#39;");
+    function isStandaloneApplicantMode() {
+      const params = new URLSearchParams(window.location.search);
+      return Boolean((params.get("role") || params.get("form") || "").trim());
     }
 
-    function escapeJs(str) {
-      return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    function applyStandaloneApplicantMode() {
+      const standalone = isStandaloneApplicantMode();
+      const adminActions = document.getElementById("admin-header-actions");
+      const adminSubnav = document.getElementById("admin-subnav");
+      const receiptResultsBtn = document.querySelector('#live-receipt button[onclick="switchTab(\'results\')"]');
+
+      if (adminActions) adminActions.classList.toggle("hidden", standalone);
+      if (adminSubnav) adminSubnav.classList.toggle("hidden", standalone);
+      if (receiptResultsBtn) receiptResultsBtn.classList.toggle("hidden", standalone);
+
+      if (standalone) {
+        switchTab("live");
+        const params = new URLSearchParams(window.location.search);
+        const slug = (params.get("role") || params.get("form") || "").toLowerCase();
+        const routeSelect = document.getElementById("live-route-select");
+        if (routeSelect && slug) {
+          if (slug === "stage1") {
+            routeSelect.value = "stage1";
+            handleLiveRouteSelect("stage1");
+          } else {
+            const matchedRole = state.roles.find((r) => r.slug === slug);
+            if (matchedRole) {
+              const roleChoice = document.getElementById("live-role-choice");
+              if (roleChoice) roleChoice.value = matchedRole.name;
+              routeSelect.value = "stage1";
+              handleLiveRouteSelect("stage1");
+            }
+          }
+        }
+      } else {
+        switchTab("builder");
+      }
     }
 
-    loadLocalFallback();
-    bindSupabaseTrigger();
-    switchTab(state.activeTab);
-    renderBuilder();
-    renderLiveApplicantForm();
-    renderResults();
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("builder-title")?.addEventListener("input", (e) => {
+        state.title = e.target.value;
+        const topTitle = document.getElementById("top-portal-title");
+        if (topTitle) topTitle.textContent = state.title || "BloxStudio Casting";
+        saveState();
+      });
+      document.getElementById("builder-desc")?.addEventListener("input", (e) => {
+        state.description = e.target.value;
+        saveState();
+      });
+      document.getElementById("builder-pass-score")?.addEventListener("input", (e) => {
+        state.passScore = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+        saveState();
+      });
 
-    if (supabaseConfig.url && supabaseConfig.anonKey) {
-      supabaseClient = createClient(supabaseConfig.url, supabaseConfig.anonKey);
-      supabaseConnected = true;
-      updateSyncBadge(`Supabase: ${supabaseConfig.tableName}`, "supabase");
-      syncFromSupabase();
-    }
+      renderAll();
+      applyStandaloneApplicantMode();
+
+      if (hasSb()) {
+        syncFromSupabase(false);
+      } else {
+        updateSbStatus("local", "Local browser mode");
+      }
+    });
   </script>
 </body>
 </html>
