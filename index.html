@@ -121,7 +121,7 @@
   </div>
 
   <!-- Supabase Connection & SQL Setup Modal -->
-  <div id="supabase-modal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
+  <div id="supabase-modal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4" onclick="if (event.target === this) closeSupabaseModal()">
     <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl">
       <div class="flex items-center justify-between px-6 py-4 border-b border-studio-border shrink-0">
         <div class="flex items-center gap-3">
@@ -208,7 +208,7 @@
         </div>
 
         <div id="admin-header-controls" class="flex items-center gap-2">
-          <button type="button" onclick="openSupabaseModal()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5">
+          <button id="open-supabase-btn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5">
             <i class="fa-solid fa-database"></i>
             <span>Supabase</span>
           </button>
@@ -507,25 +507,50 @@
           </div>
         </div>
 
-        <div id="passed-applicants-list" class="space-y-3"></div>
+  <script>
+    // Ensure Supabase modal opens/closes reliably even before or alongside module scripts
+    window.openSupabaseModal = function() {
+      const modal = document.getElementById("supabase-modal");
+      if (!modal) return;
+      try {
+        const raw = localStorage.getItem("bloxstudio_supabase_config_v1");
+        if (raw) {
+          const cfg = JSON.parse(raw);
+          const urlEl = document.getElementById("sb-url-input");
+          const keyEl = document.getElementById("sb-key-input");
+          const tblEl = document.getElementById("sb-table-input");
+          if (urlEl && !urlEl.value) urlEl.value = cfg.url || "";
+          if (keyEl && !keyEl.value) keyEl.value = cfg.anonKey || "";
+          if (tblEl && !tblEl.value) tblEl.value = cfg.tableName || "casting_submissions";
+        }
+      } catch (_) {}
+      const sqlEl = document.getElementById("sb-sql-snippet");
+      const tblVal = (document.getElementById("sb-table-input")?.value || "casting_submissions").replace(/[^a-zA-Z0-9_]/g, "_") || "casting_submissions";
+      if (sqlEl) {
+        sqlEl.textContent = `create table if not exists public.${tblVal} (\n  id text primary key,\n  submitted_at bigint not null default 0,\n  payload jsonb not null\n);\n\ncreate table if not exists public.casting_config (\n  id text primary key,\n  updated_at bigint not null default 0,\n  config jsonb not null\n);\n\nalter table public.${tblVal} enable row level security;\nalter table public.casting_config enable row level security;\n\ncreate policy "Public ${tblVal} access" on public.${tblVal} for all to anon, authenticated using (true) with check (true);\ncreate policy "Public config access" on public.casting_config for all to anon, authenticated using (true) with check (true);`;
+      }
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
 
-        <div class="pt-2">
-          <div class="studio-card overflow-hidden">
-            <button type="button" onclick="toggleFailedAccordion()" class="w-full px-5 py-3.5 bg-studio-card/60 hover:bg-studio-hover flex items-center justify-between text-left transition">
-              <div class="flex items-center gap-2.5">
-                <i id="failed-accordion-icon" class="fa-solid fa-chevron-right text-xs text-gray-400 transition-transform"></i>
-                <span class="text-sm font-bold text-gray-300">Did Not Pass Stage 1</span>
-                <span id="failed-list-count" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-studio-bg text-gray-400 border border-studio-border">0</span>
-              </div>
-              <span class="text-xs text-gray-500">Click to expand</span>
-            </button>
-            <div id="failed-applicants-panel" class="hidden p-4 border-t border-studio-border bg-studio-bg/50 space-y-2.5"></div>
-          </div>
-        </div>
-      </section>
+    window.closeSupabaseModal = function() {
+      const modal = document.getElementById("supabase-modal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
 
-    </div>
-  </main>
+    document.addEventListener("DOMContentLoaded", () => {
+      const sbBtn = document.getElementById("open-supabase-btn");
+      if (sbBtn) {
+        sbBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          window.openSupabaseModal();
+        });
+      }
+    });
+  </script>
 
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
@@ -693,6 +718,7 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const requestedFormParam = (urlParams.get("form") || "").toLowerCase();
+    const isDirectFormLink = Boolean(requestedFormParam);
 
     let state = {
       title: "Roblox Blender Story — Crew & Cast Audition",
@@ -701,7 +727,7 @@
       questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
       roleRouting: buildDefaultRoleRouting(),
       submissions: [],
-      activeTab: "builder",
+      activeTab: isDirectFormLink ? "form" : "builder",
       openedInlineRole: null,
       roleFilter: "All",
       failedAccordionOpen: false,
@@ -1909,135 +1935,22 @@ create policy "Public ${tbl} access" on public.${tbl} for all to anon, authentic
 create policy "Public config access" on public.casting_config for all to anon, authenticated using (true) with check (true);`;
     }
 
-    function updateSyncBadge(label, mode) {
-      const txt = document.getElementById("sync-text");
-      const dot = document.getElementById("sync-dot");
-      if (txt) txt.textContent = label;
-      if (dot) {
-        dot.className = mode === "supabase"
-          ? "w-1.5 h-1.5 rounded-full bg-emerald-400"
-          : "w-1.5 h-1.5 rounded-full bg-amber-400";
-      }
+    function updateSyncBadge(_label, _mode) {
+      // Status badge removed
     }
 
+    const baseOpenSupabaseModal = window.openSupabaseModal;
     window.openSupabaseModal = function() {
       document.getElementById("sb-url-input").value = supabaseConfig.url || "";
       document.getElementById("sb-key-input").value = supabaseConfig.anonKey || "";
       document.getElementById("sb-table-input").value = supabaseConfig.tableName || "casting_submissions";
       document.getElementById("sb-sql-snippet").textContent = getSupabaseSqlText();
-      const modal = document.getElementById("supabase-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    };
-
-    window.closeSupabaseModal = function() {
-      const modal = document.getElementById("supabase-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    };
-
-    window.copySupabaseSql = function() {
-      copyTextToClipboard(getSupabaseSqlText(), "Copied Supabase SQL!");
-    };
-
-    async function writeWithTimestampFallback(table, rowData, tsColumn, epochMs) {
-      if (!supabaseClient) return false;
-      const numericTs = Number(epochMs) || Date.now();
-      const { error } = await supabaseClient.from(table).upsert({ ...rowData, [tsColumn]: numericTs }, { onConflict: "id" });
-      if (!error) return true;
-
-      const msg = String(error.message || "").toLowerCase();
-      if (msg.includes("22008") || msg.includes("timestamp") || msg.includes("date/time") || msg.includes("invalid input syntax")) {
-        const isoTs = new Date(numericTs).toISOString();
-        const { error: isoErr } = await supabaseClient.from(table).upsert({ ...rowData, [tsColumn]: isoTs }, { onConflict: "id" });
-        if (!isoErr) return true;
-      }
-      console.warn("Supabase write error:", error.message);
-      return false;
-    }
-
-    async function pushConfigToSupabase() {
-      if (!supabaseClient || !supabaseConnected) return;
-      await writeWithTimestampFallback("casting_config", {
-        id: "main",
-        config: {
-          title: state.title,
-          description: state.description,
-          passingThreshold: state.passingThreshold,
-          questions: state.questions,
-          roleRouting: state.roleRouting
-        }
-      }, "updated_at", Date.now());
-    }
-
-    async function insertSubmissionToSupabase(docId, payload) {
-      const tbl = supabaseConfig.tableName || "casting_submissions";
-      return writeWithTimestampFallback(tbl, { id: docId, payload }, "submitted_at", payload.submittedAt || Date.now());
-    }
-
-    async function updateSubmissionInSupabase(docId, payload) {
-      const tbl = supabaseConfig.tableName || "casting_submissions";
-      return writeWithTimestampFallback(tbl, { id: docId, payload }, "submitted_at", payload.submittedAt || Date.now());
-    }
-
-    async function deleteSubmissionFromSupabase(docId) {
-      if (!supabaseClient || !supabaseConnected) return false;
-      const tbl = supabaseConfig.tableName || "casting_submissions";
-      const { error } = await supabaseClient.from(tbl).delete().eq("id", docId);
-      return !error;
-    }
-
-    async function clearAllSubmissionsInSupabase() {
-      if (!supabaseClient || !supabaseConnected) return false;
-      const tbl = supabaseConfig.tableName || "casting_submissions";
-      const { error } = await supabaseClient.from(tbl).delete().neq("id", "");
-      return !error;
-    }
-
-    async function syncFromSupabase() {
-      if (!supabaseClient || !supabaseConnected || isUserTyping) return;
-      const tbl = supabaseConfig.tableName || "casting_submissions";
-      try {
-        const { data: cfgRows } = await supabaseClient.from("casting_config").select("config").eq("id", "main").limit(1);
-        if (Array.isArray(cfgRows) && cfgRows[0]?.config && !isUserTyping) {
-          const c = cfgRows[0].config;
-          if (c.title) state.title = c.title;
-          if (c.description !== undefined) state.description = c.description;
-          if (typeof c.passingThreshold === "number") state.passingThreshold = c.passingThreshold;
-          if (Array.isArray(c.questions) && c.questions.length > 0) state.questions = c.questions;
-          if (c.roleRouting && Object.keys(c.roleRouting).length > 0) state.roleRouting = c.roleRouting;
-          saveLocalFallback();
-          renderBuilder();
-          renderLiveApplicantForm();
-        }
-
-        const { data: subRows } = await supabaseClient.from(tbl).select("id, payload").order("submitted_at", { ascending: false });
-        if (Array.isArray(subRows)) {
-          state.submissions = subRows.map((r) => ({ id: r.id, ...(r.payload || {}) }));
-          saveLocalFallback();
-    function updateSyncBadge(_label, _mode) {
-      // Status badge removed
-    }
-      } catch (err) {
-        console.warn("Supabase sync error:", err);
-      }
-    }
-
-    window.testSupabaseConnection = async function() {
-      const url = document.getElementById("sb-url-input").value.trim();
-      const anonKey = document.getElementById("sb-key-input").value.trim();
-      const tbl = (document.getElementById("sb-table-input").value || "casting_submissions").trim();
-      if (!url || !anonKey) {
-        showToast("Enter Supabase URL and Anon Key.", "error");
-        return;
-      }
-      try {
-        const client = createClient(url, anonKey);
-        const { error } = await client.from(tbl).select("id").limit(1);
-        if (error) throw new Error(error.message);
-        showToast(`Connected to '${tbl}'!`, "success");
-      } catch (err) {
-        showToast(`Connection failed: ${err.message}`, "error");
+      if (typeof baseOpenSupabaseModal === "function") {
+        baseOpenSupabaseModal();
+      } else {
+        const modal = document.getElementById("supabase-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
       }
     };
 
@@ -2295,7 +2208,7 @@ create policy "Public config access" on public.casting_config for all to anon, a
     }
 
     loadLocalFallback();
-    switchTab("builder");
+    switchTab(state.activeTab);
     renderBuilder();
     renderLiveApplicantForm();
     renderResults();
