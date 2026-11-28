@@ -1620,7 +1620,8 @@
       const url = new URL(window.location.href);
       url.search = "";
       url.hash = "";
-      return `${url.toString()}?form=${encodeURIComponent(slug)}`;
+      const cleanSlug = encodeURIComponent(slug);
+      return `${url.toString()}?form=${cleanSlug}#form=${cleanSlug}`;
     }
 
     window.copyFormDirectLink = function(slug) {
